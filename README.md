@@ -1,7 +1,7 @@
 # 3D Printing Projects
 
-Parametric 3D-printable models designed in FreeCAD for the **Prusa CORE One**.
+Open, parametric 3D-printable models designed in **FreeCAD** and tested on the **Prusa CORE One**.
 
 ## Projects
 
-- [**LaLume Lash Training Kit**](./LaLume_Lash_Training_Kit/README.md) — Enlarged 5.5× lash lift training shields (5 profiles), 2-part PLA silicone casting mold, and enlarged 120 mm teaching lashes (TPU wire-core + split Matte PLA).
+- [**Lash Lift 3D Printing Training Kit**](./LaLume_Lash_Training_Kit/README.md) — Giant 5.5× curved-arch lash lift teaching shields (4 exact salon profiles + magnetic split-in-half cross-section versions + compensator strip), enlarged bendable `85A` TPU & split Matte PLA teaching lashes (C-curl and L/M-curl), and a zero-undercut 2-part PLA silicone casting mold.
