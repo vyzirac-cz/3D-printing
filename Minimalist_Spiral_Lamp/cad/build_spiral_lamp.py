@@ -1,12 +1,14 @@
 """
-Parametric FreeCAD generator for the Minimalist Spiral Lamp
-Modeled from Instagram reel DghtgENhckA (kraken.decor):
-  - Modular saucer base with E27 split-clamp socket holder, rear (+Y) cable slot
-    with printable rounded clamp ears, underside cord exit channel, and 3 inner
-    shade retention detents.
-  - Sculpted spiral lamp shade with 16 primary + 16 fading secondary spiral
-    flutes, organic waisted barrel silhouette, and cylindrical base collar.
-  - Exports both Vase-Mode solid shade and Hollow shelled shade (.FCStd, .stl, .step).
+Parametric FreeCAD generator for the Minimalist Spiral Lamp (Lara Twist-Lock Edition)
+Modeled from Instagram reels DghtgENhckA & DgNHE68BnOs (kraken.decor):
+  - Lara-style 3-start coarse helical twist-lock bayonet mount (~1/3 turn to lock)
+    built seamlessly into both the base inner rim and the vase-mode shade collar.
+  - Three interchangeable support-free modular bases (all fit the exact same shade):
+      1. LampBase_IKEA_STRALA_E14     (zero-screw IKEA STRALA E14 lock-ring mount)
+      2. LampBase_IKEA_E27_LockRing   (zero-screw IKEA HEMMA/SEKOND E27 lock-ring mount)
+      3. LampBase                     (generic smooth E27 split-clamp + open rear cord slot)
+  - Sculpted spiral lamp shade with 16 primary + 16 fading secondary spiral flutes,
+    organic waisted barrel silhouette, and vase-mode printable 3-start threaded collar.
 """
 
 import math
@@ -22,14 +24,20 @@ os.makedirs(OUT_DIR, exist_ok=True)
 # Parametric Dimensions (all in mm, angles in degrees)
 # ---------------------------------------------------------------------------
 PARAMS = {
-    # Modular Base (front is -Y, rear cord exit is +Y)
+    # Modular Saucer Base & Lara Twist-Lock Thread (front is -Y, rear cord exit is +Y)
     "BaseOD": 120.0,            # Outer diameter of saucer base
-    "BaseHeight": 20.0,         # Total height of outer rim
-    "BaseFloor": 6.0,           # Floor thickness (leaves 14.0 mm shade pocket + solid roof over cord channel)
-    "BaseRimWall": 4.0,         # Outer rim wall thickness -> BaseID = 112.0 mm
-    "DetentCount": 3,           # Internal shade retention nubs
-    "DetentDepth": 0.35,        # Radial protrusion of retention nub
-    "SocketID": 40.5,           # E27 smooth cylindrical socket inner diameter
+    "BaseHeight": 21.0,         # Total height of outer rim (fits 13.0 mm threaded pocket)
+    "BaseFloor": 6.0,           # Floor thickness for generic E27 clamp base
+    "BaseRimWall": 4.0,         # Nominal outer rim wall -> pocket major ID = 112.0 mm (R = 56.0)
+    # 3-Start Coarse Helical Twist-Lock Thread (support-free ~43 deg flanks)
+    "ThreadStarts": 3,          # 3-start twist-lock (1/3 turn engages fully)
+    "ThreadLead": 12.0,         # Axial travel per full turn -> 4.0 mm spacing between starts
+    "ThreadDepth": 1.25,        # Radial protrusion of both base inner ridge and shade outer ridge
+    "ThreadRadialClear": 0.60,  # Radial clearance between mating crest and root
+    "ThreadMarginBot": 1.8,     # Smooth lead-out above pocket floor
+    "ThreadMarginTop": 1.6,     # Smooth lead-in below top of base rim
+    # Generic E27 Split-Clamp Base (Reel DgNHE68BnOs style)
+    "SocketID": 40.5,           # Smooth cylindrical E27 socket inner diameter
     "SocketWall": 3.0,          # Socket holder wall thickness -> OD = 46.5 mm
     "SocketHeight": 38.0,       # Height of socket cup above base floor
     "CableSlotWidth": 9.0,      # Vertical cord/clamp slot width on rear (+Y) of socket cup
@@ -37,10 +45,10 @@ PARAMS = {
     "ClampEarProtrusion": 8.5,  # Radial protrusion of rounded ears beyond socket OD
     "ClampEarThick": 3.2,       # Thickness of each clamp ear
     "ClampHoleDia": 3.2,        # M3 screw or zip-tie hole diameter
-    "CordChannelWidth": 7.5,    # Rear underside cord exit channel width (fits flat 2-wire cord)
-    "CordChannelHeight": 4.5,   # Rear underside cord channel height (stays below BaseFloor=6.0 mm)
+    "CordChannelWidth": 7.5,    # Rear cord exit slot/channel width
+    "CordChannelHeight": 4.5,   # Rear underside cord channel height (generic base)
     # IKEA Lock-Ring Bases (STRALA E14 + HEMMA/SEKOND E27)
-    "IkeaBaseHeight": 21.0,     # Outer rim height (8 mm floor + 13 mm shade pocket)
+    "IkeaBaseHeight": 21.0,     # Outer rim height (8 mm floor + 13 mm threaded shade pocket)
     "IkeaBaseFloor": 8.0,       # Floor thickness (leaves 1.8 mm solid roof over 6.2 mm cord channel)
     "IkeaCordWidth": 8.2,       # Fits flat STRALA cord and round textile SEKOND/HEMMA cord
     "IkeaCordHeight": 6.2,      # Underside cord channel clearance
@@ -55,8 +63,7 @@ PARAMS = {
     "IkeaE27DeckTopZ": 33.0,    # Top of E27 mounting deck
     # Spiral Lamp Shade
     "ShadeHeight": 244.0,       # Total shade height (fits < 250 mm Z printers)
-    "CollarClearance": 0.45,    # Radial clearance between base ID and shade collar OD
-    "CollarHeight": 15.0,       # Smooth cylindrical collar seated 14 mm inside base pocket
+    "CollarHeight": 15.0,       # Cylindrical twist-lock collar height
     "PrimaryRibs": 16,          # Main full-height sculpted spiral flutes
     "TwistDeg": 106.0,          # Total spiral twist from collar to top rim
     "WallThick": 1.4,           # Wall thickness for hollow non-vase variant
@@ -106,56 +113,120 @@ def catmull_rom_eval(pts, u):
     return pts[-1][1]
 
 
+def clamped_cubic_knots(params):
+    """Build Greville-averaged clamped cubic knot vector for arbitrary non-uniform params."""
+    n = len(params)
+    deg = 3
+    p_min, p_max = params[0], params[-1]
+    t = [(x - p_min) / (p_max - p_min) for x in params]
+    internal = [(t[j] + t[j + 1] + t[j + 2]) / 3.0 for j in range(1, n - deg)]
+    uknots = [0.0] + internal + [1.0]
+    umults = [deg + 1] + [1] * len(internal) + [deg + 1]
+    return uknots, umults
+
+
+def thread_ridge_wave(phase):
+    """
+    Smooth support-free thread crest profile in [0, 1] peaking at phase = 0 (mod 2*pi).
+    Width at half-height is ~38% of pitch (~1.5 mm of 4.0 mm pitch) with ~43 deg flanks,
+    leaving generous axial clearance (~0.8 mm) between mating 3D-printed threads.
+    """
+    c = 0.5 * (1.0 + math.cos(phase))  # in [0, 1]
+    return c ** 2.4
+
+
+def build_threaded_saucer(p, base_h, floor_h):
+    """
+    Build the Lara-style modular saucer outer ring with a 3-start coarse internal
+    right-hand helical twist-lock thread directly on the pocket inner wall.
+    Constructed via exact periodic NURBS pocket cut for zero OCCT errors.
+    """
+    base_r = p["BaseOD"] / 2.0
+    major_r = base_r - p["BaseRimWall"]  # 56.0 mm pocket major radius
+    depth = p["ThreadDepth"]             # 1.25 mm inward thread ridge -> minor R = 54.75 mm
+    starts = int(p["ThreadStarts"])
+    lead = p["ThreadLead"]
+
+    z_start = floor_h
+    z_end = base_h + 1.0  # extend 1 mm above rim for clean boolean cut
+    z_th_bot = floor_h + p["ThreadMarginBot"]
+    z_th_top = base_h - p["ThreadMarginTop"]
+
+    # Dense Z sampling inside pocket for crisp 43-deg thread profile
+    n_u = 52
+    z_vals = [z_start + (z_end - z_start) * j / float(n_u - 1) for j in range(n_u)]
+    n_v = 192
+    poles = []
+    for z in z_vals:
+        # Smooth envelope fades thread ridges out near pocket floor & rim top lead-in
+        env = smoothstep(z_th_bot - 1.2, z_th_bot + 0.6, z) * (1.0 - smoothstep(z_th_top - 0.6, z_th_top + 1.0, z))
+        # Relative Z above pocket floor for exact phase matching with shade collar
+        z_rel = z - floor_h
+        row = []
+        for i in range(n_v):
+            theta = 2.0 * math.pi * i / n_v
+            # Right-hand helix: phase = starts * (theta - 2*pi*z_rel / lead)
+            # Base inner wall ridges sit at phase = 0 (so shade peaks sit at phase = pi!)
+            phase = starts * (theta - 2.0 * math.pi * z_rel / lead)
+            r = major_r - depth * env * thread_ridge_wave(phase)
+            row.append(App.Vector(r * math.cos(theta), r * math.sin(theta), z))
+        poles.append(row)
+
+    uknots, umults = clamped_cubic_knots(z_vals)
+    vknots = [k / float(n_v) for k in range(n_v + 1)]
+    vmults = [1] * (n_v + 1)
+
+    surf = Part.BSplineSurface()
+    surf.buildFromPolesMultsKnots(poles, umults, vmults, uknots, vknots, False, True, 3, 3)
+    pocket_face = surf.toShape()
+    f_bot = Part.Face(Part.Wire([surf.uIso(0.0).toShape()]))
+    f_top = Part.Face(Part.Wire([surf.uIso(1.0).toShape()]))
+    pocket_shell = Part.makeShell([pocket_face, f_bot, f_top])
+    pocket_shell.sewShape()
+    pocket_solid = Part.makeSolid(pocket_shell)
+    if pocket_solid.Volume < 0:
+        pocket_solid.reverse()
+
+    outer_cyl = Part.makeCylinder(base_r, base_h)
+    saucer = outer_cyl.cut(pocket_solid)
+    return saucer
+
+
 def build_base(p):
     """
-    Build the modular saucer lamp base with E27 split-clamp holder and rear (+Y) cord routing.
-    Front of lamp faces -Y so standard FreeCAD Front view shows the seamless front face.
+    Build the Lara-style modular saucer lamp base (Reel DgNHE68BnOs) with:
+      - 3-start internal twist-lock shade thread
+      - Central smooth E27 split-clamp socket cup with 45-deg gusseted ears
+      - Open-top rear (+Y) outer rim cord slot so a pre-wired lamp cord drops right in
     """
     base_r = p["BaseOD"] / 2.0
     base_h = p["BaseHeight"]
     floor_h = p["BaseFloor"]
-    rim_w = p["BaseRimWall"]
-    inner_r = base_r - rim_w
+    inner_r = base_r - p["BaseRimWall"]
 
     sock_ir = p["SocketID"] / 2.0
     sock_or = sock_ir + p["SocketWall"]
     sock_h = p["SocketHeight"]
     slot_w = p["CableSlotWidth"]
 
-    # 1. Outer saucer body (cylinder minus recessed pocket)
-    outer_cyl = Part.makeCylinder(base_r, base_h)
-    pocket = Part.makeCylinder(inner_r, base_h - floor_h + 1.0, App.Vector(0, 0, floor_h))
-    saucer = outer_cyl.cut(pocket)
+    # 1. Lara threaded saucer
+    saucer = build_threaded_saucer(p, base_h, floor_h)
 
-    # 2. Subtle inner shade-retention detents spaced 120 deg (at -90, +30, +150 deg, clear of +Y rear)
-    detent_r = 2.0
-    detent_z = floor_h + (base_h - floor_h) * 0.55
-    for idx in range(int(p["DetentCount"])):
-        ang = math.radians(-90.0 + idx * 120.0)
-        radial_pos = inner_r + detent_r - p["DetentDepth"]
-        cx = radial_pos * math.cos(ang)
-        cy = radial_pos * math.sin(ang)
-        nub = Part.makeSphere(detent_r, App.Vector(cx, cy, detent_z))
-        nub = nub.common(Part.makeCylinder(base_r - 0.5, base_h))
-        saucer = saucer.fuse(nub)
-
-    # 3. Central E27 socket holder cup (sits on base floor, extends upward by sock_h)
+    # 2. Central E27 socket holder cup
     sock_outer = Part.makeCylinder(sock_or, sock_h, App.Vector(0, 0, floor_h))
     sock_inner = Part.makeCylinder(sock_ir, sock_h + 2.0, App.Vector(0, 0, floor_h + 1.2))
     socket_cup = sock_outer.cut(sock_inner)
 
-    # 4. Rounded, support-free split-clamp ears at top rear (+Y) of socket cup
+    # 3. Rounded, support-free split-clamp ears at top rear (+Y) of socket cup
     ear_h = p["ClampEarHeight"]
     ear_r = ear_h / 2.0
     ear_pro = p["ClampEarProtrusion"]
     ear_t = p["ClampEarThick"]
     ear_top_z = floor_h + sock_h
     ear_mid_z = ear_top_z - ear_r
-    ear_tip_y = sock_or + ear_pro - ear_r  # Center of rounded outer tip & screw hole
-    ear_root_y = sock_or - 3.0             # Overlap cleanly into cylinder wall
+    ear_tip_y = sock_or + ear_pro - ear_r
+    ear_root_y = sock_or - 3.0
 
-    # Build 2D profile in YZ plane with 45-degree bottom support gusset for support-free printing
-    # Profile vertices: top-root -> top-tip -> (semicircle around tip) -> bot-tip -> 45-deg gusset -> wall
     gusset_drop = max(0.0, ear_tip_y - sock_or + 1.5)
     p1 = App.Vector(0, ear_root_y, ear_top_z)
     p2 = App.Vector(0, ear_tip_y, ear_top_z)
@@ -164,14 +235,13 @@ def build_base(p):
     p4 = App.Vector(0, sock_or - 1.0, ear_top_z - ear_h - gusset_drop)
     p5 = App.Vector(0, ear_root_y, ear_top_z - ear_h - gusset_drop)
 
-    ear_edges = [
+    ear_face_template = Part.Face(Part.Wire([
         Part.makeLine(p1, p2),
         Part.Arc(p2, p_arc_mid, p3).toShape(),
         Part.makeLine(p3, p4),
         Part.makeLine(p4, p5),
         Part.makeLine(p5, p1),
-    ]
-    ear_face_template = Part.Face(Part.Wire(ear_edges))
+    ]))
 
     ears = None
     for side in (-1.0, 1.0):
@@ -183,7 +253,7 @@ def build_base(p):
 
     base = saucer.fuse(socket_cup).fuse(ears)
 
-    # 5. Cut vertical cable / clamp slot along rear (+Y) of socket cup
+    # 4. Vertical cable / clamp slot along rear (+Y) of socket cup
     slot_box = Part.makeBox(
         slot_w,
         sock_or + ear_pro + 6.0,
@@ -192,7 +262,7 @@ def build_base(p):
     )
     base = base.cut(slot_box)
 
-    # 6. Drill horizontal M3 / zip-tie hole cleanly centered inside the rounded clamp ears
+    # 5. Horizontal M3 / zip-tie hole through clamp ears
     clamp_hole = Part.makeCylinder(
         p["ClampHoleDia"] / 2.0,
         slot_w + 2.0 * ear_t + 6.0,
@@ -201,52 +271,26 @@ def build_base(p):
     )
     base = base.cut(clamp_hole)
 
-    # 7. Central wire passage + underside rear (+Y) cord exit channel (stays cleanly below BaseFloor!)
+    # 6. Open-top rear (+Y) outer rim cord drop-in slot (Reel DgNHE68BnOs style)
+    # Lets a pre-wired cord with plug & switch drop straight in without cutting
     cw = p["CordChannelWidth"]
-    ch = min(p["CordChannelHeight"], floor_h - 1.4)  # Guarantee >= 1.4 mm solid floor roof
-
-    # Central wire passage under socket cup
-    wire_hole = Part.makeCylinder(10.5, floor_h + 3.0, App.Vector(0, 0, -0.5))
-    # Rear passage through socket cup floor so cord drops straight into underside channel
-    socket_cord_pass = Part.makeBox(
+    rim_drop_slot = Part.makeBox(
         cw,
-        sock_or + 1.0,
-        floor_h + 2.0,
-        App.Vector(-cw / 2.0, 0.0, -0.5),
+        p["BaseRimWall"] + 6.0,
+        base_h - floor_h + 4.0,
+        App.Vector(-cw / 2.0, inner_r - 2.0, floor_h - 0.5),
     )
-    # Underside flat-roofed channel from center straight out rear (+Y) rim edge
-    # Arch top at outer rim for easy bridging & clean appearance
-    arch_r = min(cw / 2.0, ch * 0.45)
-    under_box = Part.makeBox(
-        cw,
-        base_r + 4.0,
-        ch - arch_r + 1.0,
-        App.Vector(-cw / 2.0, 0.0, -1.0),
-    )
-    # Roof chamfered / rounded slightly inside floor
-    under_top = Part.makeBox(
-        cw - 1.0,
-        base_r + 4.0,
-        ch + 1.0,
-        App.Vector(-(cw - 1.0) / 2.0, 0.0, -1.0),
-    )
-
-    base = base.cut(wire_hole)
-    base = base.cut(socket_cord_pass)
-    base = base.cut(under_box)
-    base = base.cut(under_top)
+    base = base.cut(rim_drop_slot)
 
     base = base.removeSplitter()
 
-    # 8. Subtle fillets on outer rim top edges & socket top inner lead-in
+    # 7. Subtle outer rim & socket top fillets
     fillet_edges = []
     for e in base.Edges:
         if isinstance(e.Curve, Part.Circle):
             r = e.Curve.Radius
             z = e.Curve.Center.z
             if abs(r - base_r) < 0.2 and abs(z - base_h) < 0.2:
-                fillet_edges.append(e)
-            elif abs(r - inner_r) < 0.2 and abs(z - base_h) < 0.2:
                 fillet_edges.append(e)
             elif abs(r - sock_ir) < 0.2 and abs(z - (floor_h + sock_h)) < 0.2:
                 fillet_edges.append(e)
@@ -261,49 +305,28 @@ def build_base(p):
 
 def build_ikea_lockring_base(p, hole_dia, pedestal_od, cavity_id, deck_top_z):
     """
-    Build a 100% support-free, zero-screw modular saucer base for IKEA threaded
-    cord sets (STRALA E14 or HEMMA / SEKOND E27) using IKEA's included plastic
-    shade locking ring.
-
-    Assembly (no wire cutting, no screws, no glue):
-      1. Push the IKEA socket up from underneath through the central hole.
-      2. Screw IKEA's original locking ring down from above onto the flat deck.
-      3. Tuck the cord into the rear (+Y) underside exit channel.
-      4. Screw in an IKEA SOLHETTA or TRADFRI LED bulb and drop on the spiral shade.
+    Build a 100% support-free, zero-screw Lara twist-lock saucer base for IKEA threaded
+    cord sets (STRALA E14 or HEMMA / SEKOND E27) using IKEA's included plastic locking ring.
+    Features the exact same 3-start coarse internal twist-lock thread so shades lock with
+    a quick ~1/3-turn twist!
     """
     base_r = p["BaseOD"] / 2.0
     base_h = p["IkeaBaseHeight"]
     floor_h = p["IkeaBaseFloor"]
-    rim_w = p["BaseRimWall"]
-    inner_r = base_r - rim_w
     deck_t = p["IkeaDeckThick"]
 
     ped_r = pedestal_od / 2.0
     r_cav = cavity_id / 2.0
     r_hole = hole_dia / 2.0
 
-    # 1. Outer saucer matching exact SpiralShade collar fit (BaseID = 112.0 mm)
-    outer_cyl = Part.makeCylinder(base_r, base_h)
-    pocket = Part.makeCylinder(inner_r, base_h - floor_h + 1.0, App.Vector(0, 0, floor_h))
-    saucer = outer_cyl.cut(pocket)
+    # 1. Lara 3-start internally threaded saucer
+    saucer = build_threaded_saucer(p, base_h, floor_h)
 
-    # 2. 3 subtle internal shade-retention detents (clear of +Y rear cord exit)
-    detent_r = 2.0
-    detent_z = floor_h + (base_h - floor_h) * 0.55
-    for idx in range(int(p["DetentCount"])):
-        ang = math.radians(-90.0 + idx * 120.0)
-        radial_pos = inner_r + detent_r - p["DetentDepth"]
-        cx = radial_pos * math.cos(ang)
-        cy = radial_pos * math.sin(ang)
-        nub = Part.makeSphere(detent_r, App.Vector(cx, cy, detent_z))
-        nub = nub.common(Part.makeCylinder(base_r - 0.5, base_h))
-        saucer = saucer.fuse(nub)
-
-    # 3. Central lock-ring mounting pedestal
+    # 2. Central lock-ring mounting pedestal
     pedestal = Part.makeCylinder(ped_r, deck_top_z)
     base = saucer.fuse(pedestal)
 
-    # 4. Support-free underside cavity with exact 45-deg internal transition cone
+    # 3. Support-free underside cavity with exact 45-deg internal transition cone
     deck_bot_z = deck_top_z - deck_t
     cone_h = max(0.5, r_cav - r_hole)
     cone_bot_z = deck_bot_z - cone_h
@@ -316,7 +339,7 @@ def build_ikea_lockring_base(p, hole_dia, pedestal_od, cavity_id, deck_top_z):
     base = base.cut(cav_cone)
     base = base.cut(mount_hole)
 
-    # 5. Rear (+Y) underside cord exit channel (fits flat STRALA & braided SEKOND cords)
+    # 4. Rear (+Y) underside cord exit channel (fits flat STRALA & braided SEKOND cords)
     cw = p["IkeaCordWidth"]
     ch = min(p["IkeaCordHeight"], floor_h - 1.6)
     under_chan = Part.makeBox(
@@ -328,15 +351,13 @@ def build_ikea_lockring_base(p, hole_dia, pedestal_od, cavity_id, deck_top_z):
     base = base.cut(under_chan)
     base = base.removeSplitter()
 
-    # 6. Clean fillets on rim top and pedestal outer top edge
+    # 5. Clean fillets on rim outer top edge and pedestal outer top edge
     fillet_edges = []
     for e in base.Edges:
         if isinstance(e.Curve, Part.Circle):
             r = e.Curve.Radius
             z = e.Curve.Center.z
             if abs(r - base_r) < 0.2 and abs(z - base_h) < 0.2:
-                fillet_edges.append(e)
-            elif abs(r - inner_r) < 0.2 and abs(z - base_h) < 0.2:
                 fillet_edges.append(e)
             elif abs(r - ped_r) < 0.2 and abs(z - deck_top_z) < 0.2:
                 fillet_edges.append(e)
@@ -349,17 +370,20 @@ def build_ikea_lockring_base(p, hole_dia, pedestal_od, cavity_id, deck_top_z):
     return base
 
 
+def shade_collar_root_r(p):
+    """Shade collar root radius leaving ThreadRadialClear inside base thread tips."""
+    base_minor_r = (p["BaseOD"] / 2.0) - p["BaseRimWall"] - p["ThreadDepth"]
+    return base_minor_r - p["ThreadRadialClear"]  # 56.0 - 1.25 - 0.60 = 54.15 mm
+
+
 def shade_profile_radius(u, p):
     """
     Smooth vertical base radius profile R(u) for u in [0, 1].
-    Matches reel f_06.5.png silhouette:
-      - Smooth cylindrical lower collar (u = 0.00 .. collar_u) fitting inside BaseID
-      - Flared lower shoulder (v ~ 0.11)
-      - Subtle mid-height waist (v ~ 0.56)
-      - Fuller upper shoulder (v ~ 0.84)
-      - Smoothly tapered open top mouth (v = 1.00)
+    Collar (z = 0..CollarHeight) sits at shade_collar_root_r (54.15 mm) with the 3-start
+    external twist-lock thread protruding to 55.40 mm (engaging 0.65 mm radially inside
+    the base's 54.75 mm internal thread tips with 0.60 mm clearance all around).
     """
-    collar_r = (p["BaseOD"] / 2.0) - p["BaseRimWall"] - p["CollarClearance"]
+    collar_r = shade_collar_root_r(p)
     collar_u = p["CollarHeight"] / p["ShadeHeight"]
 
     if u <= collar_u:
@@ -369,7 +393,7 @@ def shade_profile_radius(u, p):
 
     ctrl = [
         (0.00, collar_r),
-        (0.03, collar_r + 1.1),
+        (0.03, collar_r + 1.8),
         (0.11, p["BottomShoulderR"]),
         (0.25, p["BottomShoulderR"] - 1.0),
         (0.42, p["WaistR"] + 0.8),
@@ -384,71 +408,72 @@ def shade_profile_radius(u, p):
 
 
 def shade_twist_rad(u, p):
-    """
-    Smooth S-curve spiral twist phi(u) in radians.
-    Sweeps steadily bottom-left to top-right on the front (-Y) face,
-    easing cleanly into vertical near the collar and top mouth.
-    """
+    """Smooth S-curve spiral twist phi(u) in radians for the decorative flutes above collar."""
     collar_u = p["CollarHeight"] / p["ShadeHeight"]
-    if u <= collar_u * 0.75:
+    if u <= collar_u * 0.90:
         return 0.0
-    v = (u - collar_u * 0.75) / (1.0 - collar_u * 0.75)
+    v = (u - collar_u * 0.90) / (1.0 - collar_u * 0.90)
     s = v * v * (3.0 - 2.0 * v)
     t_curve = 0.42 * v + 0.58 * s
     return math.radians(p["TwistDeg"]) * t_curve
 
 
-def shade_radial_offset(alpha, u, p):
+def shade_collar_thread_offset(theta, z, p):
     """
-    Sculpted spiral rib modulation at relative angle alpha = N * (theta - phi(u)).
-    Combines:
-      - 16 primary flutes with crisp crests and smooth wide concave valleys
-      - 16 intermediate secondary ribs (2N harmonic) strong in lower half, smoothly
-        fading out through mid-height (v = 0.30..0.68) just like the reel!
+    3-start coarse external right-hand helical twist-lock thread on the shade lower collar.
+    Matches build_threaded_saucer's internal thread phase + pi so crests nest in valleys.
+    Vase-mode friendly (~42 deg overhang flanks, flat circular bottom 0..2.0 mm for clean brim).
     """
+    z_bot = 2.0
+    z_top = p["CollarHeight"] - 4.0  # 11.0 mm -> engages cleanly inside 13 mm pocket
+    if z <= z_bot - 1.2 or z >= z_top + 1.4:
+        return 0.0
+
+    env = smoothstep(z_bot - 1.0, z_bot + 0.8, z) * (1.0 - smoothstep(z_top - 0.8, z_top + 1.2, z))
+    starts = int(p["ThreadStarts"])
+    lead = p["ThreadLead"]
+    # Offset by +pi so shade thread peaks lock cleanly into base thread grooves
+    phase = starts * (theta - 2.0 * math.pi * z / lead) + math.pi
+    return p["ThreadDepth"] * env * thread_ridge_wave(phase)
+
+
+def shade_flute_offset(alpha, u, p):
+    """Sculpted 16 primary + 16 fading secondary spiral flutes above the threaded collar."""
     collar_u = p["CollarHeight"] / p["ShadeHeight"]
     if u <= collar_u:
         return 0.0
 
     v = (u - collar_u) / (1.0 - collar_u)
 
-    # Smooth fade-in above collar
     fade_in = smoothstep(0.0, 0.09, v)
-    # Smooth lip softening near the open top mouth so the top rim is clean and sleek
     top_fade = 1.0 - 0.88 * smoothstep(0.86, 1.00, v)
 
-    # Primary flute amplitude: moderate at bottom, bold and sculptural through upper half
     a1_env = (0.34 + 0.66 * smoothstep(0.26, 0.70, v)) * fade_in * top_fade
     a1 = p["PrimaryAmpMax"] * a1_env
 
-    # Secondary rib amplitude (2N): strong across lower shoulder & lower body, fades out by v ~ 0.68
     a2_env = fade_in * (1.0 - smoothstep(0.30, 0.68, v))
     a2 = p["SecondaryAmpMax"] * a2_env
 
-    # Crisp scalloped crest profile for primary flutes (slightly asymmetric swept crest + wide concave valley)
     primary_wave = (
         0.74 * math.cos(alpha)
         + 0.20 * math.cos(2.0 * alpha - 0.28)
         + 0.06 * math.cos(3.0 * alpha - 0.56)
     )
-
-    # Secondary ribs sit cleanly midway between primary crests
     secondary_wave = 0.85 * math.cos(2.0 * alpha) + 0.15 * math.cos(4.0 * alpha)
-
     return a1 * primary_wave + a2 * secondary_wave
 
 
 def build_bspline_surface(u_vals, p, radial_shrink=0.0, n_v=256):
     """
-    Build an exact periodic-in-V (angle), clamped-in-U (height) cubic BSplineSurface.
-    V-iso curves track the helical twist phi(u) so spiral crests remain razor-clean
-    with C^2 periodic continuity and exact planar end rims at Z=0 and Z=ShadeHeight.
+    Build an exact periodic-in-V (angle), clamped-in-U (height) cubic BSplineSurface
+    using Greville-averaged non-uniform knots for razor-sharp 3-start twist-lock threads
+    on the bottom 15 mm collar and silky helical flutes above.
     """
-    n_u = len(u_vals)
     n_ribs = int(p["PrimaryRibs"])
+    shade_h = p["ShadeHeight"]
     poles = []
     for u in u_vals:
-        z = u * p["ShadeHeight"]
+        z = u * shade_h
         r_base = shade_profile_radius(u, p) - radial_shrink
         phi = shade_twist_rad(u, p)
         row = []
@@ -456,21 +481,20 @@ def build_bspline_surface(u_vals, p, radial_shrink=0.0, n_v=256):
             dtheta = 2.0 * math.pi * i / n_v
             theta = phi + dtheta
             alpha = n_ribs * dtheta
-            r = r_base + shade_radial_offset(alpha, u, p)
+            r = (
+                r_base
+                + shade_collar_thread_offset(theta, z, p)
+                + shade_flute_offset(alpha, u, p)
+            )
             row.append(App.Vector(r * math.cos(theta), r * math.sin(theta), z))
         poles.append(row)
 
-    deg_u = 3
-    n_int_u = n_u - deg_u - 1
-    uknots = [0.0] + [(k + 1.0) / (n_int_u + 1.0) for k in range(n_int_u)] + [1.0]
-    umults = [deg_u + 1] + [1] * n_int_u + [deg_u + 1]
-
-    deg_v = 3
+    uknots, umults = clamped_cubic_knots(u_vals)
     vknots = [k / float(n_v) for k in range(n_v + 1)]
     vmults = [1] * (n_v + 1)
 
     surf = Part.BSplineSurface()
-    surf.buildFromPolesMultsKnots(poles, umults, vmults, uknots, vknots, False, True, deg_u, deg_v)
+    surf.buildFromPolesMultsKnots(poles, umults, vmults, uknots, vknots, False, True, 3, 3)
     return surf
 
 
@@ -480,9 +504,14 @@ def build_shades(p):
       1. SpiralShade_VaseMode: Watertight solid outer envelope for Spiral Vase Mode printing
       2. SpiralShade_Hollow:   Watertight hollow shell (WallThick) open at top and bottom
     """
-    n_u = 68
-    u_vals = [j / float(n_u - 1) for j in range(n_u)]
-    print(f"Building NURBS shade surfaces ({n_u} x 256 poles)...")
+    shade_h = p["ShadeHeight"]
+    collar_z = p["CollarHeight"] + 1.0  # dense zone up to 16.0 mm for crisp 3-start threads
+
+    # Dense Z rows (~0.35 mm) through threaded collar, smooth rows (~3.6 mm) through upper body
+    z_collar = [collar_z * j / 46.0 for j in range(47)]
+    z_body = [collar_z + (shade_h - collar_z) * j / 64.0 for j in range(1, 65)]
+    u_vals = [z / shade_h for z in (z_collar + z_body)]
+    print(f"Building NURBS threaded shade surfaces ({len(u_vals)} x 256 poles)...")
 
     outer_surf = build_bspline_surface(u_vals, p, radial_shrink=0.0, n_v=256)
     inner_surf = build_bspline_surface(u_vals, p, radial_shrink=p["WallThick"], n_v=256)
@@ -531,7 +560,7 @@ def populate_spreadsheet(doc, p):
     for key, val in p.items():
         sheet.set(f"A{row}", key)
         sheet.set(f"B{row}", str(val))
-        unit = "deg" if "Deg" in key else ("count" if "Count" in key or "Ribs" in key else "mm")
+        unit = "deg" if "Deg" in key else ("count" if any(k in key for k in ("Count", "Ribs", "Starts")) else "mm")
         sheet.set(f"C{row}", unit)
         sheet.setAlias(f"B{row}", key)
         row += 1
@@ -539,7 +568,7 @@ def populate_spreadsheet(doc, p):
     return sheet
 
 
-def export_stl(shape, path, linear_deflection=0.12, angular_deflection=0.25):
+def export_stl(shape, path, linear_deflection=0.10, angular_deflection=0.22):
     mesh = MeshPart.meshFromShape(
         Shape=shape,
         LinearDeflection=linear_deflection,
@@ -551,10 +580,17 @@ def export_stl(shape, path, linear_deflection=0.12, angular_deflection=0.25):
 
 
 def main():
+    # Output into project root (parent of cad/ when run from repo/cad/)
+    repo_root = os.path.dirname(OUT_DIR) if os.path.basename(OUT_DIR) == "cad" else OUT_DIR
+    stl_dir = os.path.join(repo_root, "stl") if os.path.basename(OUT_DIR) == "cad" else OUT_DIR
+    step_dir = os.path.join(repo_root, "step") if os.path.basename(OUT_DIR) == "cad" else OUT_DIR
+    os.makedirs(stl_dir, exist_ok=True)
+    os.makedirs(step_dir, exist_ok=True)
+
     doc = App.newDocument("MinimalistSpiralLamp")
     populate_spreadsheet(doc, PARAMS)
 
-    print("Building LampBase_IKEA_STRALA_E14...")
+    print("Building LampBase_IKEA_STRALA_E14 (Lara Twist-Lock)...")
     strala_base = build_ikea_lockring_base(
         PARAMS,
         hole_dia=PARAMS["StralaHoleDia"],
@@ -562,12 +598,9 @@ def main():
         cavity_id=PARAMS["StralaCavityID"],
         deck_top_z=PARAMS["StralaDeckTopZ"],
     )
-    print(
-        f"LampBase_IKEA_STRALA_E14: valid={strala_base.isValid()}, "
-        f"check={strala_base.check(True)}, vol={strala_base.Volume:.1f} mm^3"
-    )
+    print(f"LampBase_IKEA_STRALA_E14: valid={strala_base.isValid()}, check={strala_base.check(True)}, vol={strala_base.Volume:.1f} mm^3")
 
-    print("Building LampBase_IKEA_E27_LockRing...")
+    print("Building LampBase_IKEA_E27_LockRing (Lara Twist-Lock)...")
     ikea_e27_base = build_ikea_lockring_base(
         PARAMS,
         hole_dia=PARAMS["IkeaE27HoleDia"],
@@ -575,37 +608,26 @@ def main():
         cavity_id=PARAMS["IkeaE27CavityID"],
         deck_top_z=PARAMS["IkeaE27DeckTopZ"],
     )
-    print(
-        f"LampBase_IKEA_E27_LockRing: valid={ikea_e27_base.isValid()}, "
-        f"check={ikea_e27_base.check(True)}, vol={ikea_e27_base.Volume:.1f} mm^3"
-    )
+    print(f"LampBase_IKEA_E27_LockRing: valid={ikea_e27_base.isValid()}, check={ikea_e27_base.check(True)}, vol={ikea_e27_base.Volume:.1f} mm^3")
 
-    print("Building LampBase (Generic E27 Clamp)...")
+    print("Building LampBase (Generic E27 Clamp + Lara Twist-Lock)...")
     clamp_base = build_base(PARAMS)
-    print(
-        f"LampBase: valid={clamp_base.isValid()}, check={clamp_base.check(True)}, "
-        f"vol={clamp_base.Volume:.1f} mm^3"
-    )
+    print(f"LampBase: valid={clamp_base.isValid()}, check={clamp_base.check(True)}, vol={clamp_base.Volume:.1f} mm^3")
 
-    print("Building SpiralShade (VaseMode + Hollow)...")
+    print("Building SpiralShade (VaseMode + Hollow with 3-Start Twist-Lock Collar)...")
     vase_shape, hollow_shape = build_shades(PARAMS)
-    print(
-        f"SpiralShade_VaseMode: valid={vase_shape.isValid()}, vol={vase_shape.Volume:.1f} mm^3"
-    )
-    print(
-        f"SpiralShade_Hollow: valid={hollow_shape.isValid()}, vol={hollow_shape.Volume:.1f} mm^3"
-    )
+    print(f"SpiralShade_VaseMode: valid={vase_shape.isValid()}, vol={vase_shape.Volume:.1f} mm^3")
+    print(f"SpiralShade_Hollow: valid={hollow_shape.isValid()}, vol={hollow_shape.Volume:.1f} mm^3")
 
-    # Main assembled view at origin uses IKEA STRALA E14 base + seated SpiralShade_Hollow
+    # Assemble at origin: IKEA STRALA base + threaded shade seated cleanly at Z = IkeaBaseFloor
     strala_obj = doc.addObject("Part::Feature", "LampBase_IKEA_STRALA_E14")
     strala_obj.Shape = strala_base
 
-    seat_z = PARAMS["IkeaBaseFloor"] + 0.2
+    seat_z = PARAMS["IkeaBaseFloor"]
     hollow_obj = doc.addObject("Part::Feature", "SpiralShade_Hollow")
     hollow_obj.Shape = hollow_shape
     hollow_obj.Placement.Base = App.Vector(0, 0, seat_z)
 
-    # Additional bases and VaseMode print solid laid out cleanly along +X at Z=0
     ikea_e27_obj = doc.addObject("Part::Feature", "LampBase_IKEA_E27_LockRing")
     ikea_e27_obj.Shape = ikea_e27_base
     ikea_e27_obj.Placement.Base = App.Vector(150.0, 0, 0)
@@ -625,17 +647,17 @@ def main():
     print(f"Saved FreeCAD document: {fcstd_path}")
 
     # Export print-ready STLs & STEPs (all flat at Z=0!)
-    export_stl(strala_base, os.path.join(OUT_DIR, "LampBase_IKEA_STRALA_E14.stl"), 0.08, 0.20)
-    export_stl(ikea_e27_base, os.path.join(OUT_DIR, "LampBase_IKEA_E27_LockRing.stl"), 0.08, 0.20)
-    export_stl(clamp_base, os.path.join(OUT_DIR, "LampBase.stl"), 0.08, 0.20)
-    export_stl(vase_shape, os.path.join(OUT_DIR, "SpiralShade_VaseMode.stl"), 0.12, 0.22)
-    export_stl(hollow_shape, os.path.join(OUT_DIR, "SpiralShade_Hollow.stl"), 0.12, 0.22)
+    export_stl(strala_base, os.path.join(stl_dir, "LampBase_IKEA_STRALA_E14.stl"), 0.08, 0.20)
+    export_stl(ikea_e27_base, os.path.join(stl_dir, "LampBase_IKEA_E27_LockRing.stl"), 0.08, 0.20)
+    export_stl(clamp_base, os.path.join(stl_dir, "LampBase.stl"), 0.08, 0.20)
+    export_stl(vase_shape, os.path.join(stl_dir, "SpiralShade_VaseMode.stl"), 0.12, 0.22)
+    export_stl(hollow_shape, os.path.join(stl_dir, "SpiralShade_Hollow.stl"), 0.12, 0.22)
 
-    strala_base.exportStep(os.path.join(OUT_DIR, "LampBase_IKEA_STRALA_E14.step"))
-    ikea_e27_base.exportStep(os.path.join(OUT_DIR, "LampBase_IKEA_E27_LockRing.step"))
-    clamp_base.exportStep(os.path.join(OUT_DIR, "LampBase.step"))
-    vase_shape.exportStep(os.path.join(OUT_DIR, "SpiralShade_VaseMode.step"))
-    hollow_shape.exportStep(os.path.join(OUT_DIR, "SpiralShade_Hollow.step"))
+    strala_base.exportStep(os.path.join(step_dir, "LampBase_IKEA_STRALA_E14.step"))
+    ikea_e27_base.exportStep(os.path.join(step_dir, "LampBase_IKEA_E27_LockRing.step"))
+    clamp_base.exportStep(os.path.join(step_dir, "LampBase.step"))
+    vase_shape.exportStep(os.path.join(step_dir, "SpiralShade_VaseMode.step"))
+    hollow_shape.exportStep(os.path.join(step_dir, "SpiralShade_Hollow.step"))
     print("Exported STEP files successfully.")
 
 

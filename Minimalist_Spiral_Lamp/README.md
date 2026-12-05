@@ -1,14 +1,14 @@
-# Minimalist Spiral Lamp (FreeCAD + IKEA Compatible)
+# Minimalist Spiral Lamp (FreeCAD + Lara Twist-Lock + IKEA Compatible)
 
-A parametric, modular 3D-printable table lamp designed in **FreeCAD 1.1.4** featuring a sculpted 16-flute spiral shade (with 16 lower secondary ribs fading smoothly through mid-height) and three interchangeable support-free bases—including zero-screw, zero-wiring bases tailored for **IKEA** lamp cord sets and LED bulbs.
+A parametric, modular 3D-printable table lamp designed in **FreeCAD 1.1.4** featuring a sculpted 16-flute spiral shade (with 16 lower secondary ribs fading smoothly through mid-height), a **Lara-style 3-start coarse helical twist-lock mount** (~1/3-turn screw lock built directly into both the base rim and vase-mode shade collar), and three interchangeable support-free bases—including zero-screw, zero-wiring bases tailored for **IKEA** lamp cord sets and LED bulbs.
 
-| Front View | Isometric View |
-| :---: | :---: |
-| ![Front Assembly](renders/assembly_front.png) | ![Isometric Assembly](renders/assembly_iso.png) |
-
-| IKEA STRÅLA E14 Base | Internal 45° Cutaway (Support-Free) | IKEA E27 Lock-Ring Base |
+| Front View | Isometric View | Twist-Lock Shade Collar |
 | :---: | :---: | :---: |
-| ![IKEA STRALA E14](renders/base_ikea_strala_top.png) | ![STRALA Cutaway](renders/base_ikea_strala_cutaway.png) | ![IKEA E27](renders/base_ikea_e27_top.png) |
+| ![Front Assembly](renders/assembly_front.png) | ![Isometric Assembly](renders/assembly_iso.png) | ![Twist-Lock Collar](renders/shade_twistlock_collar.png) |
+
+| IKEA STRÅLA E14 Threaded Base | 3-Start Thread Engagement (`1 mm` Grid) | Internal 45° Cutaway (Support-Free) |
+| :---: | :---: | :---: |
+| ![IKEA STRALA E14](renders/base_ikea_strala_top.png) | ![Thread Cross-Section](renders/twistlock_thread_section.png) | ![STRALA Cutaway](renders/base_ikea_strala_cutaway.png) |
 
 ---
 
@@ -80,4 +80,4 @@ All STL and STEP files are oriented flat at `Z = 0` for immediate slicing.
 1. Unscrew the plastic locking ring from your IKEA STRÅLA (E14) or HEMMA/SEKOND (E27) socket.
 2. Push the socket up from underneath the base through the central hole until its lower flange seats against the deck.
 3. Screw IKEA's locking ring down from above to clamp the socket solidly onto the `3.5 mm` deck, then tuck the power cord into the rear underside exit channel.
-4. Screw in your IKEA LED bulb and drop the spiral shade into the base rim—three `0.35 mm` internal retention detents hold the shade centered and snug.
+4. Screw in your IKEA LED bulb, set the spiral shade into the base rim, and twist **clockwise ~1/3 turn** to lock the 3-start helical twist-lock threads solidly into the base.
