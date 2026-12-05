@@ -1,0 +1,57 @@
+# Minimalist Spiral Lamp (FreeCAD + IKEA Compatible)
+
+A parametric, modular 3D-printable table lamp designed in **FreeCAD 1.1.4** featuring a sculpted 16-flute spiral shade (with 16 lower secondary ribs fading smoothly through mid-height) and three interchangeable support-free bases—including zero-screw, zero-wiring bases tailored for **IKEA** lamp cord sets and LED bulbs.
+
+| Front View | Isometric View |
+| :---: | :---: |
+| ![Front Assembly](renders/assembly_front.png) | ![Isometric Assembly](renders/assembly_iso.png) |
+
+| IKEA STRÅLA E14 Base | Internal 45° Cutaway (Support-Free) | IKEA E27 Lock-Ring Base |
+| :---: | :---: | :---: |
+| ![IKEA STRALA E14](renders/base_ikea_strala_top.png) | ![STRALA Cutaway](renders/base_ikea_strala_cutaway.png) | ![IKEA E27](renders/base_ikea_e27_top.png) |
+
+---
+
+## Parts & Files
+
+All STL and STEP files are oriented flat at `Z = 0` for immediate slicing.
+
+### Shades (Choose One)
+- **[`stl/SpiralShade_VaseMode.stl`](./stl/SpiralShade_VaseMode.stl)** *(Recommended)* — Watertight solid outer envelope (`145.9 × 145.9 × 244.0 mm`) designed for **Spiral Vase Mode** printing with a seamless, glowing finish.
+- **[`stl/SpiralShade_Hollow.stl`](./stl/SpiralShade_Hollow.stl)** — Pre-shelled `1.4 mm` wall hollow shade for standard multi-perimeter printing.
+
+### Modular Bases (All Fit the Same Shade)
+1. **[`stl/LampBase_IKEA_STRALA_E14.stl`](./stl/LampBase_IKEA_STRALA_E14.stl)** *(Recommended — Easiest IKEA Build)*
+   - `Ø29.2 mm` locking-ring mount (`3.5 mm` deck) with a `Ø40 mm` support-free 45° internal cavity and `8.2 × 6.2 mm` rear cord exit channel.
+   - **IKEA BOM:** **STRÅLA** cord set (E14, ready-wired with EU plug, inline switch, and plastic locking ring) + **SOLHETTA E14** or **TRÅDFRI E14** LED bulb.
+2. **[`stl/LampBase_IKEA_E27_LockRing.stl`](./stl/LampBase_IKEA_E27_LockRing.stl)**
+   - `Ø40.6 mm` locking-ring mount (`3.5 mm` deck) with a `Ø50 mm` support-free 45° internal cavity and `8.2 × 6.2 mm` rear channel (fits braided textile cords).
+   - **IKEA BOM:** **HEMMA** or **SEKOND** E27 cord set + **SOLHETTA E27** or **TRÅDFRI E27** LED bulb.
+3. **[`stl/LampBase.stl`](./stl/LampBase.stl)** *(Generic Smooth E27 Clamp)*
+   - `Ø40.5 mm` split-clamp socket cup with 45°-gusseted M3/zip-tie clamping ears and rear cable slot for smooth hardware-store E27 sockets.
+
+### Parametric CAD
+- **[`cad/minimalist_spiral_lamp.FCStd`](./cad/minimalist_spiral_lamp.FCStd)** — Full FreeCAD assembly with documented `Params` spreadsheet, all three bases, and both shades.
+- **[`cad/build_spiral_lamp.py`](./cad/build_spiral_lamp.py)** — Self-contained FreeCAD Python script to regenerate all solids, STLs, and STEPs with custom dimensions.
+- **`step/`** — Exact NURBS STEP exports of every part.
+
+---
+
+## Print Settings
+
+| Part | Orientation | Supports | Recommended Material & Settings |
+| :--- | :--- | :--- | :--- |
+| **Spiral Shade (Vase Mode)** | Upright (`Z = 0` collar on bed) | None | White / natural PLA or translucent PETG; **Spiral Vase Mode**, `0` bottom layers, `0` top layers, `0.6–0.8 mm` extrusion width (works great with a `0.4 mm` or `0.6 mm` nozzle). |
+| **Spiral Shade (Hollow)** | Upright | None | `0.20 mm` layers, `2` perimeters, `0%` infill, `0` top/bottom layers. |
+| **IKEA / Generic Bases** | Upright (`Z = 0` flat on bed) | **None** | **PETG** (recommended near bulb socket) or PLA (LED bulbs only), `0.20 mm` layers, `3` perimeters, `15%` gyroid infill. Optional: enable **Fuzzy Skin** on outer walls for a ceramic matte texture. |
+
+> **Safety Note:** Use cool-running **LED bulbs only** (e.g., IKEA SOLHETTA or TRÅDFRI). Do not use incandescent or halogen bulbs inside 3D-printed shades.
+
+---
+
+## Assembly (IKEA Lock-Ring Bases)
+
+1. Unscrew the plastic locking ring from your IKEA STRÅLA (E14) or HEMMA/SEKOND (E27) socket.
+2. Push the socket up from underneath the base through the central hole until its lower flange seats against the deck.
+3. Screw IKEA's locking ring down from above to clamp the socket solidly onto the `3.5 mm` deck, then tuck the power cord into the rear underside exit channel.
+4. Screw in your IKEA LED bulb and drop the spiral shade into the base rim—three `0.35 mm` internal retention detents hold the shade centered and snug.
