@@ -12,27 +12,27 @@ A parametric, modular 3D-printable table lamp designed in **FreeCAD 1.1.4** feat
 
 ---
 
-## Ready-to-Print PrusaSlicer Projects (`.3mf` — Prusa CORE One `HF0.4` & `HF0.6`)
+## Ready-to-Print PrusaSlicer Projects (`.3mf` — Prusa CORE One `HF0.4` Brass CHT & `0.6` ObXidian)
 
-Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`)** (or choose **Open as project** when dragging into PrusaSlicer — do not use *Import geometry only*). Printer, `Prusament PETG`, Spiral Vase Mode, per-object zero-infill guardrails, brim, bridge angle, and thumbnails are all embedded and verified.
+Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`)** (or choose **Open as project** when dragging into PrusaSlicer — do not use *Import geometry only*). Printer (`HF0.4` High Flow CHT or `0.6` standard non-HF ObXidian), filament, Spiral Vase Mode, per-object zero-infill guardrails, brim, bridge angle, and thumbnails are all embedded and verified.
 
 | Project File | Nozzle | Part | Print Time | PETG | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`SpiralShade_VaseMode_PETG_COREONE_04.3mf`](./SpiralShade_VaseMode_PETG_COREONE_04.3mf)** | `HF0.4` | Spiral Shade | **3h 06m** | **81.5 g** | `0.20mm BALANCED`, Spiral Vase (`1` wall, `0%` infill, `0` top/bottom), `0.65 mm` wall, `5 mm` brim |
-| **[`SpiralShade_VaseMode_PETG_COREONE_06.3mf`](./SpiralShade_VaseMode_PETG_COREONE_06.3mf)** | `HF0.6` | Spiral Shade | **4h 05m** | **106.5 g** | `0.25mm BALANCED`, Spiral Vase (`1` wall, `0%` infill, `0` top/bottom), `0.85 mm` wall, `5 mm` brim |
-| **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf)** | `HF0.4` | IKEA STRÅLA E14 Base | **1h 53m** | **64.6 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
-| **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf)** | `HF0.6` | IKEA STRÅLA E14 Base | **1h 12m** | **77.7 g** | `0.25mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
-| **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf)** | `HF0.4` | IKEA E27 Base | **1h 59m** | **67.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
-| **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf)** | `HF0.6` | IKEA E27 Base | **1h 15m** | **83.8 g** | `0.25mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
+| **[`SpiralShade_VaseMode_PETG_COREONE_04.3mf`](./SpiralShade_VaseMode_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **3h 06m** | **81.5 g** | `0.20mm BALANCED`, Spiral Vase (`1` wall, `0%` infill, `0` top/bottom), `0.65 mm` wall, `5 mm` brim |
+| **[`SpiralShade_VaseMode_PETG_COREONE_06.3mf`](./SpiralShade_VaseMode_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **4h 05m** | **106.5 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`, `250 °C`), Spiral Vase (`0.85 mm` wall, `0%` infill, `5 mm` brim) |
+| **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA STRÅLA E14 Base | **1h 53m** | **64.6 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
+| **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | IKEA STRÅLA E14 Base | **1h 50m** | **77.7 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
+| **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA E27 Base | **1h 59m** | **67.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
+| **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | IKEA E27 Base | **1h 58m** | **83.8 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
 
-#### Test Print Projects — Alzament Basic PLA (Prusa CORE One `HF0.4` & `HF0.6`)
+#### Test Print Projects — Alzament Basic PLA (Prusa CORE One `HF0.4` CHT & `0.6` ObXidian)
 
 | Project File | Nozzle | Part | Print Time | PLA | Embedded Profile |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` | Spiral Shade | **2h 47m** | **80.8 g** | `Alzament Basic PLA @COREONE HF0.4`, Spiral Vase (`0.65 mm` wall, `0%` infill, `5 mm` brim) |
-| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf)** | `HF0.6` | Spiral Shade | **4h 05m** | **105.7 g** | `Alzament Basic PLA @COREONE HF0.6`, Spiral Vase (`0.85 mm` wall, `0%` infill, `5 mm` brim) |
-| **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` | IKEA STRÅLA E14 Base | **1h 49m** | **64.0 g** | `Alzament Basic PLA @COREONE HF0.4`, `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
-| **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf)** | `HF0.6` | IKEA STRÅLA E14 Base | **1h 12m** | **77.1 g** | `Alzament Basic PLA @COREONE HF0.6`, `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
+| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **2h 47m** | **80.8 g** | `Alzament Basic PLA @COREONE HF0.4`, Spiral Vase (`0.65 mm` wall, `0%` infill, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **4h 05m** | **105.7 g** | `Alzament Basic PLA @COREONE 0.6` (`HF=0`, `230/220 °C`), Spiral Vase (`0.85 mm` wall, `0%` infill, `5 mm` brim) |
+| **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA STRÅLA E14 Base | **1h 49m** | **64.0 g** | `Alzament Basic PLA @COREONE HF0.4`, `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
+| **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf)** | `0.6` (ObXidian) | IKEA STRÅLA E14 Base | **1h 49m** | **77.1 g** | `Alzament Basic PLA @COREONE 0.6` (`HF=0`, `230/220 °C`), `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
 
 *(Recommended PETG: **Prusament PETG Signal White** for a warm creamy glow; dry PETG at `65 °C` for 4–6 h before printing vase mode. For **Alzament Basic PLA** on the CORE One, open the top chamber vent and use cool **LED bulbs only**.)*
 
