@@ -12,6 +12,20 @@ A parametric, modular 3D-printable table lamp designed in **FreeCAD 1.1.4** feat
 
 ---
 
+## Ready-to-Print PrusaSlicer Projects (`.3mf` — Prusa CORE One `HF0.6`)
+
+Open any `.3mf` below in **PrusaSlicer** and hit **Slice**—printer, `Prusament PETG @COREONE HF0.6`, Spiral Vase Mode, brim, and bridge settings are all pre-configured and embedded inside the file.
+
+| Project File | Part | Print Time | Filament (PETG) | Embedded Key Settings |
+| :--- | :--- | :---: | :---: | :--- |
+| **[`SpiralShade_VaseMode_PETG_COREONE_06.3mf`](./SpiralShade_VaseMode_PETG_COREONE_06.3mf)** | Spiral Shade | **4h 05m** | **106.5 g** | `0.25mm BALANCED`, Spiral Vase Mode (`1` perimeter, `0` top/bottom layers), `0.85 mm` external wall, `5 mm` brim, no supports |
+| **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf)** | IKEA STRÅLA E14 Base | **1h 12m** | **77.7 g** | `0.25mm BALANCED`, `3` perimeters, `15%` gyroid infill, `bridge_angle = 0`, no supports |
+| **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf)** | IKEA HEMMA/SEKOND E27 Base | **~1h 15m** | **~79 g** | `0.25mm BALANCED`, `3` perimeters, `15%` gyroid infill, `bridge_angle = 0`, no supports |
+
+*(Switch filament to **PLA** in PrusaSlicer if printing the shade in Matte White PLA—timing and vase settings stay identical. Recommended PETG: **Prusament PETG Signal White** for a warm creamy glow; dry PETG at `65 °C` for 4–6 h before printing vase mode.)*
+
+---
+
 ## Parts & Files
 
 All STL and STEP files are oriented flat at `Z = 0` for immediate slicing.
