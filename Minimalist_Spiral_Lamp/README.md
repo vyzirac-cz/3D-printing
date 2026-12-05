@@ -25,7 +25,16 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 | **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf)** | `HF0.4` | IKEA E27 Base | **1h 59m** | **67.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 | **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_06.3mf)** | `HF0.6` | IKEA E27 Base | **1h 15m** | **83.8 g** | `0.25mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 
-*(Recommended PETG: **Prusament PETG Signal White** for a warm creamy glow; dry PETG at `65 °C` for 4–6 h before printing vase mode.)*
+#### Test Print Projects — Alzament Basic PLA (Prusa CORE One `HF0.4` & `HF0.6`)
+
+| Project File | Nozzle | Part | Print Time | PLA | Embedded Profile |
+| :--- | :---: | :--- | :---: | :---: | :--- |
+| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` | Spiral Shade | **2h 47m** | **80.8 g** | `Alzament Basic PLA @COREONE HF0.4`, Spiral Vase (`0.65 mm` wall, `0%` infill, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf)** | `HF0.6` | Spiral Shade | **4h 05m** | **105.7 g** | `Alzament Basic PLA @COREONE HF0.6`, Spiral Vase (`0.85 mm` wall, `0%` infill, `5 mm` brim) |
+| **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` | IKEA STRÅLA E14 Base | **1h 49m** | **64.0 g** | `Alzament Basic PLA @COREONE HF0.4`, `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
+| **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf)** | `HF0.6` | IKEA STRÅLA E14 Base | **1h 12m** | **77.1 g** | `Alzament Basic PLA @COREONE HF0.6`, `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
+
+*(Recommended PETG: **Prusament PETG Signal White** for a warm creamy glow; dry PETG at `65 °C` for 4–6 h before printing vase mode. For **Alzament Basic PLA** on the CORE One, open the top chamber vent and use cool **LED bulbs only**.)*
 
 ---
 
