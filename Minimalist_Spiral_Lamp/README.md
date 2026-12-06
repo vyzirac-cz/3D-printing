@@ -18,8 +18,8 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 | Project File | Nozzle | Part | Print Time | PETG | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`SpiralShade_VaseMode_PETG_COREONE_04.3mf`](./SpiralShade_VaseMode_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **3h 06m** | **81.5 g** | `0.20mm BALANCED`, Spiral Vase (`1` wall, `0%` infill, `0` top/bottom), `0.65 mm` wall, `5 mm` brim |
-| **[`SpiralShade_VaseMode_PETG_COREONE_06.3mf`](./SpiralShade_VaseMode_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **4h 05m** | **106.5 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`, `250 °C`), Spiral Vase (`0.85 mm` wall, `0%` infill, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_PETG_COREONE_04.3mf`](./SpiralShade_VaseMode_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **3h 05m** | **60.9 g** | `0.20mm BALANCED`, Spiral Vase (`0.52 mm` wall, `0.95` flow, `240/238 °C`, `0%` infill, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_PETG_COREONE_06.3mf`](./SpiralShade_VaseMode_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **4h 05m** | **84.7 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.72 mm` wall, `0.95` flow, `240/238 °C`, `5 mm` brim) |
 | **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA STRÅLA E14 Base | **1h 53m** | **64.6 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 | **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | IKEA STRÅLA E14 Base | **1h 50m** | **77.7 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
 | **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA E27 Base | **1h 59m** | **67.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
@@ -29,8 +29,8 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 | Project File | Nozzle | Part | Print Time | PLA | Embedded Profile |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **2h 47m** | **80.8 g** | `Alzament Basic PLA @COREONE HF0.4`, Spiral Vase (`0.65 mm` wall, `0%` infill, `5 mm` brim) |
-| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **4h 05m** | **105.7 g** | `Alzament Basic PLA @COREONE 0.6` (`HF=0`, `230/220 °C`), Spiral Vase (`0.85 mm` wall, `0%` infill, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **2h 46m** | **61.1 g** | `Alzament Basic PLA @COREONE HF0.4`, Spiral Vase (`0.52 mm` wall, `0.96` flow, `210/205 °C`, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf`](./SpiralShade_VaseMode_AlzamentPLA_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **4h 05m** | **85.0 g** | `Alzament Basic PLA @COREONE 0.6` (`HF=0`), Spiral Vase (`0.72 mm` wall, `0.96` flow, `210/205 °C`, `5 mm` brim) |
 | **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA STRÅLA E14 Base | **1h 49m** | **64.0 g** | `Alzament Basic PLA @COREONE HF0.4`, `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
 | **[`LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_AlzamentPLA_COREONE_06.3mf)** | `0.6` (ObXidian) | IKEA STRÅLA E14 Base | **1h 49m** | **77.1 g** | `Alzament Basic PLA @COREONE 0.6` (`HF=0`, `230/220 °C`), `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
 
