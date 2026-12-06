@@ -1,6 +1,6 @@
 # Sony WH-1000XM5 Single-Earcup Desktop Dock (FreeCAD + Swappable USB-C Inserts)
 
-A compact, sculptural, support-free desktop dock for the **Sony WH-1000XM5** designed in **FreeCAD 1.1.4** after the single-earcup cradle form factor (`De9IXMiDpSN`). One contoured rear bowl cradles the **right (charging) earcup** upright at a `30°` ergonomic lean while the **left earcup** rests naturally against the smooth `42°` sloped front ramp.
+A compact, sculptural, support-free desktop dock for the **Sony WH-1000XM5** designed in **FreeCAD 1.1.4** after the single-earcup cradle form factor (`De9IXMiDpSN`), calibrated to Crutchfield's lab-measured WH-1000XM5 earcup dimensions (`102.0 × 80.7 × 51.4 mm`). One contoured rear bowl (`85.0 × 54.5 mm`) cradles the **right (charging) earcup** upright at a `28°` ergonomic lean without pinching the cushion while the **left earcup** rests naturally against the smooth `42°` sloped front ramp.
 
 A single narrow center cable slot (`4.6 mm`) lets you slide a normal USB-C cable sideways into a **modular swappable USB-C collar bay** at the bottom of the earcup bowl — so you can test or swap cable boot sizes in a 10-minute (~2 g) insert without ever reprinting the main stand.
 
@@ -22,10 +22,10 @@ Open via **File → Open Project (`Ctrl+O`)** (or choose **Open as project** on 
 
 | Project File (Stand + All 3 Inserts) | Nozzle | Material | Print Time | Weight | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_04.3mf`](./WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` (CHT) | Alzament Basic PLA | **4h 54m** | **153.4 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, rear seam, no supports, `210 °C` brush wipe |
-| **[`WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_06.3mf`](./WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_06.3mf)** | `0.6` (ObXidian) | Alzament Basic PLA | **4h 34m** | **187.5 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, rear seam, no supports |
-| **[`WH1000XM5_Cradle_Stand_PETG_COREONE_04.3mf`](./WH1000XM5_Cradle_Stand_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Prusament PETG | **5h 05m** | **154.6 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, rear seam, no supports, `210 °C` brush wipe |
-| **[`WH1000XM5_Cradle_Stand_PETG_COREONE_06.3mf`](./WH1000XM5_Cradle_Stand_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Prusament PETG | **4h 35m** | **189.0 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, rear seam, no supports |
+| **[`WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_04.3mf`](./WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_04.3mf)** | `HF0.4` (CHT) | Alzament Basic PLA | **5h 18m** | **167.1 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, rear seam, no supports, `210 °C` brush wipe |
+| **[`WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_06.3mf`](./WH1000XM5_Cradle_Stand_AlzamentPLA_COREONE_06.3mf)** | `0.6` (ObXidian) | Alzament Basic PLA | **4h 54m** | **203.5 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, rear seam, no supports |
+| **[`WH1000XM5_Cradle_Stand_PETG_COREONE_04.3mf`](./WH1000XM5_Cradle_Stand_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Prusament PETG | **5h 29m** | **168.4 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, rear seam, no supports, `210 °C` brush wipe |
+| **[`WH1000XM5_Cradle_Stand_PETG_COREONE_06.3mf`](./WH1000XM5_Cradle_Stand_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Prusament PETG | **4h 55m** | **205.1 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, rear seam, no supports |
 
 *(For **Alzament Basic PLA** on the Prusa CORE One, open the top chamber vent. Matte black PLA or Matte PETG matches the black Sony WH-1000XM5 finish best.)*
 
@@ -37,7 +37,7 @@ All `.stl` and `.step` files are watertight and oriented flat on `Z = 0` for imm
 
 | Part | 3D Preview | Precision CAD | Dimensions (mm) | Purpose |
 | :--- | :---: | :---: | :---: | :--- |
-| **Main Dock Body** | [STL](stl/WH1000XM5_Cradle_Stand.stl) | [STEP](step/WH1000XM5_Cradle_Stand.step) | `98.0 × 112.0 × 76.0` | Single WH-1000XM5 right-earcup cradle + `42°` front ramp + modular USB-C bay |
+| **Main Dock Body** | [STL](stl/WH1000XM5_Cradle_Stand.stl) | [STEP](step/WH1000XM5_Cradle_Stand.step) | `99.0 × 118.0 × 78.0` | Single WH-1000XM5 right-earcup cradle (`85.0 × 54.5 mm`) + `42°` front ramp + modular USB-C bay |
 | **USB-C Insert — Slim (`11 × 6.5 mm`)** | [STL](stl/WH1000XM5_Insert_USBC_Slim.stl) | [STEP](step/WH1000XM5_Insert_USBC_Slim.step) | `16.0 × 12.0 × 19.5` | Press-fit drop-in collar for slim USB-C boots (Sony / Apple / Anker) with friction ribs |
 | **USB-C Insert — Braided (`12.5 × 7.2 mm`)** | [STL](stl/WH1000XM5_Insert_USBC_Braided.stl) | [STEP](step/WH1000XM5_Insert_USBC_Braided.step) | `16.0 × 12.0 × 19.5` | Press-fit drop-in collar for thicker braided USB-C cable boots |
 | **USB-C Insert — Open Pass-Through** | [STL](stl/WH1000XM5_Insert_Open_PassThru.stl) | [STEP](step/WH1000XM5_Insert_Open_PassThru.step) | `16.0 × 12.0 × 19.5` | Wide `13.6 × 9.2 mm` sleeve for manual plug-in or magnetic USB-C adapters |

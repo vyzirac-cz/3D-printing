@@ -38,20 +38,20 @@ for d in (CAD_DIR, STL_DIR, STEP_DIR, RENDER_DIR):
 
 # ---------------------------------------------------------------------------
 # Parametric Dimensions (all in mm)
+# Verified against Crutchfield measured Sony WH-1000XM5 external earcup specs:
+#   Height: 102.0 mm (4.014") | Width: 80.7 mm (3.176") | Depth/Thickness: 51.4 mm (2.023")
 # ---------------------------------------------------------------------------
-# Compact outer block (closely matched to reel De9IXMiDpSN proportions)
-WIDTH_X = 98.0           # Left (-49) to Right (+49) -> holds ONE 80 mm wide WH-1000XM5 cup
-DEPTH_Y = 112.0          # Rear (-56) to Front (+56) -> rear cradle + sloped front ramp
-HEIGHT_Z = 76.0          # Peak rear crown height
+WIDTH_X = 99.0           # Left (-49.5) to Right (+49.5) -> holds 80.7 mm wide WH-1000XM5 cup
+DEPTH_Y = 118.0          # Rear (-59) to Front (+59) -> 54.5 mm deep bowl + 42-deg front ramp
+HEIGHT_Z = 78.0          # Peak rear crown height
 PLAN_CORNER_R = 18.0     # Vertical corner rounding
 
 # Sony WH-1000XM5 right earcup bowl (centered on X = 0, tilted back by CUP_TILT_DEG)
-# Real WH-1000XM5 right earcup: ~102 mm H x 80 mm W x 45 mm T (21 mm shell + 24 mm pad)
-BOWL_W = 84.0            # Inner bowl width (X) for 80 mm wide earcup (+2.0 mm ease/side)
-BOWL_T = 48.0            # Inner bowl thickness (tilted Y_local) for 45 mm earcup (+1.5 mm/side)
-CUP_TILT_DEG = 30.0      # Ergonomic backward lean (+X rotation: top leans toward -Y rear)
+BOWL_W = 85.0            # Inner bowl width (X) for 80.7 mm wide earcup (+2.15 mm ease/side)
+BOWL_T = 54.5            # Inner bowl thickness (tilted Y_local) for 51.4 mm earcup (+1.55 mm/side)
+CUP_TILT_DEG = 28.0      # Ergonomic backward lean (+X rotation: top leans toward -Y rear)
 BOWL_FLOOR_Z = 25.0      # Lowest Z of earcup bowl floor (leaves 25 mm vertical drop for USB-C)
-BOWL_ORIGIN_Y = -0.5     # Keeps a closed >= 7 mm rear cradle wall wrapping fully around the back
+BOWL_ORIGIN_Y = -2.5     # Keeps a closed >= 7 mm rear cradle wall wrapping fully around the back
 BOWL_DRAFT_DEG = 2.0     # Gentle outward flare toward upper rim
 
 # Single central USB-C cable slot (front entry -> insert bay -> underside rear exit)
@@ -60,7 +60,7 @@ REAR_CH_W = 6.4          # Underside rear exit channel width
 REAR_CH_WALL_H = 5.0     # Vertical side height before 45-deg self-supporting peaked roof (peak 8.2 mm)
 
 # Modular swappable USB-C collar bay (aligned along CUP_TILT_DEG at right earcup bottom)
-# WH-1000XM5 USB-C port sits on the outer plastic shell rim (~11 mm forward of back shell surface)
+# WH-1000XM5 USB-C port sits on the outer plastic shell rim (~11.5 mm forward of back shell surface)
 PORT_SHELL_OFFSET = 11.5 # Distance from rear inner bowl wall (back shell) to USB-C center
 BAY_W = 16.4             # Insert pocket width (X)
 BAY_T = 12.4             # Insert pocket thickness (tilted Y_local)
@@ -69,17 +69,17 @@ INSERT_CLEARANCE = 0.20  # Per-side slip/friction fit clearance for inserts
 
 # Two sleek front weight-saving through-cutouts flanking the center cable spine
 WINDOW_X_IN = 7.5        # Leaves 15 mm center spine split by 4.6 mm front cable slot
-WINDOW_X_OUT = 40.5      # Leaves crisp 8.5 mm solid outer side rails
-WINDOW_Y_BACK = 22.0     # Stays ~7 mm clear of front rim of earcup bowl
-WINDOW_Y_FRONT = 42.5    # Leaves 13.5 mm solid front rail -> fits 10 mm rubber pads cleanly
-WINDOW_R = 8.0           # Smooth corner rounding matching reel silhouette
+WINDOW_X_OUT = 41.0      # Leaves crisp 8.5 mm solid outer side rails
+WINDOW_Y_BACK = 26.5     # Stays ~7 mm clear of front rim of deeper 54.5 mm earcup bowl
+WINDOW_Y_FRONT = 45.5    # Leaves 13.5 mm solid front rail -> fits 10 mm rubber pads cleanly
+WINDOW_R = 7.5           # Smooth corner rounding matching reel silhouette
 
 # Bottom recessed rubber feet (4 corners, clear of front windows & center slot)
 FOOT_DIA = 10.6          # Fits standard 10 mm stick-on rubber bumper pads / adhesive dots
 FOOT_DEPTH = 1.2
 FOOT_POSITIONS = [
-    (-34.0, -36.0), (+34.0, -36.0),   # Rear left & right corners
-    (-24.0, +48.8), (+24.0, +48.8),   # Front left & right pads (centered on 13.5 mm front deck)
+    (-34.5, -39.0), (+34.5, -39.0),   # Rear left & right corners
+    (-24.0, +51.8), (+24.0, +51.8),   # Front left & right pads (centered on 13.5 mm front deck)
 ]
 
 BOTTOM_CHAMFER = 1.0     # 45-deg bottom chamfer against elephant's foot
@@ -137,16 +137,16 @@ def build_outer_body() -> Part.Shape:
     bz_nose.setPoles([
         FreeCAD.Vector(0, hy, 18.0),
         FreeCAD.Vector(0, hy, 25.0),
-        FreeCAD.Vector(0, 51.0, 29.5),
-        FreeCAD.Vector(0, 44.0, 35.5),
+        FreeCAD.Vector(0, hy - 5.0, 29.5),
+        FreeCAD.Vector(0, hy - 12.0, 35.5),
     ])
 
-    # Crisp sloped front ramp sweeping smoothly up to high rear crown (Z = HEIGHT_Z = 76.0)
+    # Crisp sloped front ramp sweeping smoothly up to high rear crown (Z = HEIGHT_Z = 78.0)
     bz_ramp = Part.BezierCurve()
     bz_ramp.setPoles([
-        FreeCAD.Vector(0, 44.0, 35.5),
-        FreeCAD.Vector(0, 22.0, 54.5),
-        FreeCAD.Vector(0, 2.0, 71.0),
+        FreeCAD.Vector(0, hy - 12.0, 35.5),
+        FreeCAD.Vector(0, 25.0, 55.5),
+        FreeCAD.Vector(0, 4.0, 72.5),
         FreeCAD.Vector(0, -18.0, HEIGHT_Z),
     ])
 
@@ -154,23 +154,23 @@ def build_outer_body() -> Part.Shape:
     bz_crown = Part.BezierCurve()
     bz_crown.setPoles([
         FreeCAD.Vector(0, -18.0, HEIGHT_Z),
-        FreeCAD.Vector(0, -34.0, HEIGHT_Z),
-        FreeCAD.Vector(0, -49.0, 74.5),
-        FreeCAD.Vector(0, -54.5, 65.0),
+        FreeCAD.Vector(0, -36.0, HEIGHT_Z),
+        FreeCAD.Vector(0, -52.0, 76.5),
+        FreeCAD.Vector(0, -hy + 1.5, 67.0),
     ])
 
-    # Smooth convex rear belly sloping down-and-in to undercut waist (-43, 19)
-    # Outward angle from (-43, 19) up to (-56, 52) is atan(13/33) = 21.5 deg (100% support-free!)
+    # Smooth convex rear belly sloping down-and-in to undercut waist (-hy+13, 19)
+    # Outward angle from (-46, 19) up to (-59, 50) is atan(13/31) = 22.7 deg (100% support-free!)
     bz_rear_belly = Part.BezierCurve()
     bz_rear_belly.setPoles([
-        FreeCAD.Vector(0, -54.5, 65.0),
-        FreeCAD.Vector(0, -56.0, 48.0),
-        FreeCAD.Vector(0, -50.0, 30.0),
-        FreeCAD.Vector(0, -43.0, 19.0),
+        FreeCAD.Vector(0, -hy + 1.5, 67.0),
+        FreeCAD.Vector(0, -hy, 50.0),
+        FreeCAD.Vector(0, -hy + 6.0, 31.0),
+        FreeCAD.Vector(0, -hy + 13.0, 19.0),
     ])
 
-    p_waist_top = FreeCAD.Vector(0, -43.0, 19.0)
-    p_waist_bot = FreeCAD.Vector(0, -43.0, 15.5)
+    p_waist_top = FreeCAD.Vector(0, -hy + 13.0, 19.0)
+    p_waist_bot = FreeCAD.Vector(0, -hy + 13.0, 15.5)
     p_foot_ledge = FreeCAD.Vector(0, -hy, 12.5)
 
     yz_edges = [
@@ -398,15 +398,15 @@ def build_virtual_wh1000xm5_assembly(z_shift: float, port_world: FreeCAD.Vector)
     to verify exact docking posture and zero interference!
     """
     def make_earcup_solid() -> Part.Shape:
-        # Smooth oval Sony WH-1000XM5 earcup: 80 mm wide (X) x 44.5 mm thick (Y) x 102 mm tall (Z)
-        w0 = make_rounded_rect_wire(0, 0, 48.0, 26.0, 12.0, 0.0)
-        w1 = make_rounded_rect_wire(0, 0, 68.0, 38.0, 17.5, 6.0)
-        w2 = make_rounded_rect_wire(0, 0, 78.0, 43.5, 19.5, 16.0)
-        w3 = make_rounded_rect_wire(0, 0, 80.0, 44.5, 20.0, 34.0)
-        w4 = make_rounded_rect_wire(0, 0, 80.0, 44.5, 20.0, 68.0)
-        w5 = make_rounded_rect_wire(0, 0, 78.0, 43.5, 19.5, 86.0)
-        w6 = make_rounded_rect_wire(0, 0, 68.0, 38.0, 17.5, 96.0)
-        w7 = make_rounded_rect_wire(0, 0, 48.0, 26.0, 12.0, 102.0)
+        # Exact Crutchfield-measured WH-1000XM5 earcup: 80.7 mm W (X) x 51.4 mm T (Y) x 102.0 mm H (Z)
+        w0 = make_rounded_rect_wire(0, 0, 48.0, 30.0, 13.0, 0.0)
+        w1 = make_rounded_rect_wire(0, 0, 68.5, 44.0, 19.0, 6.0)
+        w2 = make_rounded_rect_wire(0, 0, 78.5, 50.0, 21.5, 16.0)
+        w3 = make_rounded_rect_wire(0, 0, 80.7, 51.4, 22.0, 34.0)
+        w4 = make_rounded_rect_wire(0, 0, 80.7, 51.4, 22.0, 68.0)
+        w5 = make_rounded_rect_wire(0, 0, 78.5, 50.0, 21.5, 86.0)
+        w6 = make_rounded_rect_wire(0, 0, 68.5, 44.0, 19.0, 96.0)
+        w7 = make_rounded_rect_wire(0, 0, 48.0, 30.0, 13.0, 102.0)
         return Part.makeLoft([w0, w1, w2, w3, w4, w5, w6, w7], True, True)
 
     # 1. Right earcup seated inside the single rear cradle bowl (+1.5 mm nominal cushion ease)
@@ -417,13 +417,13 @@ def build_virtual_wh1000xm5_assembly(z_shift: float, port_world: FreeCAD.Vector)
     # 2. Left earcup hanging naturally in front, leaning lightly against the sloped front ramp
     left_cup = make_earcup_solid()
     left_cup.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), -36.0)
-    left_cup.translate(FreeCAD.Vector(0.0, +46.0, 44.0))
+    left_cup.translate(FreeCAD.Vector(0.0, +52.0, 46.0))
 
     # 3. Slim cylindrical headband arch connecting top of right cup to top of left cup
     arc_edge = Part.Arc(
         FreeCAD.Vector(0.0, -48.0, 120.0),
-        FreeCAD.Vector(0.0, +24.0, 204.0),
-        FreeCAD.Vector(0.0, +94.0, 132.0),
+        FreeCAD.Vector(0.0, +27.0, 206.0),
+        FreeCAD.Vector(0.0, +100.0, 134.0),
     ).toShape()
     hb_wire = Part.Wire([arc_edge])
     prof_circle = Part.Wire([Part.makeCircle(7.0, FreeCAD.Vector(0.0, -48.0, 120.0), FreeCAD.Vector(0.0, 0.5, 0.86))])
