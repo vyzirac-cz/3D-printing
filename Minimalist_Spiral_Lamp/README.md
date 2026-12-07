@@ -18,8 +18,8 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 | Project File | Nozzle | Part | Print Time | PETG | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`SpiralShade_VaseMode_PETG_COREONE_04.3mf`](./SpiralShade_VaseMode_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **3h 05m** | **60.9 g** | `0.20mm BALANCED`, Spiral Vase (`0.52 mm` wall, `0.95` flow, `240/238 °C`, `0%` infill, `5 mm` brim) |
-| **[`SpiralShade_VaseMode_PETG_COREONE_06.3mf`](./SpiralShade_VaseMode_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **4h 05m** | **84.7 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.72 mm` wall, `0.95` flow, `240/238 °C`, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_PETG_COREONE_04.3mf`](./SpiralShade_VaseMode_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Spiral Shade | **3h 05m** | **52.2 g** | `0.20mm BALANCED`, Spiral Vase (`0.46 mm` wall, `0.93` flow, `240/232 °C`, `45–70%` fan, `5 mm` brim) |
+| **[`SpiralShade_VaseMode_PETG_COREONE_06.3mf`](./SpiralShade_VaseMode_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Spiral Shade | **5h 07m** | **76.9 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.66 mm` wall, `0.93` flow, `240/232 °C`, `45–70%` fan, `5 mm` brim) |
 | **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA STRÅLA E14 Base | **1h 53m** | **64.6 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 | **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | IKEA STRÅLA E14 Base | **1h 50m** | **77.7 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
 | **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA E27 Base | **1h 59m** | **67.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
