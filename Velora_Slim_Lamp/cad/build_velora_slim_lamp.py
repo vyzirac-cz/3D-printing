@@ -38,7 +38,7 @@ PARAMS = {
     # Shade Narrow Stem Collar (Spiral Vase Mode: wall ~0.46-0.66 mm inside outer surface)
     "ShadeCollarOuterR": 35.40, # Outer root R = 35.40 mm -> inner root ~34.74 mm (0.59 mm clear over hub crest)
     "ShadeCollarHeight": 11.0,  # Matches HubHeight + 1 mm lead-out
-    "ShadeHeight": 242.0,       # Total shade height (fits CORE One 270 mm Z)
+    "ShadeHeight": 234.0,       # Punchy lantern-proportioned height (low bottom -> HUGE middle -> low top)
     # E14 Lock-Ring Socket Pedestal (fits OBI 5585344 & IKEA STRALA E14, zero wiring)
     "PedestalOD": 46.0,         # Flat seat for ~42 mm E14 locking ring
     "E14HoleDia": 29.2,         # Ø28 mm E14 threaded barrel + 1.2 mm clearance
@@ -200,9 +200,10 @@ def build_slim_base_e14():
 
 def r_velora_slim_shade(theta, z):
     """
-    Narrow-stem (R = 35.40 mm) Velora Spiral Vase Mode goblet:
-    - z in 0..11 mm: hidden 3-start inward-dipping twist-lock collar
-    - z in 11..242 mm: sweeping 350-deg helical S-wave flaring to Ø173 mm with 16+32 silk ridges
+    Narrow-stem (R = 35.40 mm) Velora Spiral Vase Mode shade (v2 — aggressive twist & bellied profile):
+    - z in 0..11 mm: hidden 3-start inward-dipping twist-lock collar (Ø70.8 mm stem)
+    - z in 11..234 mm: low-volume bottom -> HIGH-volume middle (Ø177 mm) -> low-volume crown (Ø108 mm),
+      driven by two aggressive 240-deg helical ribbon wings and parallel 16+32 flowing silk striations.
     """
     ch = PARAMS["ShadeCollarHeight"]
     root_r = PARAMS["ShadeCollarOuterR"]
@@ -212,21 +213,27 @@ def r_velora_slim_shade(theta, z):
     h = PARAMS["ShadeHeight"]
     v = (z - ch) / (h - ch)
 
-    # Graceful wine-glass chalice flare (<= 22 deg base slope) from Ø70.8 mm stem -> Ø134 mm crown
-    r_top = 67.0
-    r_env = root_r + (r_top - root_r) * (0.55 * smoothstep(0.0, 0.62, v) + 0.45 * (v ** 0.72))
+    # Low volume bottom (R=35.4) -> HIGH volume middle belly -> low volume top crown (R=54.0, Ø108 mm)
+    r_top = 54.0
+    base_to_top = root_r + (r_top - root_r) * smoothstep(0.0, 0.72, v)
+    belly = 21.5 * (math.sin(math.pi * (v ** 0.88)) ** 1.15)
+    r_env = base_to_top + belly
 
-    # Dramatic 350-deg sweeping helical S-wave + secondary ribbon fold
-    twist = math.radians(350.0) * (0.86 * v + 0.14 * (v * v * (3.0 - 2.0 * v)))
-    amp_env = smoothstep(0.04, 0.40, v) * (1.0 - 0.85 * smoothstep(0.70, 1.0, v))
-    wave1 = 22.5 * amp_env * math.cos(theta - twist)
-    wave2 = 4.5 * amp_env * math.cos(2.0 * (theta - 0.55 * twist))
+    # Aggressive linear 240-deg 2-lobe helical ribbon wings concentrated through the big middle belly
+    twist = math.radians(240.0) * v
+    amp_env = (
+        (math.sin(math.pi * (v ** 0.90)) ** 1.05)
+        * smoothstep(0.0, 0.14, v)
+        * (1.0 - 0.76 * smoothstep(0.76, 1.0, v))
+    )
+    alpha = 2.0 * (theta - twist)
+    wave_main = 15.8 * amp_env * (0.94 * math.cos(alpha) + 0.06 * math.cos(2.0 * alpha))
 
-    # Multi-scale organic flowing silk striations
-    silk_env = smoothstep(0.03, 0.20, v) * (1.0 - 0.55 * smoothstep(0.88, 1.0, v))
-    phi = theta - math.radians(150.0) * v
-    wave_silk = silk_env * (1.05 * math.cos(16.0 * phi + 0.40) + 0.65 * math.cos(32.0 * phi))
-    return r_env + wave1 + wave2 + wave_silk
+    # Multi-scale organic silk striations flowing strictly parallel to the 240-deg aggressive spiral
+    silk_env = smoothstep(0.02, 0.14, v) * (1.0 - 0.55 * smoothstep(0.86, 1.0, v))
+    phi = theta - twist
+    wave_silk = silk_env * (0.60 * math.cos(16.0 * phi + 0.40) + 0.38 * math.cos(32.0 * phi))
+    return r_env + wave_main + wave_silk
 
 
 def build_velora_slim_shade():
