@@ -1,6 +1,6 @@
 # Velora Slim-Disc Table Lamp (Hidden Twist-Lock + OBI / IKEA E14 Compatible)
 
-A parametric, 100% support-free 3D-printable table lamp designed in **FreeCAD 1.1.4** pairing an **ultra-slim `11 mm` rounded pebble disc base** (`Ø 128 mm`) with a **completely hidden internal 3-start helical twist-lock hub** (`Ø 68.3 mm`) and a narrow-stem (`Ø 70.8 mm`) **Spiral Vase Mode** bellied shade (`234 mm` tall) that swells dramatically through the middle (`Ø 167 mm`) with two aggressive `240°` helical ribbon waves and parallel silk striations before tapering back into a sleek `Ø 108 mm` crown. With zero outer bucket rim, the shade twists ~1/3 turn onto the internal hub and rests flush on top of the slim pebble disc.
+A parametric, 100% support-free 3D-printable table lamp designed in **FreeCAD 1.1.4** pairing an **ultra-slim `11 mm` rounded pebble disc base** (`Ø 128 mm`) with a **completely hidden internal 3-start helical twist-lock hub** (`Ø 68.3 mm`) and a narrow-stem (`Ø 70.8 mm`) **Spiral Vase Mode** bellied shade (`236 mm` tall) that swells dramatically through the middle (`Ø 173.8 mm`) with two aggressive `215°` helical ribbon waves and razor-sharp `16 + 32` V-creased silk pleats (`~4.8 mm` peak-to-valley) before tapering back into a sleek `Ø 108 mm` crown. With zero outer bucket rim, the shade twists ~1/3 turn onto the internal hub and rests flush on top of the slim pebble disc.
 
 | Assembled Front & Isometric Views | Ultra-Slim `11 mm` Pebble Base (Hidden Hub & Underside Cord Slot) |
 | :---: | :---: |
@@ -14,8 +14,8 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 | Project File | Nozzle | Part | Print Time | PETG | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`Velora_Shade_SlimLock_PETG_COREONE_04.3mf`](./Velora_Shade_SlimLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Narrow-Stem Velora Shade | **3h 34m** | **42.8 g** | `0.20mm BALANCED`, Spiral Vase (`0.46 mm` wall, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
-| **[`Velora_Shade_SlimLock_PETG_COREONE_06.3mf`](./Velora_Shade_SlimLock_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Narrow-Stem Velora Shade | **5h 01m** | **63.0 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.66 mm` wall, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
+| **[`Velora_Shade_SlimLock_PETG_COREONE_04.3mf`](./Velora_Shade_SlimLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Narrow-Stem Velora Shade | **3h 41m** | **44.2 g** | `0.20mm BALANCED`, Spiral Vase (`0.46 mm` wall, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
+| **[`Velora_Shade_SlimLock_PETG_COREONE_06.3mf`](./Velora_Shade_SlimLock_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Narrow-Stem Velora Shade | **5h 07m** | **65.1 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.66 mm` wall, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
 | **[`Velora_SlimBase_E14_PETG_COREONE_04.3mf`](./Velora_SlimBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Ultra-Slim `11 mm` E14 Base | **2h 01m** | **65.0 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 | **[`Velora_SlimBase_E14_PETG_COREONE_06.3mf`](./Velora_SlimBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Ultra-Slim `11 mm` E14 Base | **1h 45m** | **75.8 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 
@@ -25,7 +25,7 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 All STL and STEP files are oriented flat at `Z = 0` for immediate support-free slicing.
 
-- **[`stl/Velora_Shade_SlimLock_VaseMode.stl`](./stl/Velora_Shade_SlimLock_VaseMode.stl)** — Watertight solid outer envelope (`162.2 × 167.0 × 234.0 mm`, `p99 = 42.4°` / `max = 46.7°` overhang) featuring a narrow `Ø 70.8 mm` stem, bold `240°` 2-lobe bellied middle, and sleek `Ø 108 mm` crown for **Spiral Vase Mode**.
+- **[`stl/Velora_Shade_SlimLock_VaseMode.stl`](./stl/Velora_Shade_SlimLock_VaseMode.stl)** — Watertight solid outer envelope (`156.4 × 173.8 × 236.0 mm`, `p95 = 39.5°` / `p99 = 44.4°` overhang) featuring a narrow `Ø 70.8 mm` stem, bold `215°` 2-lobe bellied middle, razor-sharp `16 + 32` V-creased pleats (`~4.8 mm` depth), and sleek `Ø 108 mm` crown for **Spiral Vase Mode**.
 - **[`stl/Velora_SlimBase_E14.stl`](./stl/Velora_SlimBase_E14.stl)** — Ultra-slim `Ø 128 × 11 mm` rounded pebble disc (`34 mm` total height including internal socket tower) with hidden `Ø 68.3 mm` 3-start twist-lock hub (`0.64 mm` radial clearance, `0.66 mm` lock overlap on `0.6` wall), `Ø 29.2 mm` E14 lock-ring deck (`3.5 mm` thick), support-free `45°` underside pocket (`Ø 40 mm`), and `8.2 × 5.8 mm` rear cord slot.
 - **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — Full parametric FreeCAD 1.1.4 assembly.
 - **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Self-contained FreeCAD Python build script.

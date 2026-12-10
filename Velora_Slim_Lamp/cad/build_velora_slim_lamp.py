@@ -38,7 +38,7 @@ PARAMS = {
     # Shade Narrow Stem Collar (Spiral Vase Mode: wall ~0.46-0.66 mm inside outer surface)
     "ShadeCollarOuterR": 35.40, # Outer root R = 35.40 mm -> inner root ~34.74 mm (0.59 mm clear over hub crest)
     "ShadeCollarHeight": 11.0,  # Matches HubHeight + 1 mm lead-out
-    "ShadeHeight": 234.0,       # Punchy lantern-proportioned height (low bottom -> HUGE middle -> low top)
+    "ShadeHeight": 236.0,       # Punchy lantern-proportioned height (low bottom -> HUGE middle -> low top)
     # E14 Lock-Ring Socket Pedestal (fits OBI 5585344 & IKEA STRALA E14, zero wiring)
     "PedestalOD": 46.0,         # Flat seat for ~42 mm E14 locking ring
     "E14HoleDia": 29.2,         # Ø28 mm E14 threaded barrel + 1.2 mm clearance
@@ -198,12 +198,20 @@ def build_slim_base_e14():
     return base
 
 
+def sharp_ridge(x, eps=0.012):
+    """Smooth-C2 V-cusp wave in [-1, +1]: razor-sharp inward creases and crisp pleated crests."""
+    v = math.sqrt(math.sin(0.5 * x) ** 2 + eps)
+    v_min = math.sqrt(eps)
+    v_max = math.sqrt(1.0 + eps)
+    return 2.0 * (v - v_min) / (v_max - v_min) - 1.0
+
+
 def r_velora_slim_shade(theta, z):
     """
-    Narrow-stem (R = 35.40 mm) Velora Spiral Vase Mode shade (v2 — aggressive twist & bellied profile):
+    Narrow-stem (R = 35.40 mm) Velora Spiral Vase Mode shade (sharp pleated silk creases):
     - z in 0..11 mm: hidden 3-start inward-dipping twist-lock collar (Ø70.8 mm stem)
-    - z in 11..234 mm: low-volume bottom -> HIGH-volume middle (Ø177 mm) -> low-volume crown (Ø108 mm),
-      driven by two aggressive 240-deg helical ribbon wings and parallel 16+32 flowing silk striations.
+    - z in 11..236 mm: low-volume bottom -> HIGH-volume middle (Ø176 mm) -> low-volume crown (Ø108 mm),
+      driven by two aggressive 215-deg helical ribbon wings and razor-sharp 16+32 V-creased pleats.
     """
     ch = PARAMS["ShadeCollarHeight"]
     root_r = PARAMS["ShadeCollarOuterR"]
@@ -219,30 +227,34 @@ def r_velora_slim_shade(theta, z):
     belly = 21.5 * (math.sin(math.pi * (v ** 0.88)) ** 1.15)
     r_env = base_to_top + belly
 
-    # Aggressive linear 240-deg 2-lobe helical ribbon wings concentrated through the big middle belly
-    twist = math.radians(240.0) * v
+    # Aggressive linear 215-deg 2-lobe helical ribbon wings concentrated through the big middle belly
+    twist = math.radians(215.0) * v
     amp_env = (
         (math.sin(math.pi * (v ** 0.90)) ** 1.05)
         * smoothstep(0.0, 0.14, v)
         * (1.0 - 0.76 * smoothstep(0.76, 1.0, v))
     )
     alpha = 2.0 * (theta - twist)
-    wave_main = 15.8 * amp_env * (0.94 * math.cos(alpha) + 0.06 * math.cos(2.0 * alpha))
+    wave_main = 16.0 * amp_env * (0.94 * math.cos(alpha) + 0.06 * math.cos(2.0 * alpha))
 
-    # Multi-scale organic silk striations flowing strictly parallel to the 240-deg aggressive spiral
+    # Razor-sharp multi-scale V-creased silk pleats (~4.8 mm peak-to-valley):
+    # +16 sharp inward V-grooves combined with -32 knife-crisp outward pleated fins
     silk_env = smoothstep(0.02, 0.14, v) * (1.0 - 0.55 * smoothstep(0.86, 1.0, v))
     phi = theta - twist
-    wave_silk = silk_env * (0.60 * math.cos(16.0 * phi + 0.40) + 0.38 * math.cos(32.0 * phi))
+    wave_silk = silk_env * (
+        1.55 * sharp_ridge(16.0 * phi + 0.40, 0.012)
+        - 0.85 * sharp_ridge(32.0 * phi, 0.012)
+    )
     return r_env + wave_main + wave_silk
 
 
 def build_velora_slim_shade():
     ch = PARAMS["ShadeCollarHeight"]
     h = PARAMS["ShadeHeight"]
-    # Dense collar rows for crisp hidden 3-start groove + smooth body rows
+    # Dense collar rows for crisp hidden 3-start groove + smooth body rows; n_v=360 for crisp V-creases
     z_collar = [(ch + 1.0) * j / 44.0 for j in range(45)]
     z_body = [(ch + 1.0) + (h - (ch + 1.0)) * j / 78.0 for j in range(1, 79)]
-    solid = build_periodic_solid(z_collar + z_body, r_velora_slim_shade, n_v=256)
+    solid = build_periodic_solid(z_collar + z_body, r_velora_slim_shade, n_v=360)
     chk = solid.check(True)
     print(f"Velora_Shade_SlimLock: valid={solid.isValid()}, check={chk}, vol={solid.Volume:.0f} mm^3")
     return solid
