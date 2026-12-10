@@ -226,11 +226,12 @@ def build_slim_base_e14():
 
 def r_velora_outer(theta, z):
     """
-    True Velora outer surface (matched directly against Kraken.Decor's 3 reference angles):
-    - Narrow Ø70.8 mm stem at Z=0 flaring immediately into 3 giant sweeping helical ribbon wings
-      (N=3, 205-deg twist, ±19 mm bold wings -> Ø181 mm max width, deep diagonal canyons)
-    - Wide sleek Ø140 mm open top mouth (slightly wider than the 128 mm pebble disc)
-    - 42 + 21 fine razor-crisp silk hairlines riding strictly parallel to the 3 sweeping wings
+    True Velora outer surface with organically VARYING protrusion sizes:
+    - Narrow Ø70.8 mm stem at Z=0 flaring into 3 non-identical sweeping helical wings
+      (N=3 primary modulated by N=2 + N=1 so each main bulge has a distinct size & depth)
+    - Wide sleek Ø140 mm open top mouth (wider than the 128 mm pebble disc)
+    - Organic varying-size crisp silk ribs (coprime frequencies 11, 19, 31, 47 with strong
+      band modulation: bold ~2.5 mm hero ridges next to medium ~1.2 mm & fine ~0.4 mm threads)
     - Zero visible lock from outside; pleats flow cleanly all the way down to Z = 0.
     """
     h = PARAMS["ShadeHeight"]
@@ -242,20 +243,30 @@ def r_velora_outer(theta, z):
     flare = 1.0 - (1.0 - v) ** 2.15
     r_env = root_r + (r_top - root_r) * flare + 4.0 * math.sin(math.pi * v)
 
-    # 3 giant sweeping diagonal ribbon wings twisting 205 deg from base to crown
-    twist = math.radians(205.0) * v
+    # 3 non-identical sweeping wings (202 deg twist): N=3 + strong N=2 & N=1 asymmetry
+    twist = math.radians(202.0) * v
     amp_env = smoothstep(0.0, 0.24, v) * (1.0 - 0.78 * smoothstep(0.80, 1.0, v))
-    alpha = 3.0 * (theta - twist)
-    wave_main = 19.0 * amp_env * (0.90 * math.cos(alpha) + 0.10 * math.cos(2.0 * alpha))
-
-    # 42 + 21 delicate, razor-crisp silk hairlines (exact multiples of N=3) flowing along the wings
-    hair_env = (0.30 + 0.70 * smoothstep(0.0, 0.10, v)) * (1.0 - 0.45 * smoothstep(0.90, 1.0, v))
     phi = theta - twist
-    wave_hair = hair_env * (
-        0.58 * sharp_ridge(42.0 * phi, 0.03)
-        + 0.36 * sharp_ridge(21.0 * phi + 0.60, 0.03)
+    wave_main = amp_env * (
+        16.5 * math.cos(3.0 * phi)
+        + 5.2 * math.cos(2.0 * phi + 0.90)
+        + 3.2 * math.cos(1.0 * phi - 0.60)
     )
-    return r_env + wave_main + wave_hair
+
+    # Organic varying-size sharp silk ribs (coprime 11, 19, 31, 47 + strong local amplitude modulation)
+    hair_env = (0.30 + 0.70 * smoothstep(0.0, 0.10, v)) * (1.0 - 0.45 * smoothstep(0.90, 1.0, v))
+    local_mod = (
+        0.55
+        + 0.45 * (0.5 + 0.5 * math.cos(4.0 * phi + 0.5))
+        + 0.30 * (0.5 + 0.5 * math.cos(7.0 * phi - 1.1))
+    )
+    wave_ribs = hair_env * local_mod * (
+        0.92 * sharp_ridge(11.0 * phi + 0.20, 0.020)
+        + 0.64 * sharp_ridge(19.0 * phi + 1.15, 0.022)
+        + 0.46 * sharp_ridge(31.0 * phi - 0.70, 0.025)
+        + 0.32 * sharp_ridge(47.0 * phi + 0.45, 0.028)
+    )
+    return r_env + wave_main + wave_ribs
 
 
 def build_bspline_surface(z_vals, r_fn, n_v=360):
