@@ -1,10 +1,10 @@
 # Minimalist Spiral Lamp — Modular Twist-Lock Collection (FreeCAD + IKEA Compatible)
 
-A parametric, modular 3D-printable table lamp collection designed in **FreeCAD 1.1.4** featuring **5 interchangeable Spiral Vase Mode shades** that all share the exact same **Lara-style 3-start coarse helical twist-lock collar** (~1/3-turn screw lock) so you can print one base and swap shades in seconds. Includes three support-free bases—including zero-screw, zero-wiring bases tailored for **IKEA** lamp cord sets and LED bulbs.
+A parametric, modular 3D-printable table lamp collection designed in **FreeCAD 1.1.4** featuring **6 interchangeable Spiral Vase Mode shades** that all share the exact same **Lara-style 3-start coarse helical twist-lock collar** (~1/3-turn screw lock) so you can print one base and swap shades in seconds. Includes three support-free bases—including zero-screw, zero-wiring bases tailored for **IKEA** / **OBI** lamp cord sets and LED bulbs.
 
-![Modular 5-Shade Collection Lineup](renders/shade_collection_lineup.png)
+![Modular 6-Shade Collection Lineup](renders/shade_collection_lineup.png)
 
-*Left to right: **01 SpiralShade** · **02 RibbonWave** · **03 BrisaWave** · **04 LaminaBloom** · **05 TorsionTwist*
+*Left to right: **01 SpiralShade** · **02 RibbonWave** · **03 BrisaWave** · **04 LaminaBloom** · **05 TorsionTwist** · **06 VeloraWave***
 
 ### Interchangeable Shade Gallery
 
@@ -16,9 +16,9 @@ A parametric, modular 3D-printable table lamp collection designed in **FreeCAD 1
 | :---: | :---: |
 | ![Shade 04 LaminaBloom](renders/shade_04_laminabloom.png) | ![Shade 05 TorsionTwist](renders/shade_05_torsiontwist.png) |
 
-| 01 SpiralShade Front | 01 SpiralShade Isometric | Twist-Lock Shade Collar |
+| 06 VeloraWave (360° Helical Goblet) | 01 SpiralShade Front | Twist-Lock Shade Collar |
 | :---: | :---: | :---: |
-| ![Front Assembly](renders/assembly_front.png) | ![Isometric Assembly](renders/assembly_iso.png) | ![Twist-Lock Collar](renders/shade_twistlock_collar.png) |
+| ![Shade 06 VeloraWave](renders/shade_06_velorawave.png) | ![Front Assembly](renders/assembly_front.png) | ![Twist-Lock Collar](renders/shade_twistlock_collar.png) |
 
 | IKEA STRÅLA E14 Threaded Base | 3-Start Thread Engagement (`1 mm` Grid) | Internal 45° Cutaway (Support-Free) |
 | :---: | :---: | :---: |
@@ -42,6 +42,8 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 | **[`Shade_04_LaminaBloom_PETG_COREONE_06.3mf`](./Shade_04_LaminaBloom_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | 04 LaminaBloom | **5h 09m** | **72.6 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.66 mm` wall, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
 | **[`Shade_05_TorsionTwist_PETG_COREONE_04.3mf`](./Shade_05_TorsionTwist_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | 05 TorsionTwist | **3h 50m** | **49.3 g** | `0.20mm BALANCED`, Spiral Vase (`0.46 mm` wall, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
 | **[`Shade_05_TorsionTwist_PETG_COREONE_06.3mf`](./Shade_05_TorsionTwist_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | 05 TorsionTwist | **5h 06m** | **72.6 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.66 mm` wall, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
+| **[`Shade_06_VeloraWave_PETG_COREONE_04.3mf`](./Shade_06_VeloraWave_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | 06 VeloraWave | **3h 56m** | **48.4 g** | `0.20mm BALANCED`, Spiral Vase (`0.46 mm` wall, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
+| **[`Shade_06_VeloraWave_PETG_COREONE_06.3mf`](./Shade_06_VeloraWave_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | 06 VeloraWave | **5h 13m** | **71.3 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.66 mm` wall, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
 | **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA STRÅLA E14 Base | **1h 53m** | **64.6 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 | **[`LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf`](./LampBase_IKEA_STRALA_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | IKEA STRÅLA E14 Base | **1h 50m** | **77.7 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0` |
 | **[`LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf`](./LampBase_IKEA_E27_LockRing_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | IKEA E27 Base | **1h 59m** | **67.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
@@ -70,6 +72,7 @@ All STL and STEP files are oriented flat at `Z = 0` for immediate slicing.
 - **[`stl/Shade_03_BrisaWave_VaseMode.stl`](./stl/Shade_03_BrisaWave_VaseMode.stl)** — **03 BrisaWave** (`150.2 × 152.9 × 232.0 mm`): soft billowing 5-lobe wind-swept S-waves with gentle horizontal breathing undulations (`<= 39.2°` max overhang, Spiral Vase Mode).
 - **[`stl/Shade_04_LaminaBloom_VaseMode.stl`](./stl/Shade_04_LaminaBloom_VaseMode.stl)** — **04 LaminaBloom** (`155.6 × 160.4 × 224.0 mm`): sculptural botanical tulip/lotus silhouette with 10 overlapping folded petal pleats opening to a scalloped crown (`<= 38.1°` max overhang, Spiral Vase Mode).
 - **[`stl/Shade_05_TorsionTwist_VaseMode.stl`](./stl/Shade_05_TorsionTwist_VaseMode.stl)** — **05 TorsionTwist** (`150.7 × 153.1 × 238.0 mm`): dynamic `115°` twisted architectural trilobe wrapped in 30 crisp vertical micro-flutes (`<= 38.3°` max overhang, Spiral Vase Mode).
+- **[`stl/Shade_06_VeloraWave_VaseMode.stl`](./stl/Shade_06_VeloraWave_VaseMode.stl)** — **06 VeloraWave** (`166.8 × 174.0 × 240.0 mm`): *Velora*-inspired sculptural flaring goblet with a dramatic `360°` sweeping helical S-wave and multi-scale silk striations (`<= 43.5°` max overhang, Spiral Vase Mode).
 - **[`stl/SpiralShade_Hollow.stl`](./stl/SpiralShade_Hollow.stl)** — Pre-shelled `1.4 mm` wall hollow version of 01 SpiralShade for standard multi-perimeter printing.
 
 ### Modular Bases (All Fit Every Shade Above)

@@ -7,7 +7,8 @@ Shades generated (all 100% support-free Spiral Vase Mode solid envelopes, max ov
   - Shade_02_RibbonWave   : Bold 3-lobe twisted wave with fine flowing striations (from Reel DgNHE68BnOs)
   - Shade_03_BrisaWave    : Soft wind-swept asymmetric billowing waves (Brisa-inspired)
   - Shade_04_LaminaBloom  : Sculptural 10-petal pleated botanical bud (Lamina-inspired)
-  - Shade_05_TorsionTwist : Twisted architectural trilobe with 36 crisp micro-flutes (Torsion-inspired)
+  - Shade_05_TorsionTwist : Twisted architectural trilobe with 30 crisp micro-flutes (Torsion-inspired)
+  - Shade_06_VeloraWave   : Dramatic 2-lobe sweeping helical goblet with flowing silk ridges (from Reel DczOgohiFBC)
 """
 
 import math
@@ -195,6 +196,41 @@ def r_torsion_twist(theta, z, h):
     return r_env + trilobe + flutes
 
 
+def r_velora_wave(theta, z, h):
+    """
+    Shade_06_VeloraWave (modeled from Velora Reel DczOgohiFBC):
+    Sculptural flaring goblet with a dramatic 360-deg sweeping helical S-wave
+    and secondary ribbon fold, dressed in organic multi-scale flowing silk ridges
+    and opening into a wide calm crown (true overhang <= 44.5 deg everywhere).
+    """
+    ch = COLLAR["CollarHeight"]
+    if z <= ch:
+        return COLLAR_ROOT_R + collar_thread_offset(theta, z)
+    v = (z - ch) / (h - ch)
+
+    # Flaring goblet profile: narrow base waist opening gracefully toward a wide ~136 mm crown
+    r_env = (
+        COLLAR_ROOT_R
+        + 13.85 * smoothstep(0.0, 0.58, v)
+        + 3.5 * math.sin(math.pi * v) * smoothstep(0.0, 0.30, v)
+    )
+
+    # Dramatic 360-deg sweeping helical S-wave + subtle secondary elliptical fold
+    twist = math.radians(360.0) * (0.86 * v + 0.14 * (v * v * (3.0 - 2.0 * v)))
+    amp_env = smoothstep(0.0, 0.34, v) * (1.0 - 0.88 * smoothstep(0.70, 1.0, v))
+    wave1 = 18.5 * amp_env * math.cos(theta - twist)
+    wave2 = 4.0 * amp_env * math.cos(2.0 * (theta - 0.55 * twist))
+
+    # Organic multi-scale flowing silk striations (150-deg spiral pitch)
+    silk_env = smoothstep(0.02, 0.18, v) * (1.0 - 0.55 * smoothstep(0.88, 1.0, v))
+    phi = theta - math.radians(150.0) * v
+    wave_silk = silk_env * (
+        1.05 * math.cos(16.0 * phi + 0.40)
+        + 0.65 * math.cos(32.0 * phi)
+    )
+    return r_env + wave1 + wave2 + wave_silk
+
+
 def build_vase_shade_solid(name, r_func, height, n_v=256):
     """Build watertight solid NURBS vase-mode envelope and verify max body overhang angle."""
     collar_z = COLLAR["CollarHeight"] + 1.0  # 16.0 mm dense zone for 3-start thread
@@ -259,9 +295,13 @@ def main():
         ("Shade_03_BrisaWave", r_brisa_wave, 232.0, 190.0),
         ("Shade_04_LaminaBloom", r_lamina_bloom, 224.0, 380.0),
         ("Shade_05_TorsionTwist", r_torsion_twist, 238.0, 570.0),
+        ("Shade_06_VeloraWave", r_velora_wave, 240.0, 770.0),
     ]
+    only = os.environ.get("ONLY_SHADE", "").strip()
 
     for name, fn, h, x_off in shades:
+        if only and name != only:
+            continue
         solid, max_slope = build_vase_shade_solid(name, fn, h, n_v=256)
         obj = doc.addObject("Part::Feature", name)
         obj.Shape = solid
@@ -270,10 +310,11 @@ def main():
         export_stl(solid, os.path.join(STL_DIR, f"{name}_VaseMode.stl"))
         solid.exportStep(os.path.join(STEP_DIR, f"{name}_VaseMode.step"))
 
-    doc.recompute()
-    fcstd = os.path.join(CAD_DIR, "shade_collection.FCStd")
-    doc.saveAs(fcstd)
-    print(f"Saved FreeCAD collection: {fcstd}")
+    if not only:
+        doc.recompute()
+        fcstd = os.path.join(CAD_DIR, "shade_collection.FCStd")
+        doc.saveAs(fcstd)
+        print(f"Saved FreeCAD collection: {fcstd}")
 
 
 if __name__ == "__main__":
