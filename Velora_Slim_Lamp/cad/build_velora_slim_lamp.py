@@ -226,13 +226,14 @@ def build_slim_base_e14():
 
 def r_velora_outer(theta, z):
     """
-    True Velora outer surface with organically VARYING protrusion sizes:
-    - Narrow Ø70.8 mm stem at Z=0 flaring into 3 non-identical sweeping helical wings
-      (N=3 primary modulated by N=2 + N=1 so each main bulge has a distinct size & depth)
+    True Velora outer surface with tightly packed, center-graduated multi-scale pleats:
+    - Narrow Ø70.8 mm stem at Z=0 flaring into 3 bold sweeping helical wings (202-deg twist,
+      organically modulated via N=3 + N=2 + N=1 so no two wings are identical)
     - Wide sleek Ø140 mm open top mouth (wider than the 128 mm pebble disc)
-    - Organic varying-size crisp silk ribs (coprime frequencies 11, 19, 31, 47 with strong
-      band modulation: bold ~2.5 mm hero ridges next to medium ~1.2 mm & fine ~0.4 mm threads)
-    - Zero visible lock from outside; pleats flow cleanly all the way down to Z = 0.
+    - 54 tightly packed sharp pleats (+ nested 27 & 18 stepped ribs) whose height graduates
+      progressively from boldest along the spine/center of each wave and mid-height down
+      to finer pleats in the valleys and toward the top/bottom rims.
+    - Zero visible lock from outside; pleats run cleanly all the way down to Z = 0.
     """
     h = PARAMS["ShadeHeight"]
     root_r = PARAMS["ShadeStemR"]
@@ -243,28 +244,26 @@ def r_velora_outer(theta, z):
     flare = 1.0 - (1.0 - v) ** 2.15
     r_env = root_r + (r_top - root_r) * flare + 4.0 * math.sin(math.pi * v)
 
-    # 3 non-identical sweeping wings (202 deg twist): N=3 + strong N=2 & N=1 asymmetry
+    # 3 bold sweeping wings (202-deg twist) with subtle organic asymmetry
     twist = math.radians(202.0) * v
     amp_env = smoothstep(0.0, 0.24, v) * (1.0 - 0.78 * smoothstep(0.80, 1.0, v))
     phi = theta - twist
     wave_main = amp_env * (
-        16.5 * math.cos(3.0 * phi)
-        + 5.2 * math.cos(2.0 * phi + 0.90)
-        + 3.2 * math.cos(1.0 * phi - 0.60)
+        17.5 * math.cos(3.0 * phi)
+        + 3.4 * math.cos(2.0 * phi + 0.90)
+        + 2.0 * math.cos(1.0 * phi - 0.60)
     )
 
-    # Organic varying-size sharp silk ribs (coprime 11, 19, 31, 47 + strong local amplitude modulation)
-    hair_env = (0.30 + 0.70 * smoothstep(0.0, 0.10, v)) * (1.0 - 0.45 * smoothstep(0.90, 1.0, v))
-    local_mod = (
-        0.55
-        + 0.45 * (0.5 + 0.5 * math.cos(4.0 * phi + 0.5))
-        + 0.30 * (0.5 + 0.5 * math.cos(7.0 * phi - 1.1))
-    )
-    wave_ribs = hair_env * local_mod * (
-        0.92 * sharp_ridge(11.0 * phi + 0.20, 0.020)
-        + 0.64 * sharp_ridge(19.0 * phi + 1.15, 0.022)
-        + 0.46 * sharp_ridge(31.0 * phi - 0.70, 0.025)
-        + 0.32 * sharp_ridge(47.0 * phi + 0.45, 0.028)
+    # Center-graduated tightly packed pleats (54 fine + 27 nested medium + 18 cluster step):
+    # - Vertically peaks at mid-height (střed výšky) and graduates smoothly toward both rims
+    # - Radially boldest along the spine/center of each sweeping crest (střed vlny), finer in valleys
+    v_grad = 0.25 + 0.75 * (math.sin(math.pi * v) ** 0.65)
+    crest_01 = 0.5 * (1.0 + math.cos(3.0 * phi))
+    c_grad = 0.30 + 0.85 * (crest_01 ** 1.15)
+    wave_ribs = v_grad * c_grad * (
+        0.85 * sharp_ridge(54.0 * phi, 0.025)
+        + 0.55 * sharp_ridge(27.0 * phi + 0.50, 0.025)
+        + 0.35 * math.cos(18.0 * phi - 0.40)
     )
     return r_env + wave_main + wave_ribs
 
@@ -317,7 +316,7 @@ def build_velora_clicklock_shade():
     z_low = [12.0 * j / 20.0 for j in range(21)]
     z_hi = [12.0 + (h - 12.0) * j / 74.0 for j in range(1, 75)]
     z_out = z_low + z_hi
-    outer_solid = build_closed_bspline_solid(z_out, r_velora_outer, n_v=336)
+    outer_solid = build_closed_bspline_solid(z_out, r_velora_outer, n_v=378)
 
     # 2. Closed solid inner cavity cutter (z = 2.2..238.0 mm, protrudes 2 mm above top -> clean open mouth)
     z_in_low = [z_flange + (12.0 - z_flange) * j / 16.0 for j in range(17)]
@@ -330,7 +329,7 @@ def build_velora_clicklock_shade():
         blend = smoothstep(z_flange, z_flange + 4.8, zc)
         return r_bore * (1.0 - blend) + r_shell * blend
 
-    inner_cutter = build_closed_bspline_solid(z_in, r_inner, n_v=336)
+    inner_cutter = build_closed_bspline_solid(z_in, r_inner, n_v=378)
     solid = outer_solid.cut(inner_cutter)
 
     # 3. Analytic bottom bayonet bore cutter (z = -1.0..4.0 mm):
