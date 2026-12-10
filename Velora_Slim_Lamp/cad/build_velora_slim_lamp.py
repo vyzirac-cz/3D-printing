@@ -47,7 +47,7 @@ PARAMS = {
     "ShadeTabThick": 2.20,      # Flat bottom bayonet flange thickness (printed flat at Z=0)
     "ShadeTabDeg": 22.0,        # Angular width of each inward locking tab
     "ShadeWallThick": 0.72,     # Single-wall translucent glowing shell thickness above bottom flange
-    "ShadeHeight": 236.0,       # Low bottom -> HUGE bellied middle -> low sleek crown
+    "ShadeHeight": 224.0,       # True Velora proportions (W~181 mm x H=224 mm, N=3 giant sweeping wings)
     # E14 Lock-Ring Socket Pedestal (fits OBI 5585344 & IKEA STRALA E14, zero wiring)
     "PedestalOD": 46.0,         # Flat seat for ~42 mm E14 locking ring
     "E14HoleDia": 29.2,         # Ø28 mm E14 threaded barrel + 1.2 mm clearance
@@ -226,38 +226,36 @@ def build_slim_base_e14():
 
 def r_velora_outer(theta, z):
     """
-    Outer surface of the sharp-pleated Velora shade — ZERO visible lock from outside!
-    Sharp 16+32 V-creased pleats flow cleanly all the way down to Z = 0 on the 11 mm pebble disc.
+    True Velora outer surface (matched directly against Kraken.Decor's 3 reference angles):
+    - Narrow Ø70.8 mm stem at Z=0 flaring immediately into 3 giant sweeping helical ribbon wings
+      (N=3, 205-deg twist, ±19 mm bold wings -> Ø181 mm max width, deep diagonal canyons)
+    - Wide sleek Ø140 mm open top mouth (slightly wider than the 128 mm pebble disc)
+    - 42 + 21 fine razor-crisp silk hairlines riding strictly parallel to the 3 sweeping wings
+    - Zero visible lock from outside; pleats flow cleanly all the way down to Z = 0.
     """
     h = PARAMS["ShadeHeight"]
     root_r = PARAMS["ShadeStemR"]
     v = max(0.0, min(1.0, z / h))
 
-    # Low volume bottom (R=35.4) -> HIGH volume middle belly -> low volume top crown (R=54.0, Ø108 mm)
-    r_top = 54.0
-    base_to_top = root_r + (r_top - root_r) * smoothstep(0.0, 0.72, v)
-    belly = 21.5 * (math.sin(math.pi * (v ** 0.88)) ** 1.15)
-    r_env = base_to_top + belly
+    # Smooth finite-slope chalice flare from Ø70.8 mm base to wide Ø140 mm top mouth + gentle belly
+    r_top = 70.0
+    flare = 1.0 - (1.0 - v) ** 2.15
+    r_env = root_r + (r_top - root_r) * flare + 4.0 * math.sin(math.pi * v)
 
-    # Aggressive linear 215-deg 2-lobe helical ribbon wings concentrated through the big middle belly
-    twist = math.radians(215.0) * v
-    amp_env = (
-        (math.sin(math.pi * (v ** 0.90)) ** 1.05)
-        * smoothstep(0.0, 0.14, v)
-        * (1.0 - 0.76 * smoothstep(0.76, 1.0, v))
-    )
-    alpha = 2.0 * (theta - twist)
-    wave_main = 16.0 * amp_env * (0.94 * math.cos(alpha) + 0.06 * math.cos(2.0 * alpha))
+    # 3 giant sweeping diagonal ribbon wings twisting 205 deg from base to crown
+    twist = math.radians(205.0) * v
+    amp_env = smoothstep(0.0, 0.24, v) * (1.0 - 0.78 * smoothstep(0.80, 1.0, v))
+    alpha = 3.0 * (theta - twist)
+    wave_main = 19.0 * amp_env * (0.90 * math.cos(alpha) + 0.10 * math.cos(2.0 * alpha))
 
-    # Razor-sharp multi-scale V-creased pleats flowing ALL THE WAY down to Z = 0!
-    # Keep 55% crisp pleat texture right at Z = 0 (gentle flare-in over first 18 mm) so bottom rim meets disc cleanly
-    silk_env = (0.45 + 0.55 * smoothstep(0.0, 0.08, v)) * (1.0 - 0.55 * smoothstep(0.86, 1.0, v))
+    # 42 + 21 delicate, razor-crisp silk hairlines (exact multiples of N=3) flowing along the wings
+    hair_env = (0.30 + 0.70 * smoothstep(0.0, 0.10, v)) * (1.0 - 0.45 * smoothstep(0.90, 1.0, v))
     phi = theta - twist
-    wave_silk = silk_env * (
-        1.55 * sharp_ridge(16.0 * phi + 0.40, 0.012)
-        - 0.85 * sharp_ridge(32.0 * phi, 0.012)
+    wave_hair = hair_env * (
+        0.58 * sharp_ridge(42.0 * phi, 0.03)
+        + 0.36 * sharp_ridge(21.0 * phi + 0.60, 0.03)
     )
-    return r_env + wave_main + wave_silk
+    return r_env + wave_main + wave_hair
 
 
 def build_bspline_surface(z_vals, r_fn, n_v=360):
@@ -308,7 +306,7 @@ def build_velora_clicklock_shade():
     z_low = [12.0 * j / 20.0 for j in range(21)]
     z_hi = [12.0 + (h - 12.0) * j / 74.0 for j in range(1, 75)]
     z_out = z_low + z_hi
-    outer_solid = build_closed_bspline_solid(z_out, r_velora_outer, n_v=320)
+    outer_solid = build_closed_bspline_solid(z_out, r_velora_outer, n_v=336)
 
     # 2. Closed solid inner cavity cutter (z = 2.2..238.0 mm, protrudes 2 mm above top -> clean open mouth)
     z_in_low = [z_flange + (12.0 - z_flange) * j / 16.0 for j in range(17)]
@@ -321,7 +319,7 @@ def build_velora_clicklock_shade():
         blend = smoothstep(z_flange, z_flange + 4.8, zc)
         return r_bore * (1.0 - blend) + r_shell * blend
 
-    inner_cutter = build_closed_bspline_solid(z_in, r_inner, n_v=320)
+    inner_cutter = build_closed_bspline_solid(z_in, r_inner, n_v=336)
     solid = outer_solid.cut(inner_cutter)
 
     # 3. Analytic bottom bayonet bore cutter (z = -1.0..4.0 mm):
