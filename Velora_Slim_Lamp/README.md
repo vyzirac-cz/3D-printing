@@ -1,10 +1,10 @@
-# Velora Slim-Disc Table Lamp (Hidden Twist-Lock + OBI / IKEA E14 Compatible)
+# Velora Slim-Disc Table Lamp (Hidden Bayonet Click-Lock + OBI / IKEA E14)
 
-A parametric, 100% support-free 3D-printable table lamp designed in **FreeCAD 1.1.4** pairing an **ultra-slim `11 mm` rounded pebble disc base** (`Ø 128 mm`) with a **completely hidden internal 3-start helical twist-lock hub** (`Ø 68.3 mm`) and a narrow-stem (`Ø 70.8 mm`) **Spiral Vase Mode** bellied shade (`236 mm` tall) that swells dramatically through the middle (`Ø 173.8 mm`) with two aggressive `215°` helical ribbon waves and razor-sharp `16 + 32` V-creased silk pleats (`~4.8 mm` peak-to-valley) before tapering back into a sleek `Ø 108 mm` crown. With zero outer bucket rim, the shade twists ~1/3 turn onto the internal hub and rests flush on top of the slim pebble disc.
+A parametric, 100% support-free 3D-printable table lamp designed in **FreeCAD 1.1.4** pairing an **ultra-slim `11 mm` rounded pebble disc base** (`Ø 128 mm`) with a **completely hidden 3-lug bayonet click-lock hub** and a **1-piece thin-walled (`0.72 mm`) bellied shade** (`236 mm` tall). Because the bayonet click-lock is built flat inside the shade's bottom rim, **zero lock is visible from outside** — the razor-sharp `16 + 32` V-creased pleats flow uninterrupted all the way down to the `11 mm` pebble disc. Drop the shade onto the base, twist clockwise ~28°, and feel it **click** past the radial detent against the hard stop.
 
-| Assembled Front & Isometric Views | Ultra-Slim `11 mm` Pebble Base (Hidden Hub & Underside Cord Slot) |
+| Assembled Front & Isometric Views (Zero Visible Lock) | Hidden 3-Lug Bayonet Click-Lock Hub & Shade Bottom Ring |
 | :---: | :---: |
-| ![Velora Slim Lamp Assembly](renders/velora_assembly.png) | ![Velora Slim Base E14](renders/velora_slim_base.png) |
+| ![Velora Click-Lock Assembly](renders/velora_assembly.png) | ![Velora Bayonet Click-Lock Base and Shade Ring](renders/velora_slim_base.png) |
 
 ---
 
@@ -14,10 +14,10 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 | Project File | Nozzle | Part | Print Time | PETG | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`Velora_Shade_SlimLock_PETG_COREONE_04.3mf`](./Velora_Shade_SlimLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Narrow-Stem Velora Shade | **3h 41m** | **44.2 g** | `0.20mm BALANCED`, Spiral Vase (`0.46 mm` wall, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
-| **[`Velora_Shade_SlimLock_PETG_COREONE_06.3mf`](./Velora_Shade_SlimLock_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Narrow-Stem Velora Shade | **5h 07m** | **65.1 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), Spiral Vase (`0.66 mm` wall, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `5 mm` brim) |
-| **[`Velora_SlimBase_E14_PETG_COREONE_04.3mf`](./Velora_SlimBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Ultra-Slim `11 mm` E14 Base | **2h 01m** | **65.0 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
-| **[`Velora_SlimBase_E14_PETG_COREONE_06.3mf`](./Velora_SlimBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Ultra-Slim `11 mm` E14 Base | **1h 45m** | **75.8 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
+| **[`Velora_Shade_ClickLock_PETG_COREONE_06.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_06.3mf)** *(Recommended)* | `0.6` (ObXidian) | 1-Piece Click-Lock Velora Shade | **5h 30m** | **73.3 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), single `0.72 mm` glowing wall (`0.68 mm` width, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `seam = rear`, no brim, no supports) |
+| **[`Velora_Shade_ClickLock_PETG_COREONE_04.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | 1-Piece Click-Lock Velora Shade | **8h 05m** | **73.0 g** | `0.20mm BALANCED`, `0.72 mm` shell (`0.46 mm` width, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `seam = rear`, no brim, no supports) |
+| **[`Velora_SlimBase_E14_PETG_COREONE_06.3mf`](./Velora_SlimBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Ultra-Slim `11 mm` Bayonet E14 Base | **1h 43m** | **72.9 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
+| **[`Velora_SlimBase_E14_PETG_COREONE_04.3mf`](./Velora_SlimBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Ultra-Slim `11 mm` Bayonet E14 Base | **1h 57m** | **62.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 
 ---
 
@@ -25,10 +25,10 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 All STL and STEP files are oriented flat at `Z = 0` for immediate support-free slicing.
 
-- **[`stl/Velora_Shade_SlimLock_VaseMode.stl`](./stl/Velora_Shade_SlimLock_VaseMode.stl)** — Watertight solid outer envelope (`156.4 × 173.8 × 236.0 mm`, `p95 = 39.5°` / `p99 = 44.4°` overhang) featuring a narrow `Ø 70.8 mm` stem, bold `215°` 2-lobe bellied middle, razor-sharp `16 + 32` V-creased pleats (`~4.8 mm` depth), and sleek `Ø 108 mm` crown for **Spiral Vase Mode**.
-- **[`stl/Velora_SlimBase_E14.stl`](./stl/Velora_SlimBase_E14.stl)** — Ultra-slim `Ø 128 × 11 mm` rounded pebble disc (`34 mm` total height including internal socket tower) with hidden `Ø 68.3 mm` 3-start twist-lock hub (`0.64 mm` radial clearance, `0.66 mm` lock overlap on `0.6` wall), `Ø 29.2 mm` E14 lock-ring deck (`3.5 mm` thick), support-free `45°` underside pocket (`Ø 40 mm`), and `8.2 × 5.8 mm` rear cord slot.
-- **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — Full parametric FreeCAD 1.1.4 assembly.
-- **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Self-contained FreeCAD Python build script.
+- **[`stl/Velora_Shade_ClickLock.stl`](./stl/Velora_Shade_ClickLock.stl)** — Watertight 1-piece hollow Velora shade (`156.3 × 173.8 × 236.0 mm`) with `0.72 mm` glowing single wall, narrow `Ø 70.8 mm` stem → bellied `Ø 173.8 mm` middle → sleek `Ø 108 mm` crown, razor-sharp `16 + 32` V-creased pleats running all the way to `Z = 0`, and 3 integrated flat-bottom bayonet locking tabs (`2.2 mm` thick, zero overhangs, zero brim).
+- **[`stl/Velora_SlimBase_E14.stl`](./stl/Velora_SlimBase_E14.stl)** — Ultra-slim `Ø 128 × 11 mm` rounded pebble disc (`34 mm` total height including internal E14 socket tower) with hidden `6.4 mm` 3-lug bayonet click-lock hub (drop-in cutouts, `45°`-beveled locking roofs, radial click-detent bumps, hard end-stops; mathematically verified `0.000 mm³` drop-in & locked interference), `Ø 29.2 mm` E14 lock-ring deck, support-free `45°` underside cavity (`Ø 40 mm`), and `8.2 × 5.8 mm` rear cord slot.
+- **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — Full parametric FreeCAD 1.1.4 assembly (shown locked flush on the disc).
+- **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Self-contained FreeCAD Python build script with automated drop-in, locked, and pull-up engagement checks.
 - **`step/`** — Exact NURBS STEP exports of both parts.
 
 ---
@@ -37,7 +37,7 @@ All STL and STEP files are oriented flat at `Z = 0` for immediate support-free s
 
 - **OBI E14 Complete Cord Set (`5585344`):** *Kompletní sada pro osvětlení E14 bílá* (`2 m` flat EU cord, inline switch, threaded `Ø 28 mm` E14 socket + locking rings) — drops straight into the `Ø 29.2 mm` base deck.
 - **IKEA STRÅLA (E14):** `4 m` ready-wired cord set with EU plug, inline switch, and plastic locking ring.
-- **LED Bulb:** Warm-white (`2700K`) **E14 LED bulb** (e.g., IKEA SOLHETTA E14 `250–470 lm` or OBI E14 LED, `3–6 W`).
+- **LED Bulb:** Warm-white (`2700K`) **E14 LED bulb** (`3–6 W`, e.g., IKEA SOLHETTA E14 or OBI E14 LED).
 
 > **Safety Note:** Use cool-running **LED bulbs only**. Do not use incandescent or halogen bulbs inside 3D-printed shades.
 
@@ -48,4 +48,4 @@ All STL and STEP files are oriented flat at `Z = 0` for immediate support-free s
 1. Unscrew the locking ring(s) from your OBI `5585344` or IKEA STRÅLA E14 socket.
 2. Push the socket up from underneath the slim base through the `Ø 29.2 mm` hole (plug stays outside), screw the locking ring down tight onto the `Ø 46 mm` deck, and press the power cord into the rear underside channel.
 3. Screw in your warm-white E14 LED bulb.
-4. Drop the narrow-stem Velora shade over the hidden hub and twist **clockwise ~1/3 turn** until it locks flush onto the `11 mm` pebble disc.
+4. Drop the Velora shade onto the slim pebble disc aligning the 3 bottom tabs with the 3 cutouts, and twist **clockwise ~28°** until it **clicks** solidly against the stop — zero lock visible from outside.

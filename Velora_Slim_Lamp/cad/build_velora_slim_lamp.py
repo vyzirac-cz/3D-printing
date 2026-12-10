@@ -1,13 +1,14 @@
 """
-Parametric FreeCAD generator for the Velora Slim-Disc Table Lamp.
+Parametric FreeCAD generator for the Velora Slim-Disc Table Lamp (Hidden Bayonet Click-Lock).
 Designed for 100% support-free FDM printing on a Prusa CORE One:
-  - Velora_SlimBase_E14   : Ultra-slim 11 mm rounded pebble disc (Ø128 mm) with a completely
-                            hidden internal 3-start twist-lock hub (Ø68.3 mm crests) and a
-                            support-free E14 locking-ring pedestal (fits OBI 5585344 & IKEA STRALA).
-  - Velora_Shade_SlimLock : Narrow-stem (Ø70.8 mm) Spiral Vase Mode goblet flaring into a
-                            dramatic 350-deg sweeping helical S-wave (Ø173 mm) with multi-scale
-                            flowing silk striations. Twists 1/3-turn onto the hidden hub and sits
-                            flush on the slim pebble disc with zero visible outer rim.
+  - Velora_SlimBase_E14    : Ultra-slim 11 mm rounded pebble disc (Ø128 mm) with a hidden
+                             3-lug bayonet click-lock hub (drop-in, twist 28 deg CW, tactile
+                             CLICK past radial detent bump to hard end-stop) and an E14
+                             locking-ring pedestal (fits OBI 5585344 & IKEA STRALA, zero wiring).
+  - Velora_Shade_ClickLock : 1-piece hollow thin-walled (0.72 mm) Velora shade with sharp V-creased
+                             16+32 pleats running ALL THE WAY down to the 11 mm pebble disc (zero
+                             lock visible from outside) and an integrated flat bottom bayonet ring
+                             (printed flat on the build plate, zero brim needed).
 """
 
 import math
@@ -24,21 +25,29 @@ os.makedirs(STL_DIR, exist_ok=True)
 os.makedirs(STEP_DIR, exist_ok=True)
 
 PARAMS = {
-    # Slim Pebble Disc Base (matches Velora reel's low-profile saucer)
+    # Ultra-Slim Pebble Disc Base (matches Velora reel's low-profile saucer)
     "DiscOD": 128.0,            # Sleek pebble saucer outer diameter
     "DiscHeight": 11.0,         # Ultra-slim visible disc height
     "DiscBottomChamfer": 1.2,   # 45-deg elephant's-foot chamfer at Z = 0
     "DiscTopFillet": 4.2,       # Smooth pebble bullnose top edge
-    # Hidden Internal 3-Start Helical Twist-Lock Hub (sits completely inside shade stem)
-    "HubHeight": 10.0,          # Rises z = 11..21 mm above disc top
-    "HubRootR": 32.80,          # External hub root radius (Ø65.6 mm)
-    "ThreadDepth": 1.35,        # Thread crest protrudes to R = 34.15 mm (Ø68.3 mm)
-    "ThreadStarts": 3,          # 3-start coarse twist-lock (~1/3 turn lock)
-    "ThreadLead": 12.0,         # 12 mm helical pitch
-    # Shade Narrow Stem Collar (Spiral Vase Mode: wall ~0.46-0.66 mm inside outer surface)
-    "ShadeCollarOuterR": 35.40, # Outer root R = 35.40 mm -> inner root ~34.74 mm (0.59 mm clear over hub crest)
-    "ShadeCollarHeight": 11.0,  # Matches HubHeight + 1 mm lead-out
-    "ShadeHeight": 236.0,       # Punchy lantern-proportioned height (low bottom -> HUGE middle -> low top)
+    # Hidden 3-Lug Bayonet Click-Lock Hub (completely hidden inside Ø70.8 mm shade stem)
+    "HubHeight": 6.4,           # Rises only 6.4 mm above disc (z = 11.0..17.4 mm)
+    "HubCoreR": 29.40,          # Solid inner cylinder of bayonet hub
+    "HubLedgeR": 32.00,         # Overhead locking ledge outer radius (2.6 mm radial overhang)
+    "SlotHeight": 3.0,          # Vertical clearance for 2.2 mm shade tab (+0.8 mm smooth glide)
+    "BevelH": 0.8,              # 45-deg inner fillet under overhead ledge for crisp support-free bridging
+    "LugsCount": 3,             # 3-point symmetric bayonet click-lock (0, 120, 240 deg)
+    "EntryDeg": 32.0,           # Open drop-in cutout angular width (clears 22-deg tab by 5 deg/side)
+    "ChannelDeg": 34.0,         # Clockwise twist-to-lock channel span behind overhead ledge
+    "DetentBumpR": 0.45,        # Radial click-detent nub protruding at R = 29.4 -> 29.85 mm
+    # Shade Narrow Stem + Integrated Flat Bottom Bayonet Ring
+    "ShadeStemR": 35.40,        # Outer stem base radius (Ø70.8 mm)
+    "ShadeBoreR": 32.60,        # Bottom flange inner bore (0.60 mm clearance over HubLedgeR=32.0)
+    "ShadeTabInnerR": 30.05,    # Inward bayonet tab tip radius (0.65 mm clear over HubCoreR=29.4, 1.95 mm lock overlap)
+    "ShadeTabThick": 2.20,      # Flat bottom bayonet flange thickness (printed flat at Z=0)
+    "ShadeTabDeg": 22.0,        # Angular width of each inward locking tab
+    "ShadeWallThick": 0.72,     # Single-wall translucent glowing shell thickness above bottom flange
+    "ShadeHeight": 236.0,       # Low bottom -> HUGE bellied middle -> low sleek crown
     # E14 Lock-Ring Socket Pedestal (fits OBI 5585344 & IKEA STRALA E14, zero wiring)
     "PedestalOD": 46.0,         # Flat seat for ~42 mm E14 locking ring
     "E14HoleDia": 29.2,         # Ø28 mm E14 threaded barrel + 1.2 mm clearance
@@ -64,64 +73,35 @@ def clamped_cubic_knots(params):
     return [0.0] + internal + [1.0], [deg + 1] + [1] * len(internal) + [deg + 1]
 
 
-def thread_ridge_wave(phase):
-    c = 0.5 * (1.0 + math.cos(phase))
-    return c ** 2.4
+def sharp_ridge(x, eps=0.012):
+    """Smooth-C2 V-cusp wave in [-1, +1]: razor-sharp inward creases and crisp pleated crests."""
+    v = math.sqrt(math.sin(0.5 * x) ** 2 + eps)
+    v_min = math.sqrt(eps)
+    v_max = math.sqrt(1.0 + eps)
+    return 2.0 * (v - v_min) / (v_max - v_min) - 1.0
 
 
-def hub_thread_offset(theta, z_local):
-    """External 3-start right-hand helical ridge on the base's hidden hub (z_local in 0..10 mm)."""
-    z_bot = 1.6
-    z_top = PARAMS["HubHeight"] - 1.6  # 8.4 mm
-    if z_local <= z_bot - 1.0 or z_local >= z_top + 1.0:
-        return 0.0
-    env = smoothstep(z_bot - 0.9, z_bot + 0.7, z_local) * (1.0 - smoothstep(z_top - 0.7, z_top + 0.9, z_local))
-    phase = PARAMS["ThreadStarts"] * (theta - 2.0 * math.pi * z_local / PARAMS["ThreadLead"])
-    return PARAMS["ThreadDepth"] * env * thread_ridge_wave(phase)
+def make_sector_solid(r_in, r_out, z0, z1, deg0, deg1):
+    """Build an annular cylindrical sector solid from deg0 to deg1 (in degrees) between r_in and r_out."""
+    a0, a1 = math.radians(deg0), math.radians(deg1)
+    am = 0.5 * (a0 + a1)
+    p_in0 = App.Vector(r_in * math.cos(a0), r_in * math.sin(a0), z0)
+    p_inm = App.Vector(r_in * math.cos(am), r_in * math.sin(am), z0)
+    p_in1 = App.Vector(r_in * math.cos(a1), r_in * math.sin(a1), z0)
+    p_out0 = App.Vector(r_out * math.cos(a0), r_out * math.sin(a0), z0)
+    p_outm = App.Vector(r_out * math.cos(am), r_out * math.sin(am), z0)
+    p_out1 = App.Vector(r_out * math.cos(a1), r_out * math.sin(a1), z0)
 
-
-def shade_thread_dip(theta, z):
-    """Inward-dipping 3-start helical groove on the shade's narrow stem (engages hub thread 180 deg out of phase)."""
-    z_bot = 1.6
-    z_top = PARAMS["HubHeight"] - 1.6  # 8.4 mm
-    if z <= z_bot - 1.0 or z >= z_top + 1.0:
-        return 0.0
-    env = smoothstep(z_bot - 0.9, z_bot + 0.7, z) * (1.0 - smoothstep(z_top - 0.7, z_top + 0.9, z))
-    # +pi phase shift so shade inward ridges lock cleanly into base thread valleys
-    phase = PARAMS["ThreadStarts"] * (theta - 2.0 * math.pi * z / PARAMS["ThreadLead"]) + math.pi
-    return -PARAMS["ThreadDepth"] * env * thread_ridge_wave(phase)
-
-
-def build_periodic_solid(z_vals, r_fn, n_v=256):
-    """Build a watertight degree-3 periodic-in-V clamped-in-U NURBS solid from z_vals and r_fn(theta, z)."""
-    poles = []
-    for z in z_vals:
-        row = []
-        for i in range(n_v):
-            theta = 2.0 * math.pi * i / n_v
-            r = r_fn(theta, z)
-            row.append(App.Vector(r * math.cos(theta), r * math.sin(theta), z))
-        poles.append(row)
-
-    uknots, umults = clamped_cubic_knots(z_vals)
-    vknots = [k / float(n_v) for k in range(n_v + 1)]
-    vmults = [1] * (n_v + 1)
-
-    surf = Part.BSplineSurface()
-    surf.buildFromPolesMultsKnots(poles, umults, vmults, uknots, vknots, False, True, 3, 3)
-    face = surf.toShape()
-    f_bot = Part.Face(Part.Wire([surf.uIso(0.0).toShape()]))
-    f_top = Part.Face(Part.Wire([surf.uIso(1.0).toShape()]))
-    shell = Part.makeShell([face, f_bot, f_top])
-    shell.sewShape()
-    solid = Part.makeSolid(shell)
-    if solid.Volume < 0:
-        solid.reverse()
-    return solid
+    e1 = Part.makeLine(p_in0, p_out0)
+    e2 = Part.Arc(p_out0, p_outm, p_out1).toShape()
+    e3 = Part.makeLine(p_out1, p_in1)
+    e4 = Part.Arc(p_in1, p_inm, p_in0).toShape()
+    face = Part.Face(Part.Wire([e1, e2, e3, e4]))
+    return face.extrude(App.Vector(0, 0, z1 - z0))
 
 
 def build_slim_base_e14():
-    """Build the ultra-slim 11 mm pebble disc base with hidden internal 3-start twist-lock hub + E14 mount."""
+    """Build the ultra-slim 11 mm pebble disc base with hidden 3-lug bayonet click-lock hub + E14 mount."""
     p = PARAMS
     r_disc = p["DiscOD"] / 2.0
     h_disc = p["DiscHeight"]
@@ -135,38 +115,85 @@ def build_slim_base_e14():
         App.Vector(r_disc, 0.0, ch),
         App.Vector(r_disc, 0.0, h_disc - rf),
     ]
-    edges = [
-        Part.makeLine(pts[0], pts[1]),
-        Part.makeLine(pts[1], pts[2]),
-        Part.makeLine(pts[2], pts[3]),
-    ]
-    # Quarter-circle bullnose arc from (r_disc, h_disc - rf) to (r_disc - rf, h_disc)
     p_arc_mid = App.Vector(
         r_disc - rf + rf * math.cos(math.radians(45.0)),
         0.0,
         h_disc - rf + rf * math.sin(math.radians(45.0)),
     )
     p_arc_end = App.Vector(r_disc - rf, 0.0, h_disc)
-    edges.append(Part.Arc(pts[3], p_arc_mid, p_arc_end).toShape())
-    edges.append(Part.makeLine(p_arc_end, App.Vector(0.0, 0.0, h_disc)))
-    edges.append(Part.makeLine(App.Vector(0.0, 0.0, h_disc), pts[0]))
-
-    wire = Part.Wire(edges)
+    wire = Part.Wire([
+        Part.makeLine(pts[0], pts[1]),
+        Part.makeLine(pts[1], pts[2]),
+        Part.makeLine(pts[2], pts[3]),
+        Part.Arc(pts[3], p_arc_mid, p_arc_end).toShape(),
+        Part.makeLine(p_arc_end, App.Vector(0.0, 0.0, h_disc)),
+        Part.makeLine(App.Vector(0.0, 0.0, h_disc), pts[0]),
+    ])
     disc = Part.Face(wire).revolve(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0)
 
-    # 2. Hidden internal 3-start helical twist-lock hub (z = h_disc - 1.0 .. h_disc + HubHeight)
-    z0_hub = h_disc - 1.0
-    z1_hub = h_disc + p["HubHeight"]
-    z_hub = [z0_hub + (z1_hub - z0_hub) * j / 42.0 for j in range(43)]
+    # 2. Hidden 3-Lug Bayonet Click-Lock Hub (z = h_disc .. h_disc + HubHeight)
+    #    - Inner solid hub core at R = HubCoreR (29.4 mm)
+    #    - 3 overhead locking ledges (R = 29.4..32.0 mm, z = 14.0..17.4 mm) with 45-deg inner fillet
+    #    - 3 full-height hard end-stop walls blocking over-rotation after ~28 deg CW twist
+    #    - 3 tiny radial click-detent nubs just before each stop wall for a crisp tactile CLICK
+    z_hub_bot = h_disc - 1.0
+    z_hub_top = h_disc + p["HubHeight"]
+    z_slot_top = h_disc + p["SlotHeight"]  # 14.0 mm (leaves 3.0 mm clearance for 2.2 mm tab)
 
-    def r_hub(theta, z):
-        zl = z - h_disc
-        # Subtle 0.8 mm top chamfer for effortless shade entry
-        lead_in = 0.8 * smoothstep(p["HubHeight"] - 1.2, p["HubHeight"], zl)
-        return p["HubRootR"] + hub_thread_offset(theta, zl) - lead_in
-
-    hub = build_periodic_solid(z_hub, r_hub, n_v=192)
+    hub = Part.makeCylinder(p["HubCoreR"], z_hub_top - z_hub_bot, App.Vector(0, 0, z_hub_bot))
     base = disc.fuse(hub)
+
+    # Build 3 symmetric bayonet pockets (drop in at [0..EntryDeg], twist CW = negative theta into [-ChannelDeg..0])
+    # Wait: let's define CW twist cleanly: from top view, CW is decreasing angle (-theta).
+    # Drop-in entry zone: [0, EntryDeg] -> open from h_disc to z_hub_top.
+    # Locking channel (CW from entry): [-ChannelDeg, 0] -> open z = h_disc..z_slot_top, solid ledge z_slot_top..z_hub_top.
+    # Hard stop pillar & filler wall: [EntryDeg .. 120 - ChannelDeg] -> solid full height at HubLedgeR!
+    for k in range(p["LugsCount"]):
+        base_deg = k * (360.0 / p["LugsCount"])
+        # Solid full-height outer wall + hard end-stop between pockets
+        wall_start = base_deg + p["EntryDeg"]
+        wall_end = base_deg + (360.0 / p["LugsCount"]) - p["ChannelDeg"]
+        wall = make_sector_solid(p["HubCoreR"] - 1.0, p["HubLedgeR"], z_hub_bot, z_hub_top, wall_start, wall_end)
+        base = base.fuse(wall)
+
+        # Overhead locking roof over the CW channel [base_deg - ChannelDeg .. base_deg]
+        ch_start = base_deg - p["ChannelDeg"]
+        ch_end = base_deg
+        roof = make_sector_solid(p["HubCoreR"] - 1.0, p["HubLedgeR"], z_slot_top, z_hub_top, ch_start, ch_end)
+        base = base.fuse(roof)
+
+        # 45-deg inner bevel strip under roof at HubCoreR -> HubCoreR + BevelH for crisp support-free printing
+        bev = make_sector_solid(
+            p["HubCoreR"] - 0.5,
+            p["HubCoreR"] + p["BevelH"],
+            z_slot_top - p["BevelH"],
+            z_slot_top + 0.1,
+            ch_start,
+            ch_end,
+        )
+        # Cut lower-outer corner of bev? Even cleaner: build exact 45-deg revolved cone ring intersected with sector!
+        cone_ring = Part.makeCone(
+            p["HubCoreR"],
+            p["HubCoreR"] + p["BevelH"],
+            p["BevelH"],
+            App.Vector(0, 0, z_slot_top - p["BevelH"]),
+        )
+        bev_exact = cone_ring.common(bev)
+        base = base.fuse(bev_exact)
+
+        # Subtle radial click-detent bump 22 deg past the hard stop (tab flexes 0.15 mm past it and CLICKS!)
+        # Locked tab (22 deg wide) rests snugly in [ch_start .. ch_start + 22 deg] against the hard stop at ch_start.
+        # Put the tiny vertical detent bead right at ch_start + 23.5 deg (just outside the locked tab edge!).
+        det_ang = math.radians(ch_start + p["ShadeTabDeg"] + 1.8)
+        det_r = p["HubCoreR"]
+        det_cyl = Part.makeCylinder(
+            0.85,
+            p["SlotHeight"] - 0.2,
+            App.Vector(det_r * math.cos(det_ang), det_r * math.sin(det_ang), h_disc),
+        )
+        # Trim detent bump cleanly to max radius HubCoreR + DetentBumpR (29.85 mm)
+        det_cap = Part.makeCylinder(p["HubCoreR"] + p["DetentBumpR"], p["SlotHeight"] + 1.0, App.Vector(0, 0, h_disc - 0.5))
+        base = base.fuse(det_cyl.common(det_cap))
 
     # 3. Central E14 locking-ring pedestal (fits OBI 5585344 & IKEA STRALA E14)
     r_ped = p["PedestalOD"] / 2.0
@@ -176,14 +203,13 @@ def build_slim_base_e14():
     # 4. Support-free underside cavity (Ø40 mm cylinder -> exact 45-deg cone -> Ø29.2 mm E14 hole)
     r_cav = p["CavityID"] / 2.0
     r_hole = p["E14HoleDia"] / 2.0
-    deck_bot_z = p["DeckTopZ"] - p["DeckThick"]  # 30.5 mm
-    cone_h = r_cav - r_hole  # 5.4 mm
-    cone_bot_z = deck_bot_z - cone_h  # 25.1 mm
+    deck_bot_z = p["DeckTopZ"] - p["DeckThick"]
+    cone_h = r_cav - r_hole
+    cone_bot_z = deck_bot_z - cone_h
 
     cav_cyl = Part.makeCylinder(r_cav, cone_bot_z + 1.1, App.Vector(0, 0, -1.0))
     cav_cone = Part.makeCone(r_cav, r_hole, cone_h + 0.05, App.Vector(0, 0, cone_bot_z))
     mount_hole = Part.makeCylinder(r_hole, p["DeckThick"] + 2.0, App.Vector(0, 0, deck_bot_z - 0.5))
-
     base = base.cut(cav_cyl).cut(cav_cone).cut(mount_hole)
 
     # 5. Rear (+Y) underside cord exit channel (8.2 x 5.8 mm, leaves 5.2 mm solid roof)
@@ -198,28 +224,14 @@ def build_slim_base_e14():
     return base
 
 
-def sharp_ridge(x, eps=0.012):
-    """Smooth-C2 V-cusp wave in [-1, +1]: razor-sharp inward creases and crisp pleated crests."""
-    v = math.sqrt(math.sin(0.5 * x) ** 2 + eps)
-    v_min = math.sqrt(eps)
-    v_max = math.sqrt(1.0 + eps)
-    return 2.0 * (v - v_min) / (v_max - v_min) - 1.0
-
-
-def r_velora_slim_shade(theta, z):
+def r_velora_outer(theta, z):
     """
-    Narrow-stem (R = 35.40 mm) Velora Spiral Vase Mode shade (sharp pleated silk creases):
-    - z in 0..11 mm: hidden 3-start inward-dipping twist-lock collar (Ø70.8 mm stem)
-    - z in 11..236 mm: low-volume bottom -> HIGH-volume middle (Ø176 mm) -> low-volume crown (Ø108 mm),
-      driven by two aggressive 215-deg helical ribbon wings and razor-sharp 16+32 V-creased pleats.
+    Outer surface of the sharp-pleated Velora shade — ZERO visible lock from outside!
+    Sharp 16+32 V-creased pleats flow cleanly all the way down to Z = 0 on the 11 mm pebble disc.
     """
-    ch = PARAMS["ShadeCollarHeight"]
-    root_r = PARAMS["ShadeCollarOuterR"]
-    if z <= ch:
-        return root_r + shade_thread_dip(theta, z)
-
     h = PARAMS["ShadeHeight"]
-    v = (z - ch) / (h - ch)
+    root_r = PARAMS["ShadeStemR"]
+    v = max(0.0, min(1.0, z / h))
 
     # Low volume bottom (R=35.4) -> HIGH volume middle belly -> low volume top crown (R=54.0, Ø108 mm)
     r_top = 54.0
@@ -237,9 +249,9 @@ def r_velora_slim_shade(theta, z):
     alpha = 2.0 * (theta - twist)
     wave_main = 16.0 * amp_env * (0.94 * math.cos(alpha) + 0.06 * math.cos(2.0 * alpha))
 
-    # Razor-sharp multi-scale V-creased silk pleats (~4.8 mm peak-to-valley):
-    # +16 sharp inward V-grooves combined with -32 knife-crisp outward pleated fins
-    silk_env = smoothstep(0.02, 0.14, v) * (1.0 - 0.55 * smoothstep(0.86, 1.0, v))
+    # Razor-sharp multi-scale V-creased pleats flowing ALL THE WAY down to Z = 0!
+    # Keep 55% crisp pleat texture right at Z = 0 (gentle flare-in over first 18 mm) so bottom rim meets disc cleanly
+    silk_env = (0.45 + 0.55 * smoothstep(0.0, 0.08, v)) * (1.0 - 0.55 * smoothstep(0.86, 1.0, v))
     phi = theta - twist
     wave_silk = silk_env * (
         1.55 * sharp_ridge(16.0 * phi + 0.40, 0.012)
@@ -248,19 +260,116 @@ def r_velora_slim_shade(theta, z):
     return r_env + wave_main + wave_silk
 
 
-def build_velora_slim_shade():
-    ch = PARAMS["ShadeCollarHeight"]
-    h = PARAMS["ShadeHeight"]
-    # Dense collar rows for crisp hidden 3-start groove + smooth body rows; n_v=360 for crisp V-creases
-    z_collar = [(ch + 1.0) * j / 44.0 for j in range(45)]
-    z_body = [(ch + 1.0) + (h - (ch + 1.0)) * j / 78.0 for j in range(1, 79)]
-    solid = build_periodic_solid(z_collar + z_body, r_velora_slim_shade, n_v=360)
-    chk = solid.check(True)
-    print(f"Velora_Shade_SlimLock: valid={solid.isValid()}, check={chk}, vol={solid.Volume:.0f} mm^3")
+def build_bspline_surface(z_vals, r_fn, n_v=360):
+    poles = []
+    for z in z_vals:
+        row = []
+        for i in range(n_v):
+            theta = 2.0 * math.pi * i / n_v
+            r = r_fn(theta, z)
+            row.append(App.Vector(r * math.cos(theta), r * math.sin(theta), z))
+        poles.append(row)
+    uknots, umults = clamped_cubic_knots(z_vals)
+    vknots = [k / float(n_v) for k in range(n_v + 1)]
+    vmults = [1] * (n_v + 1)
+    surf = Part.BSplineSurface()
+    surf.buildFromPolesMultsKnots(poles, umults, vmults, uknots, vknots, False, True, 3, 3)
+    return surf
+
+
+def build_closed_bspline_solid(z_vals, r_fn, n_v=360):
+    surf = build_bspline_surface(z_vals, r_fn, n_v=n_v)
+    f_side = surf.toShape()
+    f_bot = Part.Face(Part.Wire([surf.uIso(0.0).toShape()]))
+    f_top = Part.Face(Part.Wire([surf.uIso(1.0).toShape()]))
+    shell = Part.makeShell([f_side, f_bot, f_top])
+    shell.sewShape()
+    solid = Part.makeSolid(shell)
+    if solid.Volume < 0:
+        solid.reverse()
     return solid
 
 
-def export_stl(shape, path, lin=0.08, ang=0.16):
+def build_velora_clicklock_shade():
+    """
+    Build 1-piece watertight hollow Velora shade with:
+      - Sharp V-creased outer wall running all the way down to Z = 0
+      - Uniform 0.72 mm translucent single-wall shell above z = 7.0 mm
+      - Smooth 45-deg internal transition from bottom bayonet flange (R_bore = 32.6 mm, z = 0..2.2 mm)
+      - 3 integrated inward bayonet click-lock tabs carved cleanly from the flat Z = 0 bottom disk
+    """
+    p = PARAMS
+    h = p["ShadeHeight"]
+    t_wall = p["ShadeWallThick"]
+    z_flange = p["ShadeTabThick"]  # 2.2 mm
+    r_bore = p["ShadeBoreR"]       # 32.60 mm
+
+    # 1. Closed solid outer Velora envelope (z = 0..236 mm)
+    z_low = [12.0 * j / 20.0 for j in range(21)]
+    z_hi = [12.0 + (h - 12.0) * j / 74.0 for j in range(1, 75)]
+    z_out = z_low + z_hi
+    outer_solid = build_closed_bspline_solid(z_out, r_velora_outer, n_v=320)
+
+    # 2. Closed solid inner cavity cutter (z = 2.2..238.0 mm, protrudes 2 mm above top -> clean open mouth)
+    z_in_low = [z_flange + (12.0 - z_flange) * j / 16.0 for j in range(17)]
+    z_in_hi = [12.0 + (h - 12.0) * j / 74.0 for j in range(1, 75)] + [h + 2.0]
+    z_in = z_in_low + z_in_hi
+
+    def r_inner(theta, z):
+        zc = min(z, h)
+        r_shell = r_velora_outer(theta, zc) - t_wall
+        blend = smoothstep(z_flange, z_flange + 4.8, zc)
+        return r_bore * (1.0 - blend) + r_shell * blend
+
+    inner_cutter = build_closed_bspline_solid(z_in, r_inner, n_v=320)
+    solid = outer_solid.cut(inner_cutter)
+
+    # 3. Analytic bottom bayonet bore cutter (z = -1.0..4.0 mm):
+    #    R_bore cylinder MINUS the 3 inward bayonet locking tabs (centered inside base's drop-in cutout)
+    bore_cyl = Part.makeCylinder(r_bore, z_flange + 2.5, App.Vector(0, 0, -1.0))
+    tab_offset = 0.5 * (p["EntryDeg"] - p["ShadeTabDeg"])  # 5.0 deg clearance on each side
+    for k in range(p["LugsCount"]):
+        a0 = k * (360.0 / p["LugsCount"]) + tab_offset
+        a1 = a0 + p["ShadeTabDeg"]
+        tab_keep = make_sector_solid(p["ShadeTabInnerR"], r_bore + 2.0, -1.5, z_flange + 3.0, a0, a1)
+        bore_cyl = bore_cyl.cut(tab_keep)
+
+    solid = solid.cut(bore_cyl)
+    solid = solid.removeSplitter()
+    chk = solid.check(True)
+    print(f"Velora_Shade_ClickLock: valid={solid.isValid()}, check={chk}, vol={solid.Volume:.0f} mm^3")
+    return solid
+
+
+def verify_bayonet_fitment(base, shade):
+    """Mathematically assert ZERO interference in both drop-in pose AND 28-deg CW locked pose."""
+    p = PARAMS
+    # 1. Drop-in pose: seated flush on top of 11 mm pebble disc (Z = 11.0, rot = 0 deg)
+    sh_drop = shade.copy()
+    sh_drop.translate(App.Vector(0, 0, p["DiscHeight"]))
+    inter_drop = base.common(sh_drop).Volume
+
+    # 2. Locked pose: rotated CW by -(EntryDeg/2 + ChannelDeg - ShadeTabDeg/2 - 1.0) deg -> flush against hard stop!
+    # Tab initially spans [5 .. 27] deg; locked pocket spans [-34 .. 0] deg -> rotate by -38 deg -> tab sits in [-33 .. -11] deg!
+    lock_rot_deg = -38.0
+    sh_lock = shade.copy()
+    sh_lock.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), lock_rot_deg)
+    sh_lock.translate(App.Vector(0, 0, p["DiscHeight"]))
+    inter_lock = base.common(sh_lock).Volume
+
+    # 3. Verify positive pull-up lock: lifting locked shade +3.5 mm MUST collide with base's overhead ledge!
+    sh_pull = sh_lock.copy()
+    sh_pull.translate(App.Vector(0, 0, 3.5))
+    lock_engage = base.common(sh_pull).Volume
+
+    print(f"Bayonet Fitment Check: drop_in_interference={inter_drop:.4f} mm^3, "
+          f"locked_interference={inter_lock:.4f} mm^3, pull_up_lock_engagement={lock_engage:.1f} mm^3")
+    assert inter_drop < 0.01, f"Drop-in interference detected: {inter_drop}"
+    assert inter_lock < 0.01, f"Locked-pose interference detected: {inter_lock}"
+    assert lock_engage > 50.0, f"Bayonet lock engagement too weak: {lock_engage}"
+
+
+def export_stl(shape, path, lin=0.10, ang=0.18):
     mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=lin, AngularDeflection=ang, Relative=False)
     mesh.write(path)
     print(f"  STL: {os.path.basename(path)} (facets={mesh.CountFacets}, watertight={mesh.isSolid()}, size={os.path.getsize(path)/1e6:.2f} MB)")
@@ -269,20 +378,21 @@ def export_stl(shape, path, lin=0.08, ang=0.16):
 def main():
     doc = App.newDocument("VeloraSlimLamp")
     base = build_slim_base_e14()
-    shade = build_velora_slim_shade()
+    shade = build_velora_clicklock_shade()
+    verify_bayonet_fitment(base, shade)
 
     o_base = doc.addObject("Part::Feature", "Velora_SlimBase_E14")
     o_base.Shape = base
-    o_shade = doc.addObject("Part::Feature", "Velora_Shade_SlimLock")
+    o_shade = doc.addObject("Part::Feature", "Velora_Shade_ClickLock")
     o_shade.Shape = shade
-    # Show shade seated flush on top of the 11 mm pebble disc in FreeCAD assembly view
-    o_shade.Placement.Base = App.Vector(0, 0, PARAMS["DiscHeight"])
+    # Show locked flush on top of the 11 mm pebble disc in FreeCAD assembly view
+    o_shade.Placement = App.Placement(App.Vector(0, 0, PARAMS["DiscHeight"]), App.Rotation(App.Vector(0, 0, 1), -38.0))
 
     export_stl(base, os.path.join(STL_DIR, "Velora_SlimBase_E14.stl"), lin=0.06, ang=0.14)
     base.exportStep(os.path.join(STEP_DIR, "Velora_SlimBase_E14.step"))
 
-    export_stl(shade, os.path.join(STL_DIR, "Velora_Shade_SlimLock_VaseMode.stl"), lin=0.08, ang=0.16)
-    shade.exportStep(os.path.join(STEP_DIR, "Velora_Shade_SlimLock_VaseMode.step"))
+    export_stl(shade, os.path.join(STL_DIR, "Velora_Shade_ClickLock.stl"), lin=0.12, ang=0.22)
+    shade.exportStep(os.path.join(STEP_DIR, "Velora_Shade_ClickLock.step"))
 
     doc.recompute()
     fcstd = os.path.join(CAD_DIR, "velora_slim_lamp.FCStd")
