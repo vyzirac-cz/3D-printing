@@ -1,21 +1,29 @@
-# Velora Slim-Disc Table Lamp (Hidden Bayonet Click-Lock + OBI / IKEA E14)
+# Velora Slim-Disc Table Lamp (3-Lobe Organic Spiral Ribbed Shade + Hidden Bayonet Click-Lock)
 
-A parametric, 100% support-free 3D-printable table lamp designed in **FreeCAD 1.1.4** pairing an **ultra-slim `11 mm` rounded pebble disc base** (`Ø 128 mm`) with a **completely hidden 3-lug bayonet click-lock hub** and a **1-piece thin-walled (`0.72 mm`) sculptural shade** (`172.5 × 177.8 × 224.0 mm`). Three organically varying `202°` sweeping wings (asymmetrically modulated so no two bulges are identical) wrapped in **54 tightly packed sharp pleats** (`+27/18` nested steps) whose depth graduates smoothly from the center spine of each wave and mid-height down into the valleys and rims rise straight from the narrow `Ø 70.8 mm` stem to a wide `Ø 140 mm` crown. Because the bayonet click-lock is built flat inside the shade's bottom rim, **zero lock is visible from outside**. Drop the shade onto the base, twist clockwise ~28°, and feel it **click** past the radial detent against the hard stop.
+A parametric, 100% support-free 3D-printable table lamp generated procedurally in **FreeCAD** (`Mesh.Mesh`, zero `PartDesign`/`Loft` artifacts) pairing an **ultra-slim `11 mm` rounded pebble disc base** (`Ø 128 mm`) with a **completely hidden 3-lug bayonet click-lock hub** and a **3-lobe organic spiral ribbed shade** (`155.9 × 161.6 × 210.0 mm`).
 
-| Assembled Front & Isometric Views (Zero Visible Lock) | Hidden 3-Lug Bayonet Click-Lock Hub & Shade Bottom Ring |
+The shade surface follows the exact 4-step harmonic equation:
+- **Conical base:** `R_bot = 42.0 mm` (`Ø 84 mm`) flaring linearly to `R_top = 62.0 mm` (`Ø 124 mm`), both ends circular.
+- **3 asymmetric macro lobes:** `N_macro = 3`, `A_macro = 26.0 mm` modulated by `sin(π·t)^0.9` (zero at rims, bold opposing trefoil bulges in the middle).
+- **54 organic varying-height ribs:** each rib `k ∈ [0..53]` has its own seeded height in `1.0–4.0 mm` (`RIB_SEED = 42`) with `C¹`-smooth raised-cosine valleys (zero seams or kinks) plus `0.8 mm` multi-frequency (`23/47/71`) silk fabric modulation.
+- **200° shared twist:** macro lobes and micro ribs twist together seamlessly from bottom to top.
+
+| Assembled 3-Angle Studio Views (Zero Visible Lock) | Hidden 3-Lug Bayonet Click-Lock Hub & Base |
 | :---: | :---: |
-| ![Velora Click-Lock Assembly](renders/velora_assembly.png) | ![Velora Bayonet Click-Lock Base and Shade Ring](renders/velora_slim_base.png) |
+| ![Velora Organic 3-Lobe Ribbed Assembly](renders/velora_assembly.png) | ![Velora Bayonet Click-Lock Base](renders/velora_slim_base.png) |
 
 ---
 
-## Ready-to-Print PrusaSlicer Projects (`.3mf` — Prusa CORE One `HF0.4` Brass CHT & `0.6` ObXidian)
+## Ready-to-Print PrusaSlicer Projects (`.3mf` — Prusa CORE One `0.6` ObXidian & `HF0.4` Brass CHT)
 
-Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`)** (or choose **Open as project** on drag-and-drop — never *Import geometry only*). All projects embed exact Prusa CORE One hardware profiles (`HF0.4` CHT `F1` or non-HF `0.6` ObXidian `F0`), custom `210 °C` nozzle brush cleaning `start_gcode`, per-object guardrails, and thumbnails, and are standalone-verified.
+Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`)** (or choose **Open as project** on drag-and-drop — never *Import geometry only*). All projects embed exact Prusa CORE One hardware profiles (`0.6` non-HF ObXidian `F0` or `HF0.4` CHT `F1`), custom `210 °C` nozzle brush cleaning `start_gcode`, per-object guardrails, and thumbnails, and are standalone-verified with **0 overhang warnings**.
 
 | Project File | Nozzle | Part | Print Time | PETG | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`Velora_Shade_ClickLock_PETG_COREONE_06.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_06.3mf)** *(Recommended)* | `0.6` (ObXidian) | 1-Piece Click-Lock Velora Shade | **5h 40m** | **71.4 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), single `0.72 mm` glowing wall (`0.68 mm` width, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `seam = rear`, no brim, no supports) |
-| **[`Velora_Shade_ClickLock_PETG_COREONE_04.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | 1-Piece Click-Lock Velora Shade | **8h 00m** | **70.5 g** | `0.20mm BALANCED`, `0.72 mm` shell (`0.46 mm` width, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `seam = rear`, no brim, no supports) |
+| **[`Velora_Shade_ClickLock_PETG_COREONE_06.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_06.3mf)** *(Recommended)* | `0.6` (ObXidian) | Click-Lock Velora Shade | **5h 46m** | **79.6 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), solid concentric 3-lug bayonet ring (`0–2.2 mm`) + **1 continuous glowing outer wall** above (`2.4–210 mm`), `0.68 mm` width, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
+| **[`Velora_Shade_ClickLock_PETG_COREONE_04.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Click-Lock Velora Shade | **4h 37m** | **54.6 g** | `0.20mm BALANCED`, solid concentric bayonet ring (`0–2.2 mm`) + **1 continuous outer wall** above (`2.4–210 mm`), `0.46 mm` width, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
+| **[`Velora_Shade_SpiralVase_PETG_COREONE_06.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Pure Spiral Vase Shade | **5h 24m** | **74.1 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
+| **[`Velora_Shade_SpiralVase_PETG_COREONE_04.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Pure Spiral Vase Shade | **4h 10m** | **48.7 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
 | **[`Velora_SlimBase_E14_PETG_COREONE_06.3mf`](./Velora_SlimBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Ultra-Slim `11 mm` Bayonet E14 Base | **1h 43m** | **72.9 g** | `0.25mm STRUCTURAL @COREONE 0.6` (`HF=0`), `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 | **[`Velora_SlimBase_E14_PETG_COREONE_04.3mf`](./Velora_SlimBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Ultra-Slim `11 mm` Bayonet E14 Base | **1h 57m** | **62.7 g** | `0.20mm BALANCED`, `3` perimeters, `15%` gyroid, `bridge_angle = 0`, no supports |
 
@@ -23,13 +31,14 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 ## Parts & Files
 
-All STL and STEP files are oriented flat at `Z = 0` for immediate support-free slicing.
+All STL files are watertight manifold meshes (`isSolid = True`, `nonManifold = False`) oriented flat at `Z = 0` for immediate support-free slicing.
 
-- **[`stl/Velora_Shade_ClickLock.stl`](./stl/Velora_Shade_ClickLock.stl)** — Watertight 1-piece hollow Velora shade (`172.5 × 177.8 × 224.0 mm`) with `0.72 mm` glowing single wall, narrow `Ø 70.8 mm` stem → 3 asymmetrically varying `202°` sweeping wings wrapped in **54 tightly packed sharp pleats** (`+27/18` nested steps) graduating smoothly from the wave center and mid-height → wide `Ø 140 mm` crown, and 3 integrated flat-bottom bayonet locking tabs (`2.2 mm` thick, zero overhangs, zero brim).
+- **[`stl/Velora_Shade_ClickLock.stl`](./stl/Velora_Shade_ClickLock.stl)** — Watertight procedural `Mesh.Mesh` (`155.9 × 161.6 × 210.0 mm`, `158,112` facets) with the 3-lug hidden bayonet bore carved cleanly at `z = 0..2.2 mm`; paired with the embedded height-range modifier in `.3mf` it prints a 100% solid concentric bayonet flange at `0–2.2 mm` and a single unbroken glowing wall from `2.4–210 mm` (zero visible lock from outside, zero brim).
+- **[`stl/Velora_Shade_SpiralVase.stl`](./stl/Velora_Shade_SpiralVase.stl)** — Pure closed-solid manifold `Mesh.Mesh` (`155.9 × 161.6 × 210.0 mm`, `156,384` facets, flat bottom `z = 0` & flat top `z = 210 mm`) built strictly for **Spiral Vase Mode**.
 - **[`stl/Velora_SlimBase_E14.stl`](./stl/Velora_SlimBase_E14.stl)** — Ultra-slim `Ø 128 × 11 mm` rounded pebble disc (`34 mm` total height including internal E14 socket tower) with hidden `6.4 mm` 3-lug bayonet click-lock hub (drop-in cutouts, `45°`-beveled locking roofs, radial click-detent bumps, hard end-stops; mathematically verified `0.000 mm³` drop-in & locked interference), `Ø 29.2 mm` E14 lock-ring deck, support-free `45°` underside cavity (`Ø 40 mm`), and `8.2 × 5.8 mm` rear cord slot.
-- **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — Full parametric FreeCAD 1.1.4 assembly (shown locked flush on the disc).
-- **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Self-contained FreeCAD Python build script with automated drop-in, locked, and pull-up engagement checks.
-- **`step/`** — Exact NURBS STEP exports of both parts.
+- **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — Full FreeCAD assembly containing the base, locked Click-Lock shade, and Spiral Vase shade.
+- **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Standalone FreeCAD procedural macro & generator with all tunable constants (`H`, `R_BOT`, `R_TOP`, `N_MACRO`, `A_MACRO`, `N_RIBS`, `A_RIB_MIN`, `A_RIB_MAX`, `A_ORGANIC`, `RIB_SEED`, `TWIST_DEG`, `LAYERS`, `SEGMENTS`) at the top.
+- **[`step/Velora_SlimBase_E14.step`](./step/Velora_SlimBase_E14.step)** — Exact B-rep STEP export of the slim pebble disc base.
 
 ---
 
@@ -48,4 +57,4 @@ All STL and STEP files are oriented flat at `Z = 0` for immediate support-free s
 1. Unscrew the locking ring(s) from your OBI `5585344` or IKEA STRÅLA E14 socket.
 2. Push the socket up from underneath the slim base through the `Ø 29.2 mm` hole (plug stays outside), screw the locking ring down tight onto the `Ø 46 mm` deck, and press the power cord into the rear underside channel.
 3. Screw in your warm-white E14 LED bulb.
-4. Drop the Velora shade onto the slim pebble disc aligning the 3 bottom tabs with the 3 cutouts, and twist **clockwise ~28°** until it **clicks** solidly against the stop — zero lock visible from outside.
+4. Drop the Click-Lock Velora shade onto the slim pebble disc aligning the 3 bottom tabs with the 3 cutouts, and twist **clockwise ~28°** until it **clicks** solidly against the stop — zero lock visible from outside.
