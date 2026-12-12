@@ -54,30 +54,31 @@ PARAMS = {
     "DiscHeight": 11.0,         # Ultra-slim visible disc height [mm]
     "DiscBottomChamfer": 1.2,   # 45-deg elephant's-foot chamfer at Z = 0
     "DiscTopFillet": 4.2,       # Smooth pebble bullnose top edge
-    # Hidden 3-Lug Bayonet Click-Lock Hub (completely hidden inside Ø84 mm shade stem)
-    "HubHeight": 6.4,           # Rises only 6.4 mm above disc (z = 11.0..17.4 mm)
-    "HubCoreR": 29.40,          # Solid inner cylinder of bayonet hub
-    "HubLedgeR": 32.00,         # Overhead locking ledge outer radius
-    "SlotHeight": 3.0,          # Vertical clearance for 2.2 mm shade tab (+0.8 mm glide)
-    "BevelH": 0.8,              # 45-deg inner fillet under overhead ledge
+    # Hidden 3-Lug Bayonet Click-Lock Hub (calibrated from real PETG print fitment test!)
+    # Matches already-printed shade (R_bore=32.60, R_tab=30.05, TabThick=2.20) with ZERO wobble & crisp CLICK
+    "HubHeight": 6.0,           # Rises 6.0 mm above disc (z = 11.0..17.0 mm)
+    "HubCoreR": 29.80,          # Snug +0.25 mm radial play to shade tab tip (30.05 mm)
+    "HubLedgeR": 32.35,         # Snug +0.25 mm radial play to shade bore (32.60 mm)
+    "SlotHeight": 2.45,         # Snug +0.25 mm vertical play over 2.20 mm shade flange (zero wobble!)
+    "BevelH": 0.20,             # Micro-fillet clearing shade tab inner corner (30.05, 2.20) with 0.000 mm^3 collision
     "LugsCount": 3,             # 3-point symmetric bayonet click-lock (0, 120, 240 deg)
     "EntryDeg": 32.0,           # Open drop-in cutout angular width
     "ChannelDeg": 34.0,         # Clockwise twist-to-lock channel span behind ledge
-    "DetentBumpR": 0.45,        # Radial click-detent nub protruding at R = 29.4 -> 29.85 mm
-    # Hollow Click-Lock Shade Bottom Ring
-    "ShadeBoreR": 32.60,        # Bottom flange inner bore (0.60 mm clearance over HubLedgeR=32.0)
-    "ShadeTabInnerR": 30.05,    # Inward bayonet tab tip radius (0.65 mm clear over HubCoreR=29.4)
+    "DetentBumpR": 0.50,        # Protrudes to R = 30.30 mm (+0.25 mm real elastic snap interference -> crisp CLICK!)
+    # Hollow Click-Lock Shade Bottom Ring (unchanged -> 100% compatible with already-printed shade!)
+    "ShadeBoreR": 32.60,        # Bottom flange inner bore
+    "ShadeTabInnerR": 30.05,    # Inward bayonet tab tip radius
     "ShadeTabThick": 2.20,      # Flat bottom bayonet flange thickness (printed flat at Z=0)
     "ShadeTabDeg": 21.67,       # 26 exact segments at SEGMENTS=432 (centered in 32-deg EntryDeg)
     "ShadeWallThick": 0.72,     # Single-wall translucent glowing shell thickness above ramp
-    # E14 Lock-Ring Socket Pedestal (fits OBI 5585344 & IKEA STRALA E14, zero wiring)
-    "PedestalOD": 46.0,         # Flat seat for ~42 mm E14 locking ring
+    # E14 Lock-Ring Socket Pedestal (calibrated to OBI 5585344 real hardware: Ø42 mm ring + +10 mm height!)
+    "PedestalOD": 52.0,         # 3.0 mm solid wall around Ø46 mm cavity, clears HubCoreR=29.8 (Ø59.6 mm)
     "E14HoleDia": 29.2,         # Ø28 mm E14 threaded barrel + 1.2 mm clearance
-    "CavityID": 40.0,           # Support-free 45-deg underside pocket
-    "DeckTopZ": 34.0,           # Top of E14 mounting deck
+    "CavityID": 46.0,           # Fits Ø42 mm OBI 5585344 locking ring comfortably (+2 mm/side finger clearance)
+    "DeckTopZ": 44.0,           # +10 mm taller so entire E14 socket + lower ring + cord bend sit 100% flush inside
     "DeckThick": 3.5,           # Clamped deck thickness
-    "CordWidth": 8.2,           # Fits flat H03VVH2F / STRALA cord
-    "CordHeight": 5.8,          # Underside cord slot height
+    "CordWidth": 8.4,           # Fits flat H03VVH2F / OBI 5585344 cord cleanly
+    "CordHeight": 6.2,          # Deeper cord channel so wire never lifts base off table
 }
 
 CAD_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
@@ -360,7 +361,7 @@ def build_slim_base_e14():
         )
         base = base.fuse(cone_ring.common(bev))
 
-        det_ang = math.radians(ch_start + p["ShadeTabDeg"] + 2.0)
+        det_ang = math.radians(ch_start + p["ShadeTabDeg"] + 3.5)
         det_r = p["HubCoreR"]
         det_cyl = Part.makeCylinder(
             0.85,

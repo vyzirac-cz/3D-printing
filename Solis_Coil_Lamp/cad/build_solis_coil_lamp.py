@@ -54,29 +54,29 @@ PARAMS = {
     "BaseHeight": 15.0,         # Visible straight cylinder height [mm]
     "BaseBottomChamfer": 1.0,   # 45-deg elephant's-foot chamfer at Z = 0
     "BaseTopChamfer": 0.6,      # Crisp micro-bevel shadow line at shade seam
-    # Hidden 3-Lug Bayonet Click-Lock Hub (identical to Velora_SlimBase_E14)
-    "HubHeight": 6.4,           # z = 15.0..21.4 mm
-    "HubCoreR": 29.40,
-    "HubLedgeR": 32.00,
-    "SlotHeight": 3.0,          # Vertical clearance for 2.2 mm shade tab (+0.8 mm glide)
-    "BevelH": 0.8,              # 45-deg inner fillet under overhead ledge
+    # Hidden 3-Lug Bayonet Click-Lock Hub (calibrated from real PETG print fitment test; matches Velora!)
+    "HubHeight": 6.0,           # z = 15.0..21.0 mm
+    "HubCoreR": 29.80,          # Snug +0.25 mm radial play to shade tab tip (30.05 mm)
+    "HubLedgeR": 32.35,         # Snug +0.25 mm radial play to shade bore (32.60 mm)
+    "SlotHeight": 2.45,         # Snug +0.25 mm vertical play over 2.20 mm shade flange (zero wobble!)
+    "BevelH": 0.20,             # Micro-fillet clearing shade tab inner corner
     "LugsCount": 3,
     "EntryDeg": 32.0,
     "ChannelDeg": 34.0,
-    "DetentBumpR": 0.45,
-    # Shade Integrated Bottom Bayonet Bore
+    "DetentBumpR": 0.50,        # Protrudes to R = 30.30 mm (+0.25 mm real elastic snap -> crisp CLICK!)
+    # Shade Integrated Bottom Bayonet Bore (unchanged -> 100% compatible with already-printed shades!)
     "ShadeBoreR": 32.60,
     "ShadeTabInnerR": 30.05,
     "ShadeTabThick": 2.20,
     "ShadeTabDeg": 21.60,       # 36 exact segments at SEGMENTS=600 (5.40..27.00 deg)
-    # E14 Lock-Ring Socket Pedestal (fits OBI 5585344 & IKEA STRALA E14, zero wiring)
-    "PedestalOD": 46.0,
+    # E14 Lock-Ring Socket Pedestal (calibrated to OBI 5585344: Ø42 mm ring + +10 mm height!)
+    "PedestalOD": 52.0,
     "E14HoleDia": 29.2,
-    "CavityID": 40.0,
-    "DeckTopZ": 36.0,           # Internal E14 mounting deck height
+    "CavityID": 46.0,           # Fits Ø42 mm OBI 5585344 locking ring with +2 mm/side clearance
+    "DeckTopZ": 46.0,           # +10 mm taller so entire E14 socket + lower ring + cord bend sit flush inside
     "DeckThick": 3.5,
-    "CordWidth": 8.2,
-    "CordHeight": 5.8,
+    "CordWidth": 8.4,
+    "CordHeight": 6.2,
 }
 
 CAD_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
@@ -295,7 +295,7 @@ def build_flush_base_e14():
         cone_ring = Part.makeCone(p["HubCoreR"], p["HubCoreR"] + p["BevelH"], p["BevelH"], App.Vector(0, 0, z_slot_top - p["BevelH"]))
         base = base.fuse(cone_ring.common(bev))
 
-        det_ang = math.radians(ch_start + p["ShadeTabDeg"] + 2.0)
+        det_ang = math.radians(ch_start + p["ShadeTabDeg"] + 3.5)
         det_cyl = Part.makeCylinder(0.85, p["SlotHeight"] - 0.2, App.Vector(p["HubCoreR"] * math.cos(det_ang), p["HubCoreR"] * math.sin(det_ang), h_base))
         det_cap = Part.makeCylinder(p["HubCoreR"] + p["DetentBumpR"], p["SlotHeight"] + 1.0, App.Vector(0, 0, h_base - 0.5))
         base = base.fuse(det_cyl.common(det_cap))
