@@ -51,7 +51,7 @@ RIB_HEIGHTS = [random.uniform(A_RIB_MIN, A_RIB_MAX) for _ in range(N_RIBS)]
 PARAMS = {
     # Ultra-Slim Seamless Pebble Disc Base (100% hidden recessed M3 bottom cover -> ZERO visible side seam!)
     "DiscOD": 128.0,            # Sleek pebble saucer outer diameter [mm]
-    "DiscHeight": 16.4,         # Seamless 16.4 mm outer pebble disc (5.8 mm hidden pocket + 10.6 mm upper deck)
+    "DiscHeight": 16.8,         # Seamless 16.8 mm outer pebble disc (5.8 mm hidden pocket + 11.0 mm upper deck)
     "DiscBottomChamfer": 1.2,   # Smooth 45-deg bottom bevel at Z = 0
     "DiscTopFillet": 4.2,       # Smooth pebble bullnose top edge
     # Hidden 3-Lug Bayonet Click-Lock Hub (calibrated from real PETG print fitment test!)
@@ -85,8 +85,8 @@ PARAMS = {
     "CoverThick": 5.6,          # 3.2 mm counterbore + 2.4 mm solid clamping flange; 1.8 mm floor + 3.8 mm S-labyrinth!
     "CoverRecessGap": 0.2,      # Cover sits 0.2 mm above table so lamp rests strictly on seamless outer base rim
     "InsertBoltR": 37.0,        # 4x M3 inserts at 45/135/225/315 deg (>=12 mm solid PETG away from 230V cavity!)
-    "InsertHoleDia": 4.0,       # Standard pilot hole for M3x4 mm heat-set brass inserts
-    "InsertHoleDepth": 7.8,     # Z = 5.8..13.6 mm cylinder + 1.8 mm 45-deg drill-point cone -> 1.0 mm solid top, 0 supports in holes!
+    "InsertHoleDia": 4.3,       # Calibrated pilot hole for M3x4x5 (OD 5.0 mm) heat-set brass inserts in PETG (+0.5 mm lead-in)
+    "InsertHoleDepth": 8.0,     # Z = 5.8..13.8 mm cylinder + 1.95 mm 45-deg drill-point cone -> fits M3x6, M3x8 & M3x10!
     "CordChannelW": 6.4,        # Flat H03VVH2F (5.5 mm) + 0.9 mm easy lay-in clearance
     "CoverFloorH": 1.8,         # 1.8 mm solid child-proof floor under the upward S-labyrinth on cover
     "ClampFloorH": 2.8,         # 5.6 - 2.8 = 2.8 mm flat pinch gap (2.4 mm at rib crests) under Z=5.8 base ceiling!
@@ -481,12 +481,13 @@ def build_bottom_cover_m3():
         rib = Part.makeCylinder(0.45, t_w, App.Vector(-t_w / 2.0, ry, p["ClampFloorH"] - 0.05), App.Vector(1, 0, 0))
         cover = cover.fuse(rib)
 
-    # 4x recessed counterbores for ISO 4762 M3x10 (Ø6.2 x 3.2 mm + 0.2 mm support-free bridge step + Ø3.4 mm thru)
+    # 4x recessed counterbores for ISO 4762 M3x6 / M3x8 / M3x10 (Ø5.5x3.0 head in Ø6.2x3.6 cbore -> 2.0 mm flange!)
+    # M3x6 protrudes 4.0 mm (100% of M3x4 insert!), M3x8 protrudes 6.0 mm, M3x10 protrudes 8.0 mm — all fit flush!
     for deg in (45.0, 135.0, 225.0, 315.0):
         ix = p["InsertBoltR"] * math.cos(math.radians(deg))
         iy = p["InsertBoltR"] * math.sin(math.radians(deg))
-        cbore = Part.makeCylinder(3.10, 3.20 + 1.0, App.Vector(ix, iy, -1.0))
-        bstep = Part.makeBox(6.20, 3.40, 0.25, App.Vector(ix - 3.10, iy - 1.70, 3.18))
+        cbore = Part.makeCylinder(3.10, 3.60 + 1.0, App.Vector(ix, iy, -1.0))
+        bstep = Part.makeBox(6.20, 3.40, 0.25, App.Vector(ix - 3.10, iy - 1.70, 3.58))
         thru = Part.makeCylinder(1.70, h_cov + 2.0, App.Vector(ix, iy, -1.0))
         cover = cover.cut(cbore).cut(bstep).cut(thru)
 
@@ -506,17 +507,18 @@ def verify_cover_and_screws_fitment(base, cover):
     print(f"Recessed Cover-to-Base Fitment Check: interference={inter_cov:.4f} mm^3 (cover at Z=0.2..5.8 mm)")
     assert inter_cov < 0.01, f"Cover-to-base interference detected: {inter_cov}"
 
-    # Verify 4x ISO 4762 M3x10 screws (Ø5.5x3.0 mm head at Z=0.4..3.4, Ø3.0x10.0 mm shank at Z=3.4..13.4 inside Z=16.0!)
+    # Verify 4x ISO 4762 M3x6, M3x8 & M3x10 screws (Ø5.5x3.0 mm head at Z=0.8..3.8, shank Z=3.8..9.8/11.8/13.8!)
     max_sc_inter = 0.0
-    for deg in (45.0, 135.0, 225.0, 315.0):
-        ix = p["InsertBoltR"] * math.cos(math.radians(deg))
-        iy = p["InsertBoltR"] * math.sin(math.radians(deg))
-        head = Part.makeCylinder(2.75, 3.0, App.Vector(ix, iy, z_gap + 0.2))
-        shank = Part.makeCylinder(1.50, 10.0, App.Vector(ix, iy, z_gap + 3.2))
-        screw = head.fuse(shank)
-        max_sc_inter = max(max_sc_inter, cov_asm.common(screw).Volume, base.common(screw).Volume)
-    print(f"M3x10 Screw Fitment Check: max_interference={max_sc_inter:.4f} mm^3 (Z=0.4..13.4 inside 16.0 mm seamless disc)")
-    assert max_sc_inter < 0.01, f"M3x10 screw interference detected: {max_sc_inter}"
+    for shank_len in (6.0, 8.0, 10.0):
+        for deg in (45.0, 135.0, 225.0, 315.0):
+            ix = p["InsertBoltR"] * math.cos(math.radians(deg))
+            iy = p["InsertBoltR"] * math.sin(math.radians(deg))
+            head = Part.makeCylinder(2.75, 3.0, App.Vector(ix, iy, z_gap + 0.6))
+            shank = Part.makeCylinder(1.50, shank_len, App.Vector(ix, iy, z_gap + 3.6))
+            screw = head.fuse(shank)
+            max_sc_inter = max(max_sc_inter, cov_asm.common(screw).Volume, base.common(screw).Volume)
+    print(f"M3x6 / M3x8 / M3x10 Screw Fitment Check: max_interference={max_sc_inter:.4f} mm^3 (2.0 mm flange -> M3x6 engages full 4.0 mm insert!)")
+    assert max_sc_inter < 0.01, f"M3 screw interference detected: {max_sc_inter}"
 
     # Verify continuous 5.5 x 3.5 mm flat H03VVH2F cord sweeps cleanly through S-labyrinth up to clamp pad (Z=2.15..5.65)!
     pts = [(5.4, 18.0), (5.4, 27.4), (-5.4, 27.4), (-5.4, 36.6), (0.0, 36.6), (0.0, 41.0)]
