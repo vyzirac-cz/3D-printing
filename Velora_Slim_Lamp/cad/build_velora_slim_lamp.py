@@ -49,36 +49,44 @@ RIB_HEIGHTS = [random.uniform(A_RIB_MIN, A_RIB_MAX) for _ in range(N_RIBS)]
 # 2. HIDDEN BAYONET CLICK-LOCK & ULTRA-SLIM PEBBLE DISC BASE PARAMETERS
 # =============================================================================
 PARAMS = {
-    # Ultra-Slim Pebble Disc Base
+    # Ultra-Slim Pebble Disc Base (2-piece child-proof enclosed assembly: 5 mm M3 cover + 10 mm upper disc = 15 mm!)
     "DiscOD": 128.0,            # Sleek pebble saucer outer diameter [mm]
-    "DiscHeight": 11.0,         # Ultra-slim visible disc height [mm]
-    "DiscBottomChamfer": 1.2,   # 45-deg elephant's-foot chamfer at Z = 0
+    "DiscHeight": 10.0,         # Upper base disc height above split plane (total with 5 mm cover = 15.0 mm)
+    "DiscBottomChamfer": 0.4,   # Crisp micro-bevel seam between base and bolted bottom cover
     "DiscTopFillet": 4.2,       # Smooth pebble bullnose top edge
     # Hidden 3-Lug Bayonet Click-Lock Hub (calibrated from real PETG print fitment test!)
     # Matches already-printed shade (R_bore=32.60, R_tab=30.05, TabThick=2.20) with ZERO wobble & crisp CLICK
-    "HubHeight": 6.0,           # Rises 6.0 mm above disc (z = 11.0..17.0 mm)
+    "HubHeight": 6.0,           # Rises 6.0 mm above disc (z = 10.0..16.0 mm local)
     "HubCoreR": 29.80,          # Snug +0.25 mm radial play to shade tab tip (30.05 mm)
     "HubLedgeR": 32.35,         # Snug +0.25 mm radial play to shade bore (32.60 mm)
     "SlotHeight": 2.45,         # Snug +0.25 mm vertical play over 2.20 mm shade flange (zero wobble!)
-    "BevelH": 0.20,             # Micro-fillet clearing shade tab inner corner (30.05, 2.20) with 0.000 mm^3 collision
+    "BevelH": 0.20,             # Micro-fillet clearing shade tab inner corner (30.05, 2.20)
     "LugsCount": 3,             # 3-point symmetric bayonet click-lock (0, 120, 240 deg)
     "EntryDeg": 32.0,           # Open drop-in cutout angular width
     "ChannelDeg": 34.0,         # Clockwise twist-to-lock channel span behind ledge
-    "DetentBumpR": 0.50,        # Protrudes to R = 30.30 mm (+0.25 mm real elastic snap interference -> crisp CLICK!)
+    "DetentBumpR": 0.50,        # Protrudes to R = 30.30 mm (+0.25 mm real elastic snap -> crisp CLICK!)
     # Hollow Click-Lock Shade Bottom Ring (unchanged -> 100% compatible with already-printed shade!)
-    "ShadeBoreR": 32.60,        # Bottom flange inner bore
-    "ShadeTabInnerR": 30.05,    # Inward bayonet tab tip radius
-    "ShadeTabThick": 2.20,      # Flat bottom bayonet flange thickness (printed flat at Z=0)
-    "ShadeTabDeg": 21.67,       # 26 exact segments at SEGMENTS=432 (centered in 32-deg EntryDeg)
-    "ShadeWallThick": 0.72,     # Single-wall translucent glowing shell thickness above ramp
-    # E14 Lock-Ring Socket Pedestal (calibrated to OBI 5585344 real hardware: Ø42 mm ring + +10 mm height!)
-    "PedestalOD": 52.0,         # 3.0 mm solid wall around Ø46 mm cavity, clears HubCoreR=29.8 (Ø59.6 mm)
+    "ShadeBoreR": 32.60,
+    "ShadeTabInnerR": 30.05,
+    "ShadeTabThick": 2.20,
+    "ShadeTabDeg": 21.67,
+    "ShadeWallThick": 0.72,
+    # E14 Lock-Ring Socket Pedestal (calibrated to OBI 5585344: Ø42 mm ring + +10 mm extra headroom above closed cover!)
+    "PedestalOD": 52.0,         # 3.0 mm solid wall around Ø46 mm cavity
     "E14HoleDia": 29.2,         # Ø28 mm E14 threaded barrel + 1.2 mm clearance
-    "CavityID": 46.0,           # Fits Ø42 mm OBI 5585344 locking ring comfortably (+2 mm/side finger clearance)
-    "DeckTopZ": 44.0,           # +10 mm taller so entire E14 socket + lower ring + cord bend sit 100% flush inside
-    "DeckThick": 3.5,           # Clamped deck thickness
-    "CordWidth": 8.4,           # Fits flat H03VVH2F / OBI 5585344 cord cleanly
-    "CordHeight": 6.2,          # Deeper cord channel so wire never lifts base off table
+    "CavityID": 46.0,           # Fits Ø42 mm OBI 5585344 locking ring (+2 mm/side finger clearance)
+    "DeckTopZ": 44.0,           # 44 mm above closed cover (49 mm above table -> entire socket + ring + bend inside!)
+    "DeckThick": 3.5,
+    # Child-Proof Bolted Bottom Cover (4x M3x4 mm brass heat-set inserts + ISO 4762 M3x10 screws)
+    # + Dual Strain Relief (S-labyrinth + serrated compression block for flat H03VVH2F 2x0.75 mm2 ~5.5x3.5 mm cord)
+    "CoverThick": 5.0,          # 3.2 mm recessed counterbore + 1.8 mm clamping flange (M3x10 head sits 0.2 mm below table)
+    "CoverBottomChamfer": 1.2,  # 45-deg bottom chamfer at Z = 0
+    "InsertBoltR": 37.0,        # 4x M3 inserts at 45/135/225/315 deg (>=12 mm solid PETG away from 230V cavity!)
+    "InsertHoleDia": 4.0,       # Standard pilot hole for M3x4 mm heat-set brass inserts
+    "InsertHoleDepth": 8.6,     # 4.0 mm brass insert + 4.6 mm M3x10 clearance (1.4 mm solid ceiling below 10 mm top!)
+    "CordChannelW": 6.4,        # Flat H03VVH2F (5.5 mm) + 0.9 mm easy lay-in clearance
+    "CordChannelH": 4.0,        # Planar channel z = 0..4.0 mm (bridges cleanly with bridge_angle=0, zero supports!)
+    "ClampBlockH": 1.2,         # 4.0 - 1.2 = 2.8 mm clamp gap (2.4 mm at rib crests -> firm PVC grip, always shuts flush!)
 }
 
 CAD_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
@@ -386,15 +394,130 @@ def build_slim_base_e14():
     mount_hole = Part.makeCylinder(r_hole, p["DeckThick"] + 2.0, App.Vector(0, 0, deck_bot_z - 0.5))
     base = base.cut(cav_cyl).cut(cav_cone).cut(mount_hole)
 
-    cw = p["CordWidth"]
-    ch_slot = p["CordHeight"]
-    cord_slot = Part.makeBox(cw, r_disc + 4.0, ch_slot + 1.0, App.Vector(-cw / 2.0, 0.0, -1.0))
-    base = base.cut(cord_slot)
+    # 5. Child-proof S-labyrinth cord channel + rear exit (z = 0..4.0 mm, flat H03VVH2F 5.5x3.5 mm)
+    #    Carve 18 mm wide bay from cavity (Y=19) to Y=42.0, keep 2 staggered rounded baffles
+    #    creating a verified >=6.6 mm continuous S-curve + open return corridor into centered 6.4 mm exit!
+    ch_h = p["CordChannelH"]
+    cw = p["CordChannelW"]
+    bay = Part.makeBox(18.0, 23.0, ch_h + 1.0, App.Vector(-9.0, 19.0, -1.0))
+    exit_slot = Part.makeBox(cw, r_disc - 40.0 + 4.0, ch_h + 1.0, App.Vector(-cw / 2.0, 40.0, -1.0))
+    base = base.cut(bay).cut(exit_slot)
+
+    # Fuse 2 staggered smooth rounded baffles inside bay (R=1.3 mm tips -> 7.2 mm side gaps, 6.6 mm cross/return gaps!)
+    # Baffle 1: left wall (X=-9.5) -> rounded tip at X=+0.5 (outer tip +1.8), Y in [23.6..26.2]
+    b1_box = Part.makeBox(10.0, 2.6, ch_h + 0.4, App.Vector(-9.5, 23.6, 0.0))
+    b1_tip = Part.makeCylinder(1.3, ch_h + 0.4, App.Vector(0.5, 24.9, 0.0))
+    # Baffle 2: right wall (X=+9.5) -> rounded tip at X=-0.5 (outer tip -1.8), Y in [32.8..35.4]
+    b2_box = Part.makeBox(10.0, 2.6, ch_h + 0.4, App.Vector(-0.5, 32.8, 0.0))
+    b2_tip = Part.makeCylinder(1.3, ch_h + 0.4, App.Vector(-0.5, 34.1, 0.0))
+    base = base.fuse(b1_box).fuse(b1_tip).fuse(b2_box).fuse(b2_tip)
+
+    # 6. 4x M3x4 mm brass heat-set insert pilot holes (Ø4.0 x 8.6 mm deep from Z=0 + 0.5 mm lead-in chamfer)
+    #    Placed at R=37.0 mm (45/135/225/315 deg) -> >=12 mm solid PETG from live 230V E14 cavity!
+    r_ins = p["InsertHoleDia"] / 2.0
+    d_ins = p["InsertHoleDepth"]
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        ix = p["InsertBoltR"] * math.cos(math.radians(deg))
+        iy = p["InsertBoltR"] * math.sin(math.radians(deg))
+        hole = Part.makeCylinder(r_ins, d_ins + 1.0, App.Vector(ix, iy, -1.0))
+        lead = Part.makeCone(r_ins + 0.5, r_ins, 0.5, App.Vector(ix, iy, 0.0))
+        base = base.cut(hole).cut(lead)
+
     base = base.removeSplitter()
 
     chk = base.check(True)
     print(f"Velora_SlimBase_E14: valid={base.isValid()}, check={chk}, vol={base.Volume:.0f} mm^3")
     return base
+
+
+def build_bottom_cover_m3():
+    """
+    Build 100% support-free, child-proof bolted bottom cover (Ø128 x 5.0 mm) for Velora_SlimBase_E14:
+      - Completely seals the underside 230V E14 cavity & S-labyrinth (zero finger access!)
+      - 4x recessed counterbores for ISO 4762 M3x10 screws (head sits 0.2 mm below table) with
+        Prusa-style 0.20 mm rectangular bridge steps (100% support-free!)
+      - Integrated upward clamping block + 2 rounded grip ribs at Y=41..47 mm compressing flat
+        H03VVH2F (5.5x3.5 mm) PVC outer jacket to 2.7 mm (2.3 mm at rib crests) AND self-aligning
+        the cover concentrically with the base!
+    """
+    p = PARAMS
+    r_cov = p["DiscOD"] / 2.0
+    h_cov = p["CoverThick"]
+    ch = p["CoverBottomChamfer"]
+
+    # Revolved flat disk with 1.2 mm x 45-deg bottom chamfer at Z = 0
+    pts = [
+        App.Vector(0.0, 0.0, 0.0),
+        App.Vector(r_cov - ch, 0.0, 0.0),
+        App.Vector(r_cov, 0.0, ch),
+        App.Vector(r_cov, 0.0, h_cov),
+        App.Vector(0.0, 0.0, h_cov),
+    ]
+    edges = [Part.makeLine(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+    cover = Part.Face(Part.Wire(edges)).revolve(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0)
+
+    # Integrated upward strain-relief clamping block + 2 transverse rounded grip ribs (fits inside 6.4 mm exit channel)
+    blk_w = p["CordChannelW"] - 0.6  # 5.8 mm (+0.3 mm/side smooth alignment key!)
+    blk_h = p["ClampBlockH"]         # 1.2 mm -> 2.8 mm clamp gap over 3.5 mm flat cord
+    blk_y0, blk_len = 45.0, 8.0      # Y in [45.0..53.0], centered in straight exit channel well clear of S-bay (Y=42.0)
+    clamp_blk = Part.makeBox(blk_w, blk_len, blk_h + 0.5, App.Vector(-blk_w / 2.0, blk_y0, h_cov - 0.5))
+    cover = cover.fuse(clamp_blk)
+    # 2 smooth rounded grip ridges (R=0.45 mm -> peak +0.40 mm -> 2.4 mm local bite on PVC jacket)
+    for ry in (blk_y0 + 2.0, blk_y0 + 6.0):
+        rib = Part.makeCylinder(0.45, blk_w, App.Vector(-blk_w / 2.0, ry, h_cov + blk_h - 0.05), App.Vector(1, 0, 0))
+        cover = cover.fuse(rib)
+
+    # 4x recessed counterbores for ISO 4762 M3x10 (Ø6.2 x 3.2 mm + 0.2 mm support-free bridge step + Ø3.4 mm thru)
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        ix = p["InsertBoltR"] * math.cos(math.radians(deg))
+        iy = p["InsertBoltR"] * math.sin(math.radians(deg))
+        cbore = Part.makeCylinder(3.10, 3.20 + 1.0, App.Vector(ix, iy, -1.0))
+        # Prusa-style 0.20 mm rectangular bridge step at z = 3.20..3.40 mm (eliminates mid-air circular overhang!)
+        bstep = Part.makeBox(6.20, 3.40, 0.25, App.Vector(ix - 3.10, iy - 1.70, 3.18))
+        thru = Part.makeCylinder(1.70, h_cov + 2.0, App.Vector(ix, iy, -1.0))
+        cover = cover.cut(cbore).cut(bstep).cut(thru)
+
+    cover = cover.removeSplitter()
+    chk = cover.check(True)
+    print(f"Velora_BottomCover_M3: valid={cover.isValid()}, check={chk}, vol={cover.Volume:.0f} mm^3")
+    return cover
+
+
+def verify_cover_and_screws_fitment(base, cover):
+    """Mathematically assert ZERO interference between bolted cover, upper base, and 4x ISO 4762 M3x10 screws."""
+    p = PARAMS
+    # Base sits directly on top of the 5.0 mm cover (base translated +5.0 mm in Z)
+    base_up = base.copy()
+    base_up.translate(App.Vector(0, 0, p["CoverThick"]))
+    inter_cov = base_up.common(cover).Volume
+    print(f"Cover-to-Base Fitment Check: interference={inter_cov:.4f} mm^3")
+    assert inter_cov < 0.01, f"Cover-to-base interference detected: {inter_cov}"
+
+    # Verify 4x ISO 4762 M3x10 screws (Ø5.5x3.0 mm head at z=0.2..3.2, Ø3.0x10.0 mm shank at z=3.2..13.2)
+    max_sc_inter = 0.0
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        ix = p["InsertBoltR"] * math.cos(math.radians(deg))
+        iy = p["InsertBoltR"] * math.sin(math.radians(deg))
+        head = Part.makeCylinder(2.75, 3.0, App.Vector(ix, iy, 0.2))
+        shank = Part.makeCylinder(1.50, 10.0, App.Vector(ix, iy, 3.2))
+        screw = head.fuse(shank)
+        max_sc_inter = max(max_sc_inter, cover.common(screw).Volume, base_up.common(screw).Volume)
+    print(f"M3x10 Screw Fitment Check: max_interference={max_sc_inter:.4f} mm^3 (z=0.2..13.2 inside 15.0 mm disc)")
+    assert max_sc_inter < 0.01, f"M3x10 screw interference detected: {max_sc_inter}"
+
+    # Verify continuous 5.5 x 3.5 mm flat H03VVH2F cord sweeps cleanly through S-labyrinth & rear exit!
+    pts = [(5.4, 21.0), (5.4, 29.5), (-5.4, 29.5), (-5.4, 38.7), (0.0, 38.7), (0.0, p["DiscOD"] / 2.0 + 2.0)]
+    cw, ch, z0 = 5.5, 3.5, 0.25
+    cord = Part.makeCylinder(cw / 2.0, ch, App.Vector(pts[0][0], pts[0][1], z0))
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        if abs(x1 - x0) < 1e-6:
+            seg = Part.makeBox(cw, abs(y1 - y0), ch, App.Vector(x0 - cw / 2.0, min(y0, y1), z0))
+        else:
+            seg = Part.makeBox(abs(x1 - x0), cw, ch, App.Vector(min(x0, x1), y0 - cw / 2.0, z0))
+        cord = cord.fuse(seg).fuse(Part.makeCylinder(cw / 2.0, ch, App.Vector(x1, y1, z0)))
+    inter_cord = base.common(cord).Volume
+    print(f"S-Labyrinth Cord Path Check (5.5x3.5 mm H03VVH2F): interference={inter_cord:.4f} mm^3")
+    assert inter_cord < 0.01, f"Flat cord collides with S-labyrinth wall: {inter_cord}"
 
 
 def verify_bayonet_fitment_analytic(base):
@@ -437,21 +560,27 @@ def verify_bayonet_fitment_analytic(base):
 def main():
     doc = App.ActiveDocument or App.newDocument("VeloraSlimLamp")
     for obj in list(doc.Objects):
-        if obj.Name in ("Velora_SlimBase_E14", "Velora_Shade_ClickLock", "Velora_Shade_SpiralVase"):
+        if obj.Name in ("Velora_SlimBase_E14", "Velora_BottomCover_M3", "Velora_Shade_ClickLock", "Velora_Shade_SpiralVase"):
             doc.removeObject(obj.Name)
 
     base = build_slim_base_e14()
+    cover = build_bottom_cover_m3()
     shade_vase = build_spiral_vase_mesh()
     shade_click = build_clicklock_shade_mesh()
     verify_bayonet_fitment_analytic(base)
+    verify_cover_and_screws_fitment(base, cover)
+
+    o_cover = doc.addObject("Part::Feature", "Velora_BottomCover_M3")
+    o_cover.Shape = cover
 
     o_base = doc.addObject("Part::Feature", "Velora_SlimBase_E14")
     o_base.Shape = base
+    o_base.Placement = App.Placement(App.Vector(0, 0, PARAMS["CoverThick"]), App.Rotation())
 
     o_click = doc.addObject("Mesh::Feature", "Velora_Shade_ClickLock")
     o_click.Mesh = shade_click
     o_click.Placement = App.Placement(
-        App.Vector(0, 0, PARAMS["DiscHeight"]),
+        App.Vector(0, 0, PARAMS["CoverThick"] + PARAMS["DiscHeight"]),
         App.Rotation(App.Vector(0, 0, 1), -38.0),
     )
 
@@ -464,6 +593,12 @@ def main():
     base_mesh.write(base_stl)
     base.exportStep(os.path.join(STEP_DIR, "Velora_SlimBase_E14.step"))
     print(f"  STL: Velora_SlimBase_E14.stl (facets={base_mesh.CountFacets}, solid={base_mesh.isSolid()}, {os.path.getsize(base_stl)/1e6:.2f} MB)")
+
+    cov_mesh = MeshPart.meshFromShape(Shape=cover, LinearDeflection=0.06, AngularDeflection=0.14, Relative=False)
+    cov_stl = os.path.join(STL_DIR, "Velora_BottomCover_M3.stl")
+    cov_mesh.write(cov_stl)
+    cover.exportStep(os.path.join(STEP_DIR, "Velora_BottomCover_M3.step"))
+    print(f"  STL: Velora_BottomCover_M3.stl (facets={cov_mesh.CountFacets}, solid={cov_mesh.isSolid()}, {os.path.getsize(cov_stl)/1e6:.2f} MB)")
 
     click_stl = os.path.join(STL_DIR, "Velora_Shade_ClickLock.stl")
     shade_click.write(click_stl)

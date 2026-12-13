@@ -1,6 +1,6 @@
 # Velora Slim-Disc Table Lamp (3-Lobe Organic Spiral Ribbed Shade + Hidden Bayonet Click-Lock)
 
-A parametric, 100% support-free 3D-printable table lamp generated procedurally in **FreeCAD** (`Mesh.Mesh`, zero `PartDesign`/`Loft` artifacts) pairing an **ultra-slim `11 mm` rounded pebble disc base** (`Ø 128 mm`) with a **completely hidden 3-lug bayonet click-lock hub** and a **3-lobe organic spiral ribbed shade** (`155.9 × 161.6 × 210.0 mm`).
+A parametric, 100% support-free 3D-printable table lamp generated procedurally in **FreeCAD** (`Mesh.Mesh`, zero `PartDesign`/`Loft` artifacts) pairing a **2-piece child-proof enclosed `15 mm` rounded pebble disc base** (`Ø 128 mm` — `10 mm` upper base + `5 mm` bolted bottom cover with `4× M3×4 mm` brass heat-set inserts, recessed `ISO 4762 M3×10` screws, and dual S-labyrinth + serrated compression strain relief) with a **completely hidden 3-lug bayonet click-lock hub** and a **3-lobe organic spiral ribbed shade** (`155.9 × 161.6 × 210.0 mm`).
 
 The shade surface follows the exact 4-step harmonic equation:
 - **Conical base:** `R_bot = 42.0 mm` (`Ø 84 mm`) flaring linearly to `R_top = 62.0 mm` (`Ø 124 mm`), both ends circular.
@@ -25,8 +25,8 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 | **[`Velora_Shade_ClickLock_PETG_COREONE_04.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Click-Lock Velora Shade | **4h 26m** | **54.6 g** | `0.20mm BALANCED`, solid bayonet ring (`0–2.2 mm`, `4` perimeters + `100%` rectilinear) + **1 continuous outer wall** above (`2.4–210 mm`), `0.46 mm` width, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
 | **[`Velora_Shade_SpiralVase_PETG_COREONE_06.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Pure Spiral Vase Shade | **5h 24m** | **74.1 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
 | **[`Velora_Shade_SpiralVase_PETG_COREONE_04.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Pure Spiral Vase Shade | **4h 10m** | **48.7 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
-| **[`Velora_SlimBase_E14_PETG_COREONE_06.3mf`](./Velora_SlimBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Ultra-Slim `11 mm` Bayonet E14 Base | **2h 14m** | **79.2 g** | `0.20mm` layers (`HF=0`), snug click-lock (`2.45 mm` slot, `+0.25 mm` snap detent), `Ø 46 mm` cavity for `Ø 42 mm` OBI `5585344` ring, `44 mm` deck, `bridge_angle = 0`, no supports |
-| **[`Velora_SlimBase_E14_PETG_COREONE_04.3mf`](./Velora_SlimBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Ultra-Slim `11 mm` Bayonet E14 Base | **2h 05m** | **68.3 g** | `0.20mm BALANCED`, snug click-lock, `Ø 46 mm` cavity for `Ø 42 mm` OBI `5585344` ring, `44 mm` deck, `bridge_angle = 0`, no supports |
+| **[`Velora_SlimBase_E14_PETG_COREONE_06.3mf`](./Velora_SlimBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | **2-Part Plate:** Enclosed Base + M3 Cover | **3h 20m** | **117.6 g** | Both parts on 1 plate (`0.20mm`, `HF=0`), snug click-lock (fits already-printed shades!), `Ø 46 mm` cavity, `49 mm` total deck, `4× M3×4` insert holes, S-labyrinth + serrated cord clamp, `bridge_angle = 0`, **0 supports** |
+| **[`Velora_SlimBase_E14_PETG_COREONE_04.3mf`](./Velora_SlimBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | **2-Part Plate:** Enclosed Base + M3 Cover | **3h 11m** | **102.7 g** | Both parts on 1 plate (`0.20mm BALANCED`), snug click-lock, `Ø 46 mm` cavity, `49 mm` total deck, `4× M3×4` insert holes, S-labyrinth + serrated cord clamp, `bridge_angle = 0`, **0 supports** |
 
 ---
 
@@ -36,26 +36,34 @@ All STL files are watertight manifold meshes (`isSolid = True`, `nonManifold = F
 
 - **[`stl/Velora_Shade_ClickLock.stl`](./stl/Velora_Shade_ClickLock.stl)** — Watertight procedural `Mesh.Mesh` (`155.9 × 161.6 × 210.0 mm`, `158,112` facets) with the 3-lug hidden bayonet bore carved cleanly at `z = 0..2.2 mm`; paired with the embedded height-range modifier in `.3mf` it prints a 100% solid concentric bayonet flange at `0–2.2 mm` and a single unbroken glowing wall from `2.4–210 mm` (zero visible lock from outside, zero brim).
 - **[`stl/Velora_Shade_SpiralVase.stl`](./stl/Velora_Shade_SpiralVase.stl)** — Pure closed-solid manifold `Mesh.Mesh` (`155.9 × 161.6 × 210.0 mm`, `156,384` facets, flat bottom `z = 0` & flat top `z = 210 mm`) built strictly for **Spiral Vase Mode**.
-- **[`stl/Velora_SlimBase_E14.stl`](./stl/Velora_SlimBase_E14.stl)** — Ultra-slim `Ø 128 × 11 mm` rounded pebble disc (`44 mm` total height including internal E14 socket tower) with snug hidden 3-lug bayonet click-lock hub (`2.45 mm` slot, `+0.25 mm` radial play, `+0.25 mm` elastic snap detent bump; compatible with already-printed Velora/Solis shades), `Ø 29.2 mm` E14 lock-ring deck, support-free `45°` underside cavity (`Ø 46 mm` for `Ø 42 mm` OBI `5585344` ring), and `8.4 × 6.2 mm` rear cord slot.
-- **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — Full FreeCAD assembly containing the base, locked Click-Lock shade, and Spiral Vase shade.
-- **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Standalone FreeCAD procedural macro & generator with all tunable constants (`H`, `R_BOT`, `R_TOP`, `N_MACRO`, `A_MACRO`, `N_RIBS`, `A_RIB_MIN`, `A_RIB_MAX`, `A_ORGANIC`, `RIB_SEED`, `TWIST_DEG`, `LAYERS`, `SEGMENTS`) at the top.
-- **[`step/Velora_SlimBase_E14.step`](./step/Velora_SlimBase_E14.step)** — Exact B-rep STEP export of the slim pebble disc base.
+- **[`stl/Velora_SlimBase_E14.stl`](./stl/Velora_SlimBase_E14.stl)** — Upper half of the child-proof `Ø 128 × 15 mm` pebble disc (`10 mm` disc + internal E14 tower, `44 mm` above split plane / `49 mm` above table) with snug hidden 3-lug bayonet click-lock hub (`2.45 mm` slot, `+0.25 mm` radial play, `+0.25 mm` elastic snap detent; 100% compatible with already-printed Velora/Solis shades), `Ø 29.2 mm` E14 lock-ring deck, `Ø 46 mm` underside cavity for `Ø 42 mm` locking ring, **2-baffle S-labyrinth cord anchor** (`6.4 × 4.0 mm` planar channel for flat `H03VVH2F 2×0.75 mm²` cord), and **4× `Ø 4.0 × 8.6 mm` pilot holes for `M3×4 mm` brass heat-set inserts** (`>= 12 mm` solid PETG clearance from live cavity).
+- **[`stl/Velora_BottomCover_M3.stl`](./stl/Velora_BottomCover_M3.stl)** — Flush `Ø 128 × 5.0 mm` child-proof bottom cover sealing the entire 230 V underside cavity, with **4× support-free recessed counterbores** for `ISO 4762 M3×10` screws (heads sit `0.2 mm` below table, Prusa `0.20 mm` bridge steps) and an **integrated upward serrated clamping block** (`2.8 mm` flat gap / `2.4 mm` at 2 rounded grip ribs) that self-aligns the cover and clamps the cord's outer PVC jacket.
+- **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — Full FreeCAD assembly containing the bottom cover, upper base, locked Click-Lock shade, and Spiral Vase shade.
+- **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Standalone FreeCAD procedural macro & generator with automated bayonet, cover, screw, and swept-cord interference checks.
+- **[`step/Velora_SlimBase_E14.step`](./step/Velora_SlimBase_E14.step)** & **[`step/Velora_BottomCover_M3.step`](./step/Velora_BottomCover_M3.step)** — Exact B-rep STEP exports of the 2-piece enclosed base.
 
 ---
 
-## Compatible Zero-Wiring Hardware (CZ)
+## Hardware & Bill of Materials (CZ)
 
-- **OBI E14 Complete Cord Set (`5585344`):** *Kompletní sada pro osvětlení E14 bílá* (`2 m` flat EU cord, inline switch, threaded `Ø 28 mm` E14 socket + locking rings) — drops straight into the `Ø 29.2 mm` base deck.
-- **IKEA STRÅLA (E14):** `4 m` ready-wired cord set with EU plug, inline switch, and plastic locking ring.
+- **E14 Socket & Cord:**
+  - Either a ready-wired cord set: **OBI `5585344`** (*Kompletní sada pro osvětlení E14 bílá*) or **IKEA STRÅLA (E14)**, **OR**
+  - A **bare threaded E14 socket** (`Ø 28 mm` thread + `Ø 42 mm` locking ring) wired with flat **double-insulated `H03VVH2F 2×0.75 mm²`** (`~5.5 × 3.5 mm`) cord + EU plug/inline switch.
+- **Child-Proof Bottom Enclosure Fasteners:**
+  - **4× `M3×4 mm` brass heat-set inserts** (installed into the `Ø 4.0 mm` holes in the underside of `Velora_SlimBase_E14`).
+  - **4× `ISO 4762 M3×10`** socket-head cap screws (`2.5 mm` hex key; sit `0.2 mm` recessed beneath the bottom cover).
 - **LED Bulb:** Warm-white (`2700K`) **E14 LED bulb** (`3–6 W`, e.g., IKEA SOLHETTA E14 or OBI E14 LED).
 
-> **Safety Note:** Use cool-running **LED bulbs only**. Do not use incandescent or halogen bulbs inside 3D-printed shades.
+> **230 V Electrical & Thermal Safety Note:**
+> - Always unplug the cord before wiring or opening the base. If wiring a bare E14 socket yourself, keep the **outer PVC jacket intact all the way past the S-labyrinth into the central cavity** (strip outer sheath only inside the `Ø 46 mm` cavity, use **ferrules / dutinky** on stranded copper ends, and leave zero exposed bare copper outside the socket terminals).
+> - Never energize the lamp with the M3 bottom cover removed, and use cool-running **LED bulbs only** (never incandescent or halogen).
 
 ---
 
 ## Assembly
 
-1. Unscrew the locking ring(s) from your OBI `5585344` or IKEA STRÅLA E14 socket.
-2. Push the socket up from underneath the slim base through the `Ø 29.2 mm` hole (plug stays outside), screw the locking ring down tight onto the `Ø 46 mm` deck, and press the power cord into the rear underside channel.
-3. Screw in your warm-white E14 LED bulb.
-4. Drop the Click-Lock Velora shade onto the slim pebble disc aligning the 3 bottom tabs with the 3 cutouts, and twist **clockwise ~28°** until it **clicks** solidly against the stop — zero lock visible from outside.
+1. **Heat-set inserts:** Melt **4× `M3×4 mm` brass inserts** flush (`0.2 mm` recessed) into the four `Ø 4.0 mm` chamfered holes on the underside of `Velora_SlimBase_E14` using a soldering iron at `~210–220 °C`.
+2. **Mount E14 socket:** Push the wired E14 socket up through the `Ø 29.2 mm` deck hole and tighten the `Ø 42 mm` locking ring inside the `Ø 46 mm` cavity.
+3. **Route cord through S-labyrinth:** Lay the flat `H03VVH2F` cable flat around both rounded S-baffles (first right of Baffle 1, then left of Baffle 2) and straight out the centered `6.4 mm` rear exit slot.
+4. **Close & bolt child-proof cover:** Align the clamping block on `Velora_BottomCover_M3` with the rear exit slot (it drops in as a self-centering key and presses firmly onto the outer PVC jacket) and tighten all **4× `ISO 4762 M3×10`** screws evenly until flush. Give the cord a firm tug test to verify zero movement at the socket terminals.
+5. **Bulb & Click-Lock shade:** Screw in the warm-white E14 LED bulb, drop the Click-Lock Velora shade onto the base aligning the 3 bottom tabs with the 3 cutouts, and twist **clockwise ~28°** until it **clicks** solidly against the stop.

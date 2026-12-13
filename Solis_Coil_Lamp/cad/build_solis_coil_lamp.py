@@ -49,13 +49,13 @@ RIB_HEIGHTS = [random.uniform(A_RIB_MIN, A_RIB_MAX) for _ in range(N_RIBS)]
 #    (100% interchangeable bayonet geometry with Velora_SlimBase_E14!)
 # =============================================================================
 PARAMS = {
-    # Flush Cylindrical Base (matches photo's sleek straight collar)
+    # Flush Cylindrical Base (2-piece child-proof enclosed assembly: 5 mm M3 cover + 10 mm upper base = 15 mm!)
     "BaseOD": 98.0,             # Matches R_BOT*2 = 98.0 mm flush
-    "BaseHeight": 15.0,         # Visible straight cylinder height [mm]
-    "BaseBottomChamfer": 1.0,   # 45-deg elephant's-foot chamfer at Z = 0
+    "BaseHeight": 10.0,         # Upper base cylinder height above split plane (total with 5 mm cover = 15.0 mm!)
+    "BaseBottomChamfer": 0.4,   # Crisp micro-bevel seam between base and bolted bottom cover
     "BaseTopChamfer": 0.6,      # Crisp micro-bevel shadow line at shade seam
     # Hidden 3-Lug Bayonet Click-Lock Hub (calibrated from real PETG print fitment test; matches Velora!)
-    "HubHeight": 6.0,           # z = 15.0..21.0 mm
+    "HubHeight": 6.0,           # z = 10.0..16.0 mm local
     "HubCoreR": 29.80,          # Snug +0.25 mm radial play to shade tab tip (30.05 mm)
     "HubLedgeR": 32.35,         # Snug +0.25 mm radial play to shade bore (32.60 mm)
     "SlotHeight": 2.45,         # Snug +0.25 mm vertical play over 2.20 mm shade flange (zero wobble!)
@@ -69,14 +69,22 @@ PARAMS = {
     "ShadeTabInnerR": 30.05,
     "ShadeTabThick": 2.20,
     "ShadeTabDeg": 21.60,       # 36 exact segments at SEGMENTS=600 (5.40..27.00 deg)
-    # E14 Lock-Ring Socket Pedestal (calibrated to OBI 5585344: Ø42 mm ring + +10 mm height!)
+    # E14 Lock-Ring Socket Pedestal (calibrated to OBI 5585344: Ø42 mm ring + full headroom above 5 mm cover!)
     "PedestalOD": 52.0,
     "E14HoleDia": 29.2,
     "CavityID": 46.0,           # Fits Ø42 mm OBI 5585344 locking ring with +2 mm/side clearance
-    "DeckTopZ": 46.0,           # +10 mm taller so entire E14 socket + lower ring + cord bend sit flush inside
+    "DeckTopZ": 44.0,           # 44 mm above closed cover (49 mm above table -> entire socket + ring + bend inside!)
     "DeckThick": 3.5,
-    "CordWidth": 8.4,
-    "CordHeight": 6.2,
+    # Child-Proof Bolted Bottom Cover (4x M3x4 mm brass heat-set inserts + ISO 4762 M3x10 screws)
+    # + Dual Strain Relief (S-labyrinth + serrated compression block for flat H03VVH2F 2x0.75 mm2 ~5.5x3.5 mm cord)
+    "CoverThick": 5.0,
+    "CoverBottomChamfer": 1.0,
+    "InsertBoltR": 37.0,        # 4x M3 inserts at 45/135/225/315 deg (>=12 mm solid PETG away from 230V cavity!)
+    "InsertHoleDia": 4.0,       # Standard pilot hole for M3x4 mm heat-set brass inserts
+    "InsertHoleDepth": 8.6,     # 4.0 mm brass insert + 4.6 mm M3x10 clearance (1.4 mm solid ceiling)
+    "CordChannelW": 6.4,        # Flat H03VVH2F (5.5 mm) + 0.9 mm easy lay-in clearance
+    "CordChannelH": 4.0,        # Planar channel z = 0..4.0 mm (bridges cleanly with bridge_angle=0, zero supports!)
+    "ClampBlockH": 1.2,         # 4.0 - 1.2 = 2.8 mm clamp gap (2.4 mm at rib crests -> firm PVC grip, always shuts flush!)
 }
 
 CAD_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
@@ -313,13 +321,109 @@ def build_flush_base_e14():
     base = base.cut(Part.makeCone(r_cav, r_hole, cone_h + 0.05, App.Vector(0, 0, cone_bot_z)))
     base = base.cut(Part.makeCylinder(r_hole, p["DeckThick"] + 2.0, App.Vector(0, 0, deck_bot_z - 0.5)))
 
-    cw, ch_slot = p["CordWidth"], p["CordHeight"]
-    base = base.cut(Part.makeBox(cw, r_base + 4.0, ch_slot + 1.0, App.Vector(-cw / 2.0, 0.0, -1.0)))
+    # Child-proof S-labyrinth cord channel + rear exit (z = 0..4.0 mm, flat H03VVH2F 5.5x3.5 mm)
+    # 18 mm wide bay from cavity (Y=19) to Y=42.0, 2 staggered rounded baffles (>=6.6 mm corridor everywhere)
+    # + open return corridor feeding straight into centered 6.4 mm rear exit slot!
+    ch_h = p["CordChannelH"]
+    cw = p["CordChannelW"]
+    bay = Part.makeBox(18.0, 23.0, ch_h + 1.0, App.Vector(-9.0, 19.0, -1.0))
+    exit_slot = Part.makeBox(cw, r_base - 40.0 + 4.0, ch_h + 1.0, App.Vector(-cw / 2.0, 40.0, -1.0))
+    base = base.cut(bay).cut(exit_slot)
+
+    # 2 staggered smooth rounded baffles inside bay (R=1.3 mm tips -> 7.2 mm side gaps, 6.6 mm cross/return gaps!)
+    b1_box = Part.makeBox(10.0, 2.6, ch_h + 0.4, App.Vector(-9.5, 23.6, 0.0))
+    b1_tip = Part.makeCylinder(1.3, ch_h + 0.4, App.Vector(0.5, 24.9, 0.0))
+    b2_box = Part.makeBox(10.0, 2.6, ch_h + 0.4, App.Vector(-0.5, 32.8, 0.0))
+    b2_tip = Part.makeCylinder(1.3, ch_h + 0.4, App.Vector(-0.5, 34.1, 0.0))
+    base = base.fuse(b1_box).fuse(b1_tip).fuse(b2_box).fuse(b2_tip)
+
+    # 4x M3x4 mm brass heat-set insert pilot holes (Ø4.0 x 8.6 mm deep from Z=0 + 0.5 mm lead-in chamfer)
+    r_ins = p["InsertHoleDia"] / 2.0
+    d_ins = p["InsertHoleDepth"]
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        ix = p["InsertBoltR"] * math.cos(math.radians(deg))
+        iy = p["InsertBoltR"] * math.sin(math.radians(deg))
+        base = base.cut(Part.makeCylinder(r_ins, d_ins + 1.0, App.Vector(ix, iy, -1.0)))
+        base = base.cut(Part.makeCone(r_ins + 0.5, r_ins, 0.5, App.Vector(ix, iy, 0.0)))
+
     base = base.removeSplitter()
 
     chk = base.check(True)
     print(f"Solis_FlushBase_E14: valid={base.isValid()}, check={chk}, vol={base.Volume:.0f} mm^3")
     return base
+
+
+def build_bottom_cover_m3():
+    """100% support-free child-proof bolted bottom cover (Ø98 x 5.0 mm) for Solis_FlushBase_E14."""
+    p = PARAMS
+    r_cov = p["BaseOD"] / 2.0
+    h_cov = p["CoverThick"]
+    ch = p["CoverBottomChamfer"]
+
+    pts = [
+        App.Vector(0.0, 0.0, 0.0),
+        App.Vector(r_cov - ch, 0.0, 0.0),
+        App.Vector(r_cov, 0.0, ch),
+        App.Vector(r_cov, 0.0, h_cov),
+        App.Vector(0.0, 0.0, h_cov),
+    ]
+    edges = [Part.makeLine(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+    cover = Part.Face(Part.Wire(edges)).revolve(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0)
+
+    # Integrated upward clamping block + 2 rounded grip ribs (Y in [42.6..48.0], centered in straight exit, clears R=49.0 by 1.0 mm!)
+    blk_w = p["CordChannelW"] - 0.6
+    blk_h = p["ClampBlockH"]
+    blk_y0, blk_len = 42.6, 5.4
+    cover = cover.fuse(Part.makeBox(blk_w, blk_len, blk_h + 0.5, App.Vector(-blk_w / 2.0, blk_y0, h_cov - 0.5)))
+    for ry in (blk_y0 + 1.4, blk_y0 + 4.0):
+        cover = cover.fuse(Part.makeCylinder(0.45, blk_w, App.Vector(-blk_w / 2.0, ry, h_cov + blk_h - 0.05), App.Vector(1, 0, 0)))
+
+    # 4x recessed ISO 4762 M3x10 counterbores with 0.20 mm support-free rectangular bridge step
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        ix = p["InsertBoltR"] * math.cos(math.radians(deg))
+        iy = p["InsertBoltR"] * math.sin(math.radians(deg))
+        cover = cover.cut(Part.makeCylinder(3.10, 3.20 + 1.0, App.Vector(ix, iy, -1.0)))
+        cover = cover.cut(Part.makeBox(6.20, 3.40, 0.25, App.Vector(ix - 3.10, iy - 1.70, 3.18)))
+        cover = cover.cut(Part.makeCylinder(1.70, h_cov + 2.0, App.Vector(ix, iy, -1.0)))
+
+    cover = cover.removeSplitter()
+    chk = cover.check(True)
+    print(f"Solis_BottomCover_M3: valid={cover.isValid()}, check={chk}, vol={cover.Volume:.0f} mm^3")
+    return cover
+
+
+def verify_cover_and_screws_fitment(base, cover):
+    p = PARAMS
+    base_up = base.copy()
+    base_up.translate(App.Vector(0, 0, p["CoverThick"]))
+    inter_cov = base_up.common(cover).Volume
+    print(f"Cover-to-Base Fitment Check: interference={inter_cov:.4f} mm^3")
+    assert inter_cov < 0.01, f"Cover-to-base interference detected: {inter_cov}"
+
+    max_sc_inter = 0.0
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        ix = p["InsertBoltR"] * math.cos(math.radians(deg))
+        iy = p["InsertBoltR"] * math.sin(math.radians(deg))
+        screw = Part.makeCylinder(2.75, 3.0, App.Vector(ix, iy, 0.2)).fuse(
+            Part.makeCylinder(1.50, 10.0, App.Vector(ix, iy, 3.2))
+        )
+        max_sc_inter = max(max_sc_inter, cover.common(screw).Volume, base_up.common(screw).Volume)
+    print(f"M3x10 Screw Fitment Check: max_interference={max_sc_inter:.4f} mm^3")
+    assert max_sc_inter < 0.01, f"M3x10 screw interference detected: {max_sc_inter}"
+
+    # Verify continuous 5.5 x 3.5 mm flat H03VVH2F cord sweeps cleanly through S-labyrinth & rear exit!
+    pts = [(5.4, 21.0), (5.4, 29.5), (-5.4, 29.5), (-5.4, 38.7), (0.0, 38.7), (0.0, p["BaseOD"] / 2.0 + 2.0)]
+    cw, ch, z0 = 5.5, 3.5, 0.25
+    cord = Part.makeCylinder(cw / 2.0, ch, App.Vector(pts[0][0], pts[0][1], z0))
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        if abs(x1 - x0) < 1e-6:
+            seg = Part.makeBox(cw, abs(y1 - y0), ch, App.Vector(x0 - cw / 2.0, min(y0, y1), z0))
+        else:
+            seg = Part.makeBox(abs(x1 - x0), cw, ch, App.Vector(min(x0, x1), y0 - cw / 2.0, z0))
+        cord = cord.fuse(seg).fuse(Part.makeCylinder(cw / 2.0, ch, App.Vector(x1, y1, z0)))
+    inter_cord = base.common(cord).Volume
+    print(f"S-Labyrinth Cord Path Check (5.5x3.5 mm H03VVH2F): interference={inter_cord:.4f} mm^3")
+    assert inter_cord < 0.01, f"Flat cord collides with S-labyrinth wall: {inter_cord}"
 
 
 def verify_bayonet_fitment_analytic(base):
@@ -356,21 +460,27 @@ def verify_bayonet_fitment_analytic(base):
 def main():
     doc = App.ActiveDocument or App.newDocument("SolisCoilLamp")
     for obj in list(doc.Objects):
-        if obj.Name in ("Solis_FlushBase_E14", "Solis_Shade_ClickLock", "Solis_Shade_SpiralVase"):
+        if obj.Name in ("Solis_FlushBase_E14", "Solis_BottomCover_M3", "Solis_Shade_ClickLock", "Solis_Shade_SpiralVase"):
             doc.removeObject(obj.Name)
 
     base = build_flush_base_e14()
+    cover = build_bottom_cover_m3()
     shade_vase = build_spiral_vase_mesh()
     shade_click = build_clicklock_shade_mesh()
     verify_bayonet_fitment_analytic(base)
+    verify_cover_and_screws_fitment(base, cover)
+
+    o_cover = doc.addObject("Part::Feature", "Solis_BottomCover_M3")
+    o_cover.Shape = cover
 
     o_base = doc.addObject("Part::Feature", "Solis_FlushBase_E14")
     o_base.Shape = base
+    o_base.Placement = App.Placement(App.Vector(0, 0, PARAMS["CoverThick"]), App.Rotation())
 
     o_click = doc.addObject("Mesh::Feature", "Solis_Shade_ClickLock")
     o_click.Mesh = shade_click
     o_click.Placement = App.Placement(
-        App.Vector(0, 0, PARAMS["BaseHeight"]),
+        App.Vector(0, 0, PARAMS["CoverThick"] + PARAMS["BaseHeight"]),
         App.Rotation(App.Vector(0, 0, 1), -38.0),
     )
 
@@ -383,6 +493,12 @@ def main():
     base_mesh.write(base_stl)
     base.exportStep(os.path.join(STEP_DIR, "Solis_FlushBase_E14.step"))
     print(f"  STL: Solis_FlushBase_E14.stl (facets={base_mesh.CountFacets}, solid={base_mesh.isSolid()}, {os.path.getsize(base_stl)/1e6:.2f} MB)")
+
+    cov_mesh = MeshPart.meshFromShape(Shape=cover, LinearDeflection=0.06, AngularDeflection=0.14, Relative=False)
+    cov_stl = os.path.join(STL_DIR, "Solis_BottomCover_M3.stl")
+    cov_mesh.write(cov_stl)
+    cover.exportStep(os.path.join(STEP_DIR, "Solis_BottomCover_M3.step"))
+    print(f"  STL: Solis_BottomCover_M3.stl (facets={cov_mesh.CountFacets}, solid={cov_mesh.isSolid()}, {os.path.getsize(cov_stl)/1e6:.2f} MB)")
 
     click_stl = os.path.join(STL_DIR, "Solis_Shade_ClickLock.stl")
     shade_click.write(click_stl)
