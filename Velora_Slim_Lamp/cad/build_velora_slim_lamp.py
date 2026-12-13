@@ -51,7 +51,7 @@ RIB_HEIGHTS = [random.uniform(A_RIB_MIN, A_RIB_MAX) for _ in range(N_RIBS)]
 PARAMS = {
     # Ultra-Slim Seamless Pebble Disc Base (100% hidden recessed M3 bottom cover -> ZERO visible side seam!)
     "DiscOD": 128.0,            # Sleek pebble saucer outer diameter [mm]
-    "DiscHeight": 16.8,         # Seamless 16.8 mm outer pebble disc (5.8 mm hidden pocket + 11.0 mm upper deck)
+    "DiscHeight": 17.4,         # Seamless 17.4 mm outer pebble disc (6.4 mm hidden pocket + 11.0 mm upper deck)
     "DiscBottomChamfer": 1.2,   # Smooth 45-deg bottom bevel at Z = 0
     "DiscTopFillet": 4.2,       # Smooth pebble bullnose top edge
     # Hidden 3-Lug 45-deg Self-Supporting Helical Ramp Bayonet Hub (ZERO overhang droop!)
@@ -77,21 +77,21 @@ PARAMS = {
     "PedestalOD": 52.0,         # 3.0 mm solid wall around Ø46 mm cavity
     "E14HoleDia": 29.2,         # Ø28 mm E14 threaded barrel + 1.2 mm clearance
     "CavityID": 46.0,           # Fits Ø42 mm OBI 5585344 locking ring (+2 mm/side finger clearance)
-    "DeckTopZ": 49.8,           # 44.0 mm above closed cover ceiling (Z=5.8) -> entire socket + ring + bend inside!
+    "DeckTopZ": 50.4,           # 44.0 mm above closed cover ceiling (Z=6.4) -> entire socket + ring + bend inside!
     "DeckThick": 3.5,
-    # 100% Hidden Recessed Child-Proof Bottom Cover (4x M3x4 mm brass inserts + ISO 4762 M3x10 screws)
-    # + Upward S-Labyrinth & Serrated Compression Clamp on Cover (for flat H03VVH2F 2x0.75 mm2 ~5.5x3.5 mm cord)
+    # 100% Hidden Recessed Child-Proof Bottom Cover (4x M3x4x5 brass inserts + ISO 4762 M3x6/M3x8/M3x10 screws)
+    # + Upward S-Labyrinth & Serrated Compression Clamp on Cover (calibrated on real H03VVH2F cable photo!)
     "PocketDia": 92.6,          # Circular underside recess in base (17.7 mm solid seamless outer rim!)
-    "PocketDepth": 5.8,         # Pocket ceiling at Z = 5.8 mm (cover sits recessed 0.2 mm above table at Z = 0.2..5.8!)
+    "PocketDepth": 6.4,         # Pocket ceiling at Z = 6.4 mm (cover sits recessed 0.2 mm above table at Z = 0.2..6.4!)
     "CoverOD": 92.0,            # 0.30 mm/side smooth drop-in clearance inside Ø92.6 pocket
-    "CoverThick": 5.6,          # 3.2 mm counterbore + 2.4 mm solid clamping flange; 1.8 mm floor + 3.8 mm S-labyrinth!
+    "CoverThick": 6.2,          # 4.2 mm counterbore + 2.0 mm flange; 1.8 mm floor + 4.4 mm S-labyrinth (zero bulge!)
     "CoverRecessGap": 0.2,      # Cover sits 0.2 mm above table so lamp rests strictly on seamless outer base rim
-    "InsertBoltR": 37.0,        # 4x M3 inserts at 45/135/225/315 deg (>=12 mm solid PETG away from 230V cavity!)
+    "InsertBoltR": 37.0,        # 4x M3 inserts at 45/135/225/315 deg (>=11.8 mm solid PETG away from 230V cavity!)
     "InsertHoleDia": 4.3,       # Calibrated pilot hole for M3x4x5 (OD 5.0 mm) heat-set brass inserts in PETG (+0.5 mm lead-in)
-    "InsertHoleDepth": 8.0,     # Z = 5.8..13.8 mm cylinder + 1.95 mm 45-deg drill-point cone -> fits M3x6, M3x8 & M3x10!
-    "CordChannelW": 6.4,        # Flat H03VVH2F (5.5 mm) + 0.9 mm easy lay-in clearance
-    "CoverFloorH": 1.8,         # 1.8 mm solid child-proof floor under the upward S-labyrinth on cover
-    "ClampFloorH": 2.8,         # 5.6 - 2.8 = 2.8 mm flat pinch gap (2.4 mm at rib crests) under Z=5.8 base ceiling!
+    "InsertHoleDepth": 8.0,     # Z = 6.4..14.4 mm cylinder + 1.95 mm 45-deg drill-point cone -> fits M3x6, M3x8 & M3x10!
+    "CordChannelW": 6.6,        # Flat H03VVH2F (5.5..6.0 mm) + smooth lay-in clearance
+    "CoverFloorH": 1.8,         # 1.8 mm solid child-proof floor -> 4.4 mm S-labyrinth height (fits 3.5..4.0 mm cords flush!)
+    "ClampFloorH": 2.9,         # 6.2 - 2.9 = 3.3 mm flat pinch gap (3.0 mm at rib crests) -> firm grip + 100% flush shut!
 }
 
 CAD_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
@@ -439,14 +439,14 @@ def build_bottom_cover_m3():
     edges = [Part.makeLine(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
     cover = Part.Face(Part.Wire(edges)).revolve(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0)
 
-    # Rear self-aligning clamping tongue (5.8 mm wide inside 6.4 mm base notch, tucked 1.2 mm inside outer wall!)
-    t_w = cw - 0.6  # 5.8 mm (+0.30 mm/side slip fit)
+    # Rear self-aligning clamping tongue (6.0 mm wide inside 6.6 mm base notch, tucked 1.8 mm inside outer wall!)
+    t_w = cw - 0.6  # 6.0 mm (+0.30 mm/side slip fit)
     t_y0 = 39.0
-    t_y1 = r_disc - 1.2  # 62.8 mm -> seals underside of rear exit notch invisibly
+    t_y1 = r_disc - 1.8  # 62.2 mm -> tucked cleanly inside outer bevel, zero visible edge!
     tongue = Part.makeBox(t_w, t_y1 - t_y0, z_floor, App.Vector(-t_w / 2.0, t_y0, 0.0))
     cover = cover.fuse(tongue)
 
-    # Carve upward S-labyrinth bay (X in [-9..+9], Y in [12..39.9]) + exit opening (X in [-3.2..+3.2], Y in [38..R_cov+2])
+    # Carve upward S-labyrinth bay (X in [-9..+9], Y in [12..39.9]) + exit opening (X in [-cw/2..+cw/2], Y in [38..R_cov+2])
     bay = Part.makeBox(18.0, 27.9, h_cov - z_floor + 1.0, App.Vector(-9.0, 12.0, z_floor))
     exit_cut = Part.makeBox(cw, r_cov - 38.0 + 2.0, h_cov - z_floor + 1.0, App.Vector(-cw / 2.0, 38.0, z_floor))
     cover = cover.cut(bay).cut(exit_cut)
@@ -460,21 +460,22 @@ def build_bottom_cover_m3():
     b2_tip = Part.makeCylinder(1.3, h_cov - z_floor + 0.3, App.Vector(-0.5, 32.0, z_floor - 0.3))
     cover = cover.fuse(b1_box).fuse(b1_tip).fuse(b2_box).fuse(b2_tip)
 
-    # Raised serrated clamping pad on the rear tongue (Y in [44.0..52.0], z=2.8 mm -> 2.8 mm gap / 2.4 mm at 2 grip ribs!)
+    # Raised serrated clamping pad on rear tongue (Y in [44.0..52.0], z=2.9 mm -> 3.3 mm flat / 3.0 mm at 2 grip ribs!)
     c_y0, c_len = 44.0, 8.0
     clamp_pad = Part.makeBox(t_w, c_len, p["ClampFloorH"] - z_floor + 0.4, App.Vector(-t_w / 2.0, c_y0, z_floor - 0.4))
     cover = cover.fuse(clamp_pad)
     for ry in (c_y0 + 2.0, c_y0 + 6.0):
-        rib = Part.makeCylinder(0.45, t_w, App.Vector(-t_w / 2.0, ry, p["ClampFloorH"] - 0.05), App.Vector(1, 0, 0))
+        rib = Part.makeCylinder(0.35, t_w, App.Vector(-t_w / 2.0, ry, p["ClampFloorH"] - 0.05), App.Vector(1, 0, 0))
         cover = cover.fuse(rib)
 
-    # 4x recessed counterbores for ISO 4762 M3x6 / M3x8 / M3x10 (Ø5.5x3.0 head in Ø6.2x3.6 cbore -> 2.0 mm flange!)
-    # M3x6 protrudes 4.0 mm (100% of M3x4 insert!), M3x8 protrudes 6.0 mm, M3x10 protrudes 8.0 mm — all fit flush!
+    # 4x recessed counterbores for ISO 4762 M3x6 / M3x8 / M3x10 (Ø5.5x3.0 head in Ø6.2x4.2 cbore -> exact 2.0 mm flange!)
+    # M3x6 protrudes 4.0 mm (100% of M3x4x5 insert!), M3x8 protrudes 6.0 mm, M3x10 protrudes 8.0 mm — all fit flush!
+    cb_d = h_cov - 2.0  # 4.2 mm counterbore depth -> leaves exact 2.0 mm solid PETG clamping flange!
     for deg in (45.0, 135.0, 225.0, 315.0):
         ix = p["InsertBoltR"] * math.cos(math.radians(deg))
         iy = p["InsertBoltR"] * math.sin(math.radians(deg))
-        cbore = Part.makeCylinder(3.10, 3.60 + 1.0, App.Vector(ix, iy, -1.0))
-        bstep = Part.makeBox(6.20, 3.40, 0.25, App.Vector(ix - 3.10, iy - 1.70, 3.58))
+        cbore = Part.makeCylinder(3.10, cb_d + 1.0, App.Vector(ix, iy, -1.0))
+        bstep = Part.makeBox(6.20, 3.40, 0.25, App.Vector(ix - 3.10, iy - 1.70, cb_d - 0.02))
         thru = Part.makeCylinder(1.70, h_cov + 2.0, App.Vector(ix, iy, -1.0))
         cover = cover.cut(cbore).cut(bstep).cut(thru)
 
@@ -494,22 +495,23 @@ def verify_cover_and_screws_fitment(base, cover):
     print(f"Recessed Cover-to-Base Fitment Check: interference={inter_cov:.4f} mm^3 (cover at Z=0.2..5.8 mm)")
     assert inter_cov < 0.01, f"Cover-to-base interference detected: {inter_cov}"
 
-    # Verify 4x ISO 4762 M3x6, M3x8 & M3x10 screws (Ø5.5x3.0 mm head at Z=0.8..3.8, shank Z=3.8..9.8/11.8/13.8!)
+    # Verify 4x ISO 4762 M3x6, M3x8 & M3x10 screws (Ø5.5x3.0 mm head inside 4.2 mm cbore -> exact 2.0 mm flange!)
+    cb_d = p["CoverThick"] - 2.0
     max_sc_inter = 0.0
     for shank_len in (6.0, 8.0, 10.0):
         for deg in (45.0, 135.0, 225.0, 315.0):
             ix = p["InsertBoltR"] * math.cos(math.radians(deg))
             iy = p["InsertBoltR"] * math.sin(math.radians(deg))
-            head = Part.makeCylinder(2.75, 3.0, App.Vector(ix, iy, z_gap + 0.6))
-            shank = Part.makeCylinder(1.50, shank_len, App.Vector(ix, iy, z_gap + 3.6))
+            head = Part.makeCylinder(2.75, 3.0, App.Vector(ix, iy, z_gap + cb_d - 3.0))
+            shank = Part.makeCylinder(1.50, shank_len, App.Vector(ix, iy, z_gap + cb_d))
             screw = head.fuse(shank)
             max_sc_inter = max(max_sc_inter, cov_asm.common(screw).Volume, base.common(screw).Volume)
     print(f"M3x6 / M3x8 / M3x10 Screw Fitment Check: max_interference={max_sc_inter:.4f} mm^3 (2.0 mm flange -> M3x6 engages full 4.0 mm insert!)")
     assert max_sc_inter < 0.01, f"M3 screw interference detected: {max_sc_inter}"
 
-    # Verify continuous 5.5 x 3.5 mm flat H03VVH2F cord sweeps cleanly through S-labyrinth up to clamp pad (Z=2.15..5.65)!
+    # Verify continuous 5.8 x 4.0 mm plump flat H03VVH2F cord sweeps cleanly through S-labyrinth (Z=2.15..6.15)!
     pts = [(5.4, 18.0), (5.4, 27.4), (-5.4, 27.4), (-5.4, 36.6), (0.0, 36.6), (0.0, 41.0)]
-    cw, ch, z0 = 5.5, 3.5, z_gap + p["CoverFloorH"] + 0.15  # Z = 2.15..5.65 mm (clears floor Z=2.0 & ceiling Z=5.8!)
+    cw, ch, z0 = 5.8, 4.0, z_gap + p["CoverFloorH"] + 0.15
     cord = Part.makeCylinder(cw / 2.0, ch, App.Vector(pts[0][0], pts[0][1], z0))
     for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
         if abs(x1 - x0) < 1e-6:
@@ -518,10 +520,10 @@ def verify_cover_and_screws_fitment(base, cover):
             seg = Part.makeBox(abs(x1 - x0), cw, ch, App.Vector(min(x0, x1), y0 - cw / 2.0, z0))
         cord = cord.fuse(seg).fuse(Part.makeCylinder(cw / 2.0, ch, App.Vector(x1, y1, z0)))
     inter_cord = max(base.common(cord).Volume, cov_asm.common(cord).Volume)
-    # Also verify rear exit notch above clamp pad clears 5.5 mm cord width (Z=3.45..5.65 mm -> 2.2 mm compressed zone)
-    exit_cord = Part.makeBox(cw, p["DiscOD"] / 2.0 - 40.0 + 3.0, 2.2, App.Vector(-cw / 2.0, 40.0, z_gap + p["ClampFloorH"] + 0.55))
+    # Also verify rear exit notch above clamp pad clears 5.8 mm cord width (2.8 mm compressed zone)
+    exit_cord = Part.makeBox(cw, p["DiscOD"] / 2.0 - 40.0 + 3.0, 2.8, App.Vector(-cw / 2.0, 40.0, z_gap + p["ClampFloorH"] + 0.45))
     inter_exit = max(base.common(exit_cord).Volume, cov_asm.common(exit_cord).Volume)
-    print(f"S-Labyrinth Cord Path Check (5.5x3.5 mm H03VVH2F): bay_inter={inter_cord:.4f} mm^3, exit_inter={inter_exit:.4f} mm^3")
+    print(f"S-Labyrinth Cord Path Check (5.8x4.0 mm H03VVH2F): bay_inter={inter_cord:.4f} mm^3, exit_inter={inter_exit:.4f} mm^3")
     assert inter_cord < 0.01 and inter_exit < 0.01, f"Flat cord collides: bay={inter_cord}, exit={inter_exit}"
 
 
