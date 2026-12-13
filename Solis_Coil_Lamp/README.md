@@ -2,7 +2,7 @@
 
 A parametric, 100% support-free 3D-printable sculptural table lamp generated procedurally in **FreeCAD** (`Mesh.Mesh`, zero `PartDesign`/`Loft` artifacts). Five plump helical rope coils (`N_macro = 5`, `A_macro = 14.5 mm`, `245°` shared twist) wrapped in **75 organic varying-height silk striations** (`0.7–2.1 mm` seeded heights with `C¹`-smooth valleys + `0.45 mm` fabric modulation) swell organically from a flush circular `Ø 98 mm` collar to `156 × 154 × 216 mm` and taper cleanly back into a sleek `Ø 104 mm` top mouth.
 
-The matching **2-piece child-proof enclosed flush `Ø 98 × 15 mm` cylindrical base** (`Solis_FlushBase_E14` + `Solis_BottomCover_M3` bolted with `4× M3×4 mm` brass inserts & recessed `ISO 4762 M3×10` screws, plus integrated S-labyrinth & serrated cord clamp) uses the **exact same hidden 3-lug bayonet click-lock hub** as [`Velora_Slim_Lamp`](../Velora_Slim_Lamp/README.md) — shades and bases are **100% interchangeable** across both lamps (zero lock visible from outside, fits both bare wired E14 sockets and ready-wired **OBI `5585344`** / **IKEA STRÅLA** cord sets).
+The matching **seamless flush `Ø 98 × 16.4 mm` cylindrical base** (`Solis_FlushBase_E14`, zero visible side seam!) with a **100% hidden recessed child-proof M3 bottom cover** (`Solis_BottomCover_M3` bolted with `4× M3×4 mm` brass inserts & recessed `ISO 4762 M3×10` screws, plus upward S-labyrinth & serrated cord clamp) uses the **exact same hidden 3-lug bayonet click-lock hub** as [`Velora_Slim_Lamp`](../Velora_Slim_Lamp/README.md) — shades and bases are **100% interchangeable** across both lamps.
 
 | 3-Angle Studio Views (Flush Base + Zero Visible Lock) | Flush `Ø 98 × 15 mm` Hidden Bayonet E14 Base |
 | :---: | :---: |
@@ -23,22 +23,22 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 | **[`Solis_Shade_ClickLock_PETG_COREONE_04.3mf`](./Solis_Shade_ClickLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Click-Lock Solis Shade | **4h 24m** | **57.3 g** | `0.20mm BALANCED`, solid bayonet ring (`0–2.2 mm`, `4` perimeters + `100%` rectilinear) + **1 continuous outer wall** above (`2.4–216 mm`), `0.46 mm` width, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
 | **[`Solis_Shade_SpiralVase_PETG_COREONE_06.3mf`](./Solis_Shade_SpiralVase_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Pure Spiral Vase Shade | **5h 28m** | **71.5 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
 | **[`Solis_Shade_SpiralVase_PETG_COREONE_04.3mf`](./Solis_Shade_SpiralVase_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Pure Spiral Vase Shade | **4h 07m** | **47.0 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
-| **[`Solis_FlushBase_E14_PETG_COREONE_06.3mf`](./Solis_FlushBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | **2-Part Plate:** Enclosed Base + M3 Cover | **2h 29m** | **81.4 g** | Both parts on 1 plate (`0.20mm`, `HF=0`), snug click-lock (fits already-printed shades!), `Ø 46 mm` cavity, `49 mm` total deck, `4× M3×4` insert holes, S-labyrinth + serrated cord clamp, `bridge_angle = 0`, **0 supports** |
-| **[`Solis_FlushBase_E14_PETG_COREONE_04.3mf`](./Solis_FlushBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | **2-Part Plate:** Enclosed Base + M3 Cover | **2h 14m** | **69.3 g** | Both parts on 1 plate (`0.20mm BALANCED`), snug click-lock, `Ø 46 mm` cavity, `49 mm` total deck, `4× M3×4` insert holes, S-labyrinth + serrated cord clamp, `bridge_angle = 0`, **0 supports** |
+| **[`Solis_FlushBase_E14_PETG_COREONE_06.3mf`](./Solis_FlushBase_E14_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | **2-Part Plate:** Seamless Base + Recessed M3 Cover | **2h 55m** | **95.1 g** | Both parts side-by-side on 1 plate (`0.20mm`, `HF=0`), **100% invisible recessed cover** (`0` side seam!), snug click-lock (fits already-printed shades!), `Ø 46 mm` cavity, `49.8 mm` deck, `snug` support strictly inside hidden `Z <= 5.6 mm` pocket (`0` supports on cover / M3 holes / bayonet!) |
+| **[`Solis_FlushBase_E14_PETG_COREONE_04.3mf`](./Solis_FlushBase_E14_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | **2-Part Plate:** Seamless Base + Recessed M3 Cover | **2h 40m** | **79.5 g** | Both parts side-by-side on 1 plate (`0.20mm BALANCED`), **100% invisible recessed cover**, snug click-lock, `snug` support strictly inside hidden `Z <= 5.6 mm` pocket (`0` supports on cover / M3 holes / bayonet!) |
 
 ---
 
 ## Parts & Files
 
-All STL files are watertight manifold meshes (`isSolid = True`, `nonManifold = False`) oriented flat at `Z = 0` for immediate support-free slicing.
+All STL files are watertight manifold meshes (`isSolid = True`, `nonManifold = False`) oriented flat at `Z = 0`.
 
 - **[`stl/Solis_Shade_ClickLock.stl`](./stl/Solis_Shade_ClickLock.stl)** — Watertight procedural `Mesh.Mesh` (`156.0 × 153.8 × 216.0 mm`, `219,600` facets) with the 3-lug hidden bayonet bore carved cleanly at `z = 0..2.2 mm` (interchangeable on both `Solis_FlushBase_E14` and `Velora_SlimBase_E14`).
 - **[`stl/Solis_Shade_SpiralVase.stl`](./stl/Solis_Shade_SpiralVase.stl)** — Pure closed-solid manifold `Mesh.Mesh` (`156.0 × 153.8 × 216.0 mm`, `217,200` facets) built for **Spiral Vase Mode**.
-- **[`stl/Solis_FlushBase_E14.stl`](./stl/Solis_FlushBase_E14.stl)** — Upper half of the child-proof flush `Ø 98 × 15 mm` base (`10 mm` cylinder + internal E14 tower, `44 mm` above split plane / `49 mm` above table) with snug hidden 3-lug bayonet click-lock hub (`2.45 mm` slot, `+0.25 mm` radial play, `+0.25 mm` elastic snap detent; 100% compatible with already-printed Solis/Velora shades), `Ø 29.2 mm` E14 lock-ring deck, `Ø 46 mm` underside cavity, **2-baffle S-labyrinth cord anchor** (`6.4 × 4.0 mm` planar channel for flat `H03VVH2F 2×0.75 mm²` cord), and **4× `Ø 4.0 × 8.6 mm` pilot holes for `M3×4 mm` brass heat-set inserts**.
-- **[`stl/Solis_BottomCover_M3.stl`](./stl/Solis_BottomCover_M3.stl)** — Flush `Ø 98 × 5.0 mm` child-proof bottom cover sealing the entire 230 V underside cavity, with **4× support-free recessed counterbores** for `ISO 4762 M3×10` screws (heads sit `0.2 mm` below table, Prusa `0.20 mm` bridge steps) and an **integrated upward serrated clamping block** (`2.8 mm` flat gap / `2.4 mm` at 2 rounded grip ribs).
-- **[`cad/solis_coil_lamp.FCStd`](./cad/solis_coil_lamp.FCStd)** — Full FreeCAD assembly containing the bottom cover, flush base, locked Click-Lock shade, and Spiral Vase shade.
-- **[`cad/build_solis_coil_lamp.py`](./cad/build_solis_coil_lamp.py)** — Standalone FreeCAD procedural macro & generator with automated bayonet, cover, screw, and swept-cord interference checks.
-- **[`step/Solis_FlushBase_E14.step`](./step/Solis_FlushBase_E14.step)** & **[`step/Solis_BottomCover_M3.step`](./step/Solis_BottomCover_M3.step)** — Exact B-rep STEP exports of the 2-piece enclosed base.
+- **[`stl/Solis_FlushBase_E14.stl`](./stl/Solis_FlushBase_E14.stl)** — Seamless `Ø 98 × 16.4 mm` flush cylindrical base (`49.8 mm` total height including internal E14 tower) with **zero visible side seam**, `Ø 86.6 × 5.8 mm` hidden underside recess + `6.4 mm` rear cord notch, snug hidden 3-lug bayonet click-lock hub (100% compatible with already-printed Solis/Velora shades), `Ø 29.2 mm` E14 deck, `Ø 46 mm` cavity, and **4× `Ø 4.0 × 7.8 mm` (`+45°` cone roof) brass insert holes** (`0` support pillars in holes!).
+- **[`stl/Solis_BottomCover_M3.stl`](./stl/Solis_BottomCover_M3.stl)** — **100% support-free** recessed `Ø 86.0 × 5.6 mm` child-proof bottom cover that drops `0.2 mm` recessed inside the base pocket (completely invisible from the side!), featuring the **upward-printed 2-baffle S-labyrinth**, a **self-aligning `5.8 mm` rear clamping tongue** with 2 rounded grip ribs (`2.8 mm` flat / `2.4 mm` crest pinch against the flat `Z = 5.8 mm` pocket ceiling), and **4× recessed `ISO 4762 M3×10` counterbores** (Prusa `0.20 mm` bridge steps).
+- **[`cad/solis_coil_lamp.FCStd`](./cad/solis_coil_lamp.FCStd)** — Full FreeCAD assembly containing the recessed bottom cover, seamless flush base, locked Click-Lock shade, and Spiral Vase shade.
+- **[`cad/build_solis_coil_lamp.py`](./cad/build_solis_coil_lamp.py)** — Standalone FreeCAD procedural macro & generator with automated bayonet, recessed-cover, screw, and swept-cord interference checks.
+- **[`step/Solis_FlushBase_E14.step`](./step/Solis_FlushBase_E14.step)** & **[`step/Solis_BottomCover_M3.step`](./step/Solis_BottomCover_M3.step)** — Exact B-rep STEP exports of the seamless base and recessed cover.
 
 ---
 
@@ -47,19 +47,19 @@ All STL files are watertight manifold meshes (`isSolid = True`, `nonManifold = F
 - **E14 Socket & Cord:**
   - Either a ready-wired cord set: **OBI `5585344`** (*Kompletní sada pro osvětlení E14 bílá*) or **IKEA STRÅLA (E14)**, **OR**
   - A **bare threaded E14 socket** (`Ø 28 mm` thread + `Ø 42 mm` locking ring) wired with flat **double-insulated `H03VVH2F 2×0.75 mm²`** (`~5.5 × 3.5 mm`) cord + EU plug/inline switch.
-- **Child-Proof Bottom Enclosure Fasteners:**
-  - **4× `M3×4 mm` brass heat-set inserts** + **4× `ISO 4762 M3×10`** socket-head cap screws (`2.5 mm` hex key).
+- **Child-Proof Recessed Enclosure Fasteners:**
+  - **4× `M3×4 mm` brass heat-set inserts** + **4× `ISO 4762 M3×10`** socket-head cap screws (`2.5 mm` hex key; sit `0.4 mm` recessed above the table).
 - **LED Bulb:** Warm-white (`2700K`) **E14 LED bulb** (`3–6 W`, e.g., IKEA SOLHETTA E14 or OBI E14 LED).
 
 > **230 V Electrical & Thermal Safety Note:**
-> - Always unplug before wiring or opening the base. When wiring a bare E14 socket yourself, keep the **outer PVC jacket intact all the way past the S-labyrinth into the central cavity**, crimp **ferrules / dutinky** onto stranded copper conductors, and never power the lamp without the M3 bottom cover bolted tight. Use cool-running **LED bulbs only**.
+> - Always unplug before wiring or opening the base. When wiring a bare E14 socket yourself, keep the **outer PVC jacket intact all the way past the S-labyrinth into the central cavity**, crimp **ferrules / dutinky** onto stranded copper conductors, and never power the lamp without the recessed M3 bottom cover bolted tight. Use cool-running **LED bulbs only**.
 
 ---
 
 ## Assembly
 
-1. **Heat-set inserts:** Melt **4× `M3×4 mm` brass inserts** flush (`0.2 mm` recessed) into the four `Ø 4.0 mm` holes on the underside of `Solis_FlushBase_E14`.
+1. **Remove hidden pocket support puck & melt inserts:** Pop out the single `5.6 mm` snug support donut from inside the base's hidden underside pocket (comes off cleanly in one piece with pliers; zero supports inside the 4 M3 holes), then heat-set **4× `M3×4 mm` brass inserts** flush (`0.2 mm` recessed) into the four `Ø 4.0 mm` chamfered holes.
 2. **Mount E14 socket:** Push the wired E14 socket up through the `Ø 29.2 mm` deck hole and tighten the `Ø 42 mm` locking ring inside the `Ø 46 mm` cavity.
-3. **Route cord through S-labyrinth:** Lay the flat `H03VVH2F` cable flat around both rounded S-baffles and straight out the centered `6.4 mm` rear exit slot.
-4. **Close & bolt child-proof cover:** Drop `Solis_BottomCover_M3` on so its clamping block keys into the rear exit slot and tighten all **4× `ISO 4762 M3×10`** screws evenly until flush. Tug-test the cord to confirm zero pull reaches the socket terminals.
-5. **Bulb & Click-Lock shade:** Screw in the warm-white E14 LED bulb, drop the Click-Lock Solis shade onto the flush base (or onto `Velora_SlimBase_E14`), and twist **clockwise ~28°** until it **clicks** solidly against the stop.
+3. **Lay cord into cover's S-labyrinth:** Press the flat `H03VVH2F` cable into the upward-printed S-labyrinth on `Solis_BottomCover_M3` and straight along the rear clamping tongue.
+4. **Drop recessed cover in & bolt tight:** Tuck the short wire slack gently into the `Ø 46 mm` cavity, slide the cover straight up into the recessed pocket (the rear tongue keys into the `6.4 mm` notch automatically), and tighten all **4× `ISO 4762 M3×10`** screws evenly until seated. Tug-test the cord to confirm zero pull reaches the socket terminals.
+5. **Bulb & Click-Lock shade:** Screw in the warm-white E14 LED bulb, drop the Click-Lock Solis shade onto the seamless base (or onto `Velora_SlimBase_E14`), and twist **clockwise ~28°** until it **clicks** solidly against the stop.
