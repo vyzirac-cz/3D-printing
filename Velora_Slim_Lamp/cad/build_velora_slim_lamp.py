@@ -606,18 +606,6 @@ def main():
     base.exportStep(os.path.join(STEP_DIR, "Velora_SlimBase_E14.step"))
     print(f"  STL: Velora_SlimBase_E14.stl (facets={base_mesh.CountFacets}, solid={base_mesh.isSolid()}, {os.path.getsize(base_stl)/1e6:.2f} MB)")
 
-    # Quick 10-minute / ~8 g standalone bayonet test hub sliced directly from the exact base geometry!
-    z_cut0 = PARAMS["DiscHeight"] - 2.4
-    test_mask = Part.makeCylinder(40.0, PARAMS["HubHeight"] + 2.4, App.Vector(0, 0, z_cut0)).cut(
-        Part.makeCylinder(PARAMS["PedestalOD"] / 2.0, PARAMS["HubHeight"] + 4.0, App.Vector(0, 0, z_cut0 - 1.0))
-    )
-    test_hub = base.common(test_mask)
-    test_hub.translate(App.Vector(0, 0, -z_cut0))
-    test_mesh = MeshPart.meshFromShape(Shape=test_hub, LinearDeflection=0.06, AngularDeflection=0.14, Relative=False)
-    test_stl = os.path.join(STL_DIR, "Velora_Bayonet_TestHub.stl")
-    test_mesh.write(test_stl)
-    print(f"  STL: Velora_Bayonet_TestHub.stl (facets={test_mesh.CountFacets}, solid={test_mesh.isSolid()}, {os.path.getsize(test_stl)/1e6:.2f} MB)")
-
     cov_mesh = MeshPart.meshFromShape(Shape=cover, LinearDeflection=0.06, AngularDeflection=0.14, Relative=False)
     cov_stl = os.path.join(STL_DIR, "Velora_BottomCover_M3.stl")
     cov_mesh.write(cov_stl)
