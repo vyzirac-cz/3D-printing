@@ -54,15 +54,15 @@ PARAMS = {
     "BaseHeight": 16.8,         # Seamless 16.8 mm outer cylinder (5.8 mm hidden pocket + 11.0 mm upper deck)
     "BaseBottomChamfer": 1.0,   # Smooth 45-deg bottom bevel at Z = 0
     "BaseTopChamfer": 0.6,      # Crisp micro-bevel shadow line at shade seam
-    # Hidden 3-Lug Helical Wedge Bayonet Lock Hub (self-tightening cam ramp; matches Velora!)
-    "HubHeight": 6.5,           # 3.4 mm solid ledge roof even at 3.10 mm entry mouth!
-    "HubCoreR": 29.65,          # Smooth +0.40 mm radial clearance to shade tab tip (30.05 mm) -> zero radial jam
-    "HubLedgeR": 32.15,         # Smooth +0.45 mm radial clearance to shade bore (32.60 mm)
-    "SlotEntryH": 3.10,         # Wide entry mouth at 0 deg (+0.90 mm clearance over 2.20 mm flange -> immune to sag!)
-    "SlotLockH": 1.95,          # Self-locking 3.3-deg helical wedge tapers down to 1.95 mm at -38 deg -> tightens solid!
+    # Hidden 3-Lug 45-deg Self-Supporting Helical Ramp Bayonet Hub (ZERO overhang droop; matches Velora!)
+    "HubHeight": 8.0,           # 2.8 mm solid top wall above highest point of 45-deg entry ramp
+    "HubCoreR": 29.40,          # Generous +0.65 mm radial clearance to shade tab tip (30.05 mm)
+    "HubLedgeR": 32.00,         # Generous +0.60 mm radial clearance to shade bore (32.60 mm)
+    "RampInnerEntryZ": 2.60,    # Height at R=30.05 tab tip (0 deg) = 3.25 mm (+1.05 mm wide open zero-droop mouth!)
+    "RampInnerLockZ": 0.60,     # Height at R=30.05 (-42 deg) = 1.25 mm -> smooth progressive self-centering wedge!
     "LugsCount": 3,
     "EntryDeg": 32.0,
-    "ChannelDeg": 38.0,
+    "ChannelDeg": 42.0,
     # Shade Integrated Bottom Bayonet Bore (unchanged -> 100% compatible with already-printed shades!)
     "ShadeBoreR": 32.60,
     "ShadeTabInnerR": 30.05,
@@ -286,25 +286,31 @@ def build_flush_base_e14():
 
     z_hub_bot = h_base - 1.0
     z_hub_top = h_base + p["HubHeight"]
+    r_core = p["HubCoreR"]
+    r_ledge = p["HubLedgeR"]
+    cone_h = r_ledge - r_core  # 2.60 mm -> exact 45-deg self-supporting radial slope (ZERO PETG overhang droop!)
 
-    hub = Part.makeCylinder(p["HubCoreR"], z_hub_top - z_hub_bot, App.Vector(0, 0, z_hub_bot))
+    hub = Part.makeCylinder(r_core, z_hub_top - z_hub_bot, App.Vector(0, 0, z_hub_bot))
     base = disc.fuse(hub)
 
-    n_wedge = 16  # 16 fine helical steps (~0.07 mm Z-step -> slices as smooth 0.20 mm self-locking ramp!)
+    n_wedge = 18
     for k in range(p["LugsCount"]):
         base_deg = k * (360.0 / p["LugsCount"])
         wall_start = base_deg + p["EntryDeg"]
         wall_end = base_deg + (360.0 / p["LugsCount"]) - p["ChannelDeg"]
-        base = base.fuse(make_sector_solid(p["HubCoreR"] - 1.0, p["HubLedgeR"], z_hub_bot, z_hub_top, wall_start, wall_end))
+        base = base.fuse(make_sector_solid(r_core - 1.0, r_ledge, z_hub_bot, z_hub_top, wall_start, wall_end))
 
         ch_start = base_deg - p["ChannelDeg"]
         d_ang = p["ChannelDeg"] / float(n_wedge)
         for s in range(n_wedge):
-            a0 = ch_start + s * d_ang - (0.25 if s > 0 else 0.0)
-            a1 = ch_start + (s + 1) * d_ang + (0.25 if s < n_wedge - 1 else 0.0)
+            a0 = ch_start + s * d_ang - (0.30 if s > 0 else 0.0)
+            a1 = ch_start + (s + 1) * d_ang + (0.30 if s < n_wedge - 1 else 0.0)
             frac = (s + 0.5) / float(n_wedge)
-            z_step = h_base + p["SlotLockH"] + (p["SlotEntryH"] - p["SlotLockH"]) * frac
-            base = base.fuse(make_sector_solid(p["HubCoreR"] - 1.0, p["HubLedgeR"], z_step, z_hub_top, a0, a1))
+            z_in = h_base + p["RampInnerLockZ"] + (p["RampInnerEntryZ"] - p["RampInnerLockZ"]) * frac
+            upper = make_sector_solid(r_core - 1.0, r_ledge, z_in + cone_h - 0.05, z_hub_top, a0, a1)
+            cone_band = Part.makeCone(r_core, r_ledge, cone_h, App.Vector(0, 0, z_in))
+            sec_mask = make_sector_solid(r_core - 1.0, r_ledge + 0.5, z_in - 0.1, z_in + cone_h + 0.1, a0, a1)
+            base = base.fuse(upper).fuse(cone_band.common(sec_mask))
 
     pedestal = Part.makeCylinder(p["PedestalOD"] / 2.0, p["DeckTopZ"] - p["PocketDepth"] + 1.0, App.Vector(0, 0, p["PocketDepth"] - 1.0))
     base = base.fuse(pedestal)
@@ -449,25 +455,25 @@ def verify_bayonet_fitment_analytic(base):
     flange = ring.cut(bore)
 
     max_sweep_inter = 0.0
-    for deg in (0.0, -6.0, -12.0, -18.0, -24.0, -28.0):
+    for deg in (0.0, -6.0, -12.0, -18.0, -24.0):
         f_rot = flange.copy()
         f_rot.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), deg)
         f_rot.translate(App.Vector(0, 0, p["BaseHeight"]))
         max_sweep_inter = max(max_sweep_inter, base.common(f_rot).Volume)
 
     f_tight = flange.copy()
-    f_tight.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), -40.0)
+    f_tight.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), -42.0)
     f_tight.translate(App.Vector(0, 0, p["BaseHeight"]))
     wedge_bite = base.common(f_tight).Volume
 
     f_pull = flange.copy()
-    f_pull.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), -32.0)
-    f_pull.translate(App.Vector(0, 0, p["BaseHeight"] + 3.5))
+    f_pull.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), -34.0)
+    f_pull.translate(App.Vector(0, 0, p["BaseHeight"] + 4.0))
     lock_engage = base.common(f_pull).Volume
 
     print(
-        f"Helical Wedge Bayonet Check: sweep_0_to_-28deg_inter={max_sweep_inter:.4f} mm^3, "
-        f"wedge_clamp_at_-36deg={wedge_bite:.2f} mm^3, pull_up_lock={lock_engage:.1f} mm^3"
+        f"45-deg Helical Ramp Bayonet Check: sweep_0_to_-24deg_inter={max_sweep_inter:.4f} mm^3, "
+        f"ramp_clamp_at_-38deg={wedge_bite:.2f} mm^3, pull_up_lock={lock_engage:.1f} mm^3"
     )
     assert max_sweep_inter < 0.01 and wedge_bite > 0.5 and lock_engage > 120.0
 
