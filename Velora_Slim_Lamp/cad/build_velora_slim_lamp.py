@@ -28,8 +28,8 @@ import Part
 # 1. CAD SPEC PARAMETERS (`freecad_specifikace_stinidlo.md`)
 # =============================================================================
 H = 210.0           # Celkova vyska stinidla podel osy Z [mm]
-R_BOT = 42.0        # Polomer kruhove zakladny dole [mm] (Ø84 mm)
-R_TOP = 62.0        # Polomer horniho okraje [mm] (Ø124 mm)
+R_BOT = 49.0        # Polomer kruhove zakladny dole [mm] (Ø98 mm -> 100% FLUSH na univerzalni Solis_FlushBase_E14!)
+R_TOP = 65.0        # Polomer horniho okraje [mm] (Ø130 mm)
 N_MACRO = 3         # Pocet velkych laloku (liche cislo pro asymetrickou siluetu)
 A_MACRO = 26.0      # Amplituda vybouleni velkych laloku v polovine vysky [mm]
 N_RIBS = 54         # Pocet jemnych zeber po celem obvodu
@@ -132,7 +132,9 @@ def r_shade_outer(theta, t):
         + 0.15 * math.cos(71.0 * alpha + 2.5)
     )
 
-    return r_base + r_macro + r_ribs_var + r_organic
+    # Plynuly nabeh zeber od z=0 (t=0..0.055) -> dokonale kruhovy Ø98 mm lem zaroven se Solis_FlushBase_E14!
+    rib_env = smoothstep(0.0, 0.055, t)
+    return r_base + r_macro + rib_env * (r_ribs_var + r_organic)
 
 
 def build_spiral_vase_mesh():
