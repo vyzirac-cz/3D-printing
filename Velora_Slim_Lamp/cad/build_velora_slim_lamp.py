@@ -27,20 +27,25 @@ import Part
 # =============================================================================
 # 1. CAD SPEC PARAMETERS (`freecad_specifikace_stinidlo.md`)
 # =============================================================================
-H = 216.0           # Celkova vyska stinidla podel osy Z [mm] (Varianta B - extra siroka Velora)
+H = 216.0           # Celkova vyska stinidla podel osy Z [mm] (Opt 2 - Wide Anti-Hotspot Velora)
 R_BOT = 49.0        # Polomer kruhove zakladny dole [mm] (Ø98 mm -> 100% FLUSH na jedine univerzalni Solis_FlushBase_E14!)
 R_TOP = 78.0        # Polomer horniho okraje [mm] (Ø156 mm)
-R_BELLY = 15.0      # Plne rozklenuti tela ve stredu (vnitrni hrdlo Ø89 mm, vnejsi max Ø217 mm!)
+R_BELLY = 16.0      # Plne rozklenuti tela posunute niz k zarovce (vnitrni hrdlo Ø93 mm, vnejsi max Ø214 mm!)
+BELLY_SHIFT = 0.82  # Posun maxima rozklenuti blize k E14 zarovce (Z~92 mm) -> rovnomernejsi 1/r^2
 N_MACRO = 3         # Pocet velkych laloku (liche cislo pro asymetrickou siluetu)
-A_MACRO = 25.0      # Amplituda vybouleni velkych laloku v polovine vysky [mm]
-N_RIBS = 54         # Pocet jemnych zeber po celem obvodu
-A_RIB_MIN = 1.0     # Minimalni vyska jednotlivych zeber [mm]
-A_RIB_MAX = 4.0     # Maximalni vyska jednotlivych zeber [mm]
-A_ORGANIC = 0.8     # Sila dodatecne vicefrekvencni modulace (0.0 = vypnuto) [mm]
+A_MACRO = 23.0      # Amplituda vybouleni velkych laloku [mm]
+LOBE_ASYMMETRY = 0.72  # Plnejsi vnejsi laloky + nadzvednute vnitrni zlabky dal od zarovky
+N_RIBS = 72         # Hustsi opticke lamelove zebrovani (72 zeber = nulove kolme okno proti zarovce)
+A_RIB_MIN = 1.0     # Minimalni zakladni vyska jednotlivych zeber [mm]
+A_RIB_MAX = 3.6     # Maximalni zakladni vyska jednotlivych zeber [mm]
+TROUGH_BOOST = 0.75 # Adaptivni prohloubeni zeber primo ve zlabcich nejblize zarovce (+75% rozptyl)
+BULB_BAND_BOOST = 0.30 # Dodatecne difuzni zesileni v pasmu zarovky (t ~ 0.35)
+RIB_SHARP = 0.85    # Mierne strmejsi boky zeber pro delsi optickou drahu skrz 0.68 mm PETG
+A_ORGANIC = 0.65    # Sila dodatecne vicefrekvencni modulace [mm]
 RIB_SEED = 42       # Seed pro reprodukovatelne nahodne vysky zeber
 TWIST_DEG = 200.0   # Celkovy uhel spiraloveho zkrouceni odspodu nahoru [deg]
 LAYERS = 180        # Rozliseni trojuhelnikove site v ose Z
-SEGMENTS = 432      # Rozliseni po obvodu (8 * 54 = 432, ostre hrebeny, delitelne 3)
+SEGMENTS = 576      # Rozliseni po obvodu (8 * 72 = 576, ostre hrebeny, delitelne 3 pro bajonet)
 
 # Jednorazove vygenerovani nahodnych vysek zeber pred hlavni smyckou
 random.seed(RIB_SEED)
@@ -109,11 +114,12 @@ def smoothstep(e0, e1, x):
 
 
 def r_shade_outer(theta, t):
-    """Exact surface equation (Varianta B - wide Velora on Ø98 mm universal base) for t in [0, 1]."""
+    """Exact Opt 2 Wide Anti-Hotspot Velora surface equation on universal Ø98 mm base for t in [0, 1]."""
+    t_b = t ** BELLY_SHIFT
     r_base = (
         R_BOT
         + (R_TOP - R_BOT) * t
-        + R_BELLY * (math.sin(math.pi * t) ** 1.05) * smoothstep(0.0, 0.22, t)
+        + R_BELLY * (math.sin(math.pi * t_b) ** 1.05) * smoothstep(0.0, 0.22, t)
     )
     envelope = math.sin(math.pi * t) ** 0.9
     phi = math.radians(TWIST_DEG) * t
@@ -121,14 +127,22 @@ def r_shade_outer(theta, t):
     # Relativni uhel po odecteni torze
     alpha = (theta - phi) % (2.0 * math.pi)
 
-    # Velke makro laloky (vrcholi uprostred, na koncich 0)
-    r_macro = A_MACRO * envelope * math.cos(N_MACRO * alpha)
+    # Velke makro laloky s plnejsim profilem (nadzvednute vnitrni zlabky dal od zarovky)
+    c3 = math.cos(N_MACRO * alpha)
+    c3_eff = 2.0 * ((0.5 * (1.0 + c3)) ** LOBE_ASYMMETRY) - 1.0
+    r_macro = A_MACRO * envelope * c3_eff
 
-    # Ruzne vystoupla zebra (hladky raised-cosine profil bez zlomu v udolich)
+    # Adaptivni opticka difuze zeber v pasmu zarovky (t ~ 0.35) a ve zlabcich nejblize zarovce
+    bulb_band = math.exp(-((t - 0.35) / 0.24) ** 2)
+    trough_w = max(0.0, -c3)
+    loc_boost = 1.0 + BULB_BAND_BOOST * bulb_band + TROUGH_BOOST * trough_w * (0.35 + 0.65 * bulb_band)
+
+    # 72 ruzne vystouplych optickych zeber (hladky raised-cosine profil bez zlomu v udolich)
     u = (alpha / (2.0 * math.pi)) * N_RIBS
     k = int(u) % N_RIBS
     f = u - int(u)
-    r_ribs_var = RIB_HEIGHTS[k] * 0.5 * (1.0 - math.cos(2.0 * math.pi * f))
+    prof = (0.5 * (1.0 - math.cos(2.0 * math.pi * f))) ** RIB_SHARP
+    r_ribs_var = loc_boost * RIB_HEIGHTS[k] * prof
 
     # Jemna organicka modulace (nepravidelna hloubka a rozestupy)
     r_organic = A_ORGANIC * (
@@ -215,9 +229,9 @@ def build_clicklock_shade_mesh():
     r_bore = p["ShadeBoreR"]        # 32.60 mm
     r_tab = p["ShadeTabInnerR"]     # 30.05 mm
 
-    segs_per_lug = SEGMENTS // p["LugsCount"]  # 144 segments = 120 deg
-    j_tab_start = 6                            # 5.00 deg exact offset
-    j_tab_count = 26                           # 21.67 deg exact tab width
+    segs_per_lug = SEGMENTS // p["LugsCount"]              # 192 segments = 120 deg
+    j_tab_start = round(5.0 / (360.0 / float(SEGMENTS)))   # 8 -> 5.00 deg exact offset
+    j_tab_count = round(21.67 / (360.0 / float(SEGMENTS))) # 35 -> 21.875 deg tab width (5.00..26.875 deg)
 
     r_tab_profile = []
     for j in range(SEGMENTS):
@@ -540,8 +554,8 @@ def verify_bayonet_fitment_analytic(base):
     ring = Part.makeCylinder(r_outer_min, p["ShadeTabThick"], App.Vector(0, 0, 0))
     bore = Part.makeCylinder(p["ShadeBoreR"], p["ShadeTabThick"] + 2.0, App.Vector(0, 0, -1.0))
     deg_per_seg = 360.0 / float(SEGMENTS)
-    j_tab_start = 6
-    j_tab_count = 26
+    j_tab_start = round(5.0 / deg_per_seg)
+    j_tab_count = round(21.67 / deg_per_seg)
     for k in range(p["LugsCount"]):
         a0 = k * 120.0 + (j_tab_start - 1) * deg_per_seg
         a1 = k * 120.0 + (j_tab_start + j_tab_count + 1) * deg_per_seg

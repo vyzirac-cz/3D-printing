@@ -1,14 +1,14 @@
-# Velora Wide 3-Lobe Spiral Ribbed Lamp (Universal Flush `Ø 98 mm` Bayonet Click-Lock)
+# Velora Wide Anti-Hotspot 3-Lobe Lamp (72 Adaptive Louver Ribs + Universal Flush `Ø 98 mm` Bayonet)
 
-A parametric 3D-printable sculptural table lamp generated procedurally in **FreeCAD** (`Mesh.Mesh`, zero `PartDesign`/`Loft` artifacts) featuring our **Wide (Option B) 3-lobe organic spiral ribbed shade** (`204.1 × 211.2 × 216.0 mm`, roomy **`Ø 89 mm` inner bulb throat**) unified to a **100% flush circular `Ø 98.0 mm` bottom rim** for the **single universal base across all 8 sculptural lamps in this repository: [`Solis_FlushBase_E14`](../Solis_Coil_Lamp/README.md)** (`Ø 98 × 17.4 mm`, seamless exterior, recessed child-proof M3 bottom cover, `45°` self-supporting helical ramp bayonet with `0` overhangs).
+A parametric 3D-printable sculptural table lamp generated procedurally in **FreeCAD** (`Mesh.Mesh`, zero `PartDesign`/`Loft` artifacts) featuring our **Opt 2 Wide Anti-Hotspot 3-lobe shade** (`203.4 × 208.4 × 216.0 mm`, roomy **`Ø 93 mm` inner bulb throat**) unified to a **100% flush circular `Ø 98.0 mm` bottom rim** for the **single universal base across all 8 sculptural lamps in this repository: [`Solis_FlushBase_E14`](../Solis_Coil_Lamp/README.md)** (`Ø 98 × 17.4 mm`, seamless exterior, recessed child-proof M3 bottom cover, `45°` self-supporting helical ramp bayonet with `0` overhangs).
 
-The shade surface follows the exact 4-step organic harmonic equation:
-- **Flush universal base rim + wide sculptural body:** `R_bot = 49.0 mm` (`Ø 98.0 mm`, smooth `smoothstep(0.0, 0.055, t)` rib fade-in) swelling with `R_belly = +15.0 mm` to a generous `R_top = 78.0 mm` (`Ø 156 mm`) rim — giving a roomy **`Ø 89 mm` inner throat** around the E14 LED bulb (`+37 mm` wider than the original narrow version).
-- **3 asymmetric macro lobes:** `N_macro = 3`, `A_macro = 25.0 mm` modulated by `sin(π·t)^0.9` (zero at rims, bold opposing trefoil bulges in the middle).
-- **54 organic varying-height ribs:** each rib `k ∈ [0..53]` has its own seeded height in `1.0–4.0 mm` (`RIB_SEED = 42`) with `C¹`-smooth raised-cosine valleys (zero seams or kinks) plus `0.8 mm` multi-frequency (`23/47/71`) silk fabric modulation.
-- **200° shared twist:** macro lobes and micro ribs twist together seamlessly from bottom to top.
+The shade surface is optically tuned to **eliminate the mid-height bulb hotspot (`-32%` peak glare, `3.41× → 2.43×` `P99/P50` luminance ratio)**:
+- **Flush universal base rim + wide plump body:** `R_bot = 49.0 mm` (`Ø 98.0 mm`, smooth `smoothstep(0.0, 0.055, t)` rib fade-in) swelling with `R_belly = +16.0 mm` shifted lower (`t^0.82`) toward the E14 bulb (`Z ≈ 92 mm`) up to `R_top = 78.0 mm` (`Ø 156 mm`).
+- **3 outward-biased plump macro lobes:** `N_macro = 3`, `A_macro = 23.0 mm`, `LOBE_ASYMMETRY = 0.72` lifts the inward troughs away from the E14 bulb (`Ø 93 mm` clear throat) while keeping bold sculptural outer waves.
+- **72 adaptive optical-louver varying-height ribs:** each rib `k ∈ [0..71]` has its own seeded height (`1.0–3.6 mm`, `RIB_SEED = 42`, `RIB_SHARP = 0.85`) dynamically boosted (`+75%` in near-bulb troughs, `+30%` in the equatorial bulb band `t ≈ 0.35`) so light rays pass obliquely through frosted PETG slats instead of blasting straight through a flat window, plus `0.65 mm` multi-frequency (`23/47/71`) silk modulation.
+- **200° shared twist:** macro lobes and adaptive micro louvers twist together seamlessly from bottom to top.
 
-![Velora Wide 3-Lobe Assembly on Universal Ø 98 mm Base](renders/velora_assembly.png)
+![Velora Wide Anti-Hotspot 72-Rib Assembly on Universal Ø 98 mm Base](renders/velora_assembly.png)
 
 ---
 
@@ -27,11 +27,11 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 | Project File | Nozzle | Part | Print Time | PETG | Embedded Key Settings |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **[`Velora_Shade_ClickLock_SpiralHybrid_PETG_COREONE_06.gcode`](./Velora_Shade_ClickLock_SpiralHybrid_PETG_COREONE_06.gcode)** *(Zero-Seam Best)* | `0.6` (ObXidian) | Hybrid Click-Lock + True Spiral Vase G-code | **6h 30m** | **~91 g** | Ready-to-print Prusa CORE One G-code: solid 3-lug bayonet (`0–2.2 mm`) + **true Spiral Vase Mode** (`2.2–216 mm`, **`0` retractions, `0` seam, `0` Z-hops**, `0.050 mm` splice) |
-| **[`Velora_Shade_ClickLock_PETG_COREONE_06.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_06.3mf)** *(Recommended `.3mf`)* | `0.6` (ObXidian) | Click-Lock Wide Velora Shade (`Ø 98 mm` flush) | **6h 51m** | **101.1 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), solid 3-lug bayonet ring (`0–2.2 mm`, `4` perimeters + `100%` rectilinear) + **1 continuous glowing outer wall** above (`2.4–216 mm`), `0.68 mm` width, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
-| **[`Velora_Shade_ClickLock_PETG_COREONE_04.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Click-Lock Wide Velora Shade (`Ø 98 mm` flush) | **5h 24m** | **70.1 g** | `0.20mm BALANCED`, solid bayonet ring (`0–2.2 mm`, `4` perimeters + `100%` rectilinear) + **1 continuous outer wall** above (`2.4–216 mm`), `0.46 mm` width, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
-| **[`Velora_Shade_SpiralVase_PETG_COREONE_06.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Pure Spiral Vase Wide Shade | **6h 30m** | **90.8 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
-| **[`Velora_Shade_SpiralVase_PETG_COREONE_04.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Pure Spiral Vase Wide Shade | **5h 00m** | **59.6 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
+| **[`Velora_Shade_ClickLock_SpiralHybrid_PETG_COREONE_06.gcode`](./Velora_Shade_ClickLock_SpiralHybrid_PETG_COREONE_06.gcode)** *(Zero-Seam Best)* | `0.6` (ObXidian) | Hybrid Click-Lock + True Spiral Vase G-code | **8h 02m** | **~105 g** | Ready-to-print Prusa CORE One G-code: solid 3-lug bayonet (`0–2.2 mm`) + **true Spiral Vase Mode** (`2.2–216 mm`, **`0` retractions, `0` seam, `0` Z-hops**, `0.069 mm` splice) |
+| **[`Velora_Shade_ClickLock_PETG_COREONE_06.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_06.3mf)** *(Recommended `.3mf`)* | `0.6` (ObXidian) | Click-Lock Anti-Hotspot Velora Shade (`Ø 98 mm` flush) | **8h 08m** | **114.2 g** | `0.20mm STRUCTURAL @COREONE 0.6` (`HF=0`), solid 3-lug bayonet ring (`0–2.2 mm`, `4` perimeters + `100%` rectilinear) + **1 continuous glowing outer wall** above (`2.4–216 mm`), `0.68 mm` width, `30 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
+| **[`Velora_Shade_ClickLock_PETG_COREONE_04.3mf`](./Velora_Shade_ClickLock_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Click-Lock Anti-Hotspot Velora Shade (`Ø 98 mm` flush) | **6h 27m** | **79.0 g** | `0.20mm BALANCED`, solid bayonet ring (`0–2.2 mm`, `4` perimeters + `100%` rectilinear) + **1 continuous outer wall** above (`2.4–216 mm`), `0.46 mm` width, `40 mm/s`, `0.94` flow, `240/236 °C`, `20–30%` fan, `0` overhangs |
+| **[`Velora_Shade_SpiralVase_PETG_COREONE_06.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_06.3mf)** | `0.6` (ObXidian) | Pure Spiral Vase Anti-Hotspot Shade | **8h 02m** | **105.2 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
+| **[`Velora_Shade_SpiralVase_PETG_COREONE_04.3mf`](./Velora_Shade_SpiralVase_PETG_COREONE_04.3mf)** | `HF0.4` (CHT) | Pure Spiral Vase Anti-Hotspot Shade | **6h 11m** | **68.9 g** | Pure **Spiral Vase Mode** (`spiral_vase = 1`, open bottom, `5 mm` brim), `0` retracts, `0` overhangs |
 
 ---
 
@@ -39,8 +39,8 @@ Open any `.3mf` below in **PrusaSlicer** using **File → Open Project (`Ctrl+O`
 
 All STL files are watertight manifold meshes (`isSolid = True`, `nonManifold = False`) oriented flat at `Z = 0`.
 
-- **[`stl/Velora_Shade_ClickLock.stl`](./stl/Velora_Shade_ClickLock.stl)** — Watertight procedural `Mesh.Mesh` (`204.1 × 211.2 × 216.0 mm`, `158,112` facets, `Ø 98.0 mm` flush bottom rim, `Ø 89 mm` inner throat) with the hidden 3-lug bayonet bore carved at `z = 0..2.2 mm` for the universal `Solis_FlushBase_E14`.
-- **[`stl/Velora_Shade_SpiralVase.stl`](./stl/Velora_Shade_SpiralVase.stl)** — Pure closed-solid manifold `Mesh.Mesh` (`204.1 × 211.2 × 216.0 mm`, `156,384` facets) built strictly for **Spiral Vase Mode**.
+- **[`stl/Velora_Shade_ClickLock.stl`](./stl/Velora_Shade_ClickLock.stl)** — Watertight procedural `Mesh.Mesh` (`203.4 × 208.4 × 216.0 mm`, `210,816` facets, `Ø 98.0 mm` flush bottom rim, `Ø 93 mm` inner throat, `72` adaptive louver ribs) with the hidden 3-lug bayonet bore carved at `z = 0..2.2 mm` for the universal `Solis_FlushBase_E14`.
+- **[`stl/Velora_Shade_SpiralVase.stl`](./stl/Velora_Shade_SpiralVase.stl)** — Pure closed-solid manifold `Mesh.Mesh` (`203.4 × 208.4 × 216.0 mm`, `208,512` facets) built strictly for **Spiral Vase Mode**.
 - **[`cad/velora_slim_lamp.FCStd`](./cad/velora_slim_lamp.FCStd)** — FreeCAD shade document containing both Click-Lock and Spiral Vase meshes.
 - **[`cad/build_velora_slim_lamp.py`](./cad/build_velora_slim_lamp.py)** — Standalone FreeCAD procedural generator + analytical `45°` helical ramp bayonet fitment check.
 
