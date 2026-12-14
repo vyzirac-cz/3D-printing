@@ -27,11 +27,12 @@ import Part
 # =============================================================================
 # 1. CAD SPEC PARAMETERS (`freecad_specifikace_stinidlo.md`)
 # =============================================================================
-H = 210.0           # Celkova vyska stinidla podel osy Z [mm]
-R_BOT = 49.0        # Polomer kruhove zakladny dole [mm] (Ø98 mm -> 100% FLUSH na univerzalni Solis_FlushBase_E14!)
-R_TOP = 65.0        # Polomer horniho okraje [mm] (Ø130 mm)
+H = 216.0           # Celkova vyska stinidla podel osy Z [mm] (Varianta B - extra siroka Velora)
+R_BOT = 49.0        # Polomer kruhove zakladny dole [mm] (Ø98 mm -> 100% FLUSH na jedine univerzalni Solis_FlushBase_E14!)
+R_TOP = 78.0        # Polomer horniho okraje [mm] (Ø156 mm)
+R_BELLY = 15.0      # Plne rozklenuti tela ve stredu (vnitrni hrdlo Ø89 mm, vnejsi max Ø217 mm!)
 N_MACRO = 3         # Pocet velkych laloku (liche cislo pro asymetrickou siluetu)
-A_MACRO = 26.0      # Amplituda vybouleni velkych laloku v polovine vysky [mm]
+A_MACRO = 25.0      # Amplituda vybouleni velkych laloku v polovine vysky [mm]
 N_RIBS = 54         # Pocet jemnych zeber po celem obvodu
 A_RIB_MIN = 1.0     # Minimalni vyska jednotlivych zeber [mm]
 A_RIB_MAX = 4.0     # Maximalni vyska jednotlivych zeber [mm]
@@ -108,8 +109,12 @@ def smoothstep(e0, e1, x):
 
 
 def r_shade_outer(theta, t):
-    """Exact surface equation from `freecad_specifikace_stinidlo.md` for t in [0, 1]."""
-    r_base = R_BOT + (R_TOP - R_BOT) * t
+    """Exact surface equation (Varianta B - wide Velora on Ø98 mm universal base) for t in [0, 1]."""
+    r_base = (
+        R_BOT
+        + (R_TOP - R_BOT) * t
+        + R_BELLY * (math.sin(math.pi * t) ** 1.05) * smoothstep(0.0, 0.22, t)
+    )
     envelope = math.sin(math.pi * t) ** 0.9
     phi = math.radians(TWIST_DEG) * t
 
@@ -579,42 +584,20 @@ def main():
         if obj.Name in ("Velora_SlimBase_E14", "Velora_BottomCover_M3", "Velora_Shade_ClickLock", "Velora_Shade_SpiralVase"):
             doc.removeObject(obj.Name)
 
+    # Verify bayonet fitment analytically against the universal hub geometry, export ONLY the Velora shades
+    # (universal base lives strictly in ../Solis_Coil_Lamp/Solis_FlushBase_E14!)
     base = build_slim_base_e14()
-    cover = build_bottom_cover_m3()
     shade_vase = build_spiral_vase_mesh()
     shade_click = build_clicklock_shade_mesh()
     verify_bayonet_fitment_analytic(base)
-    verify_cover_and_screws_fitment(base, cover)
-
-    o_cover = doc.addObject("Part::Feature", "Velora_BottomCover_M3")
-    o_cover.Shape = cover
-    o_cover.Placement = App.Placement(App.Vector(0, 0, PARAMS["CoverRecessGap"]), App.Rotation())
-
-    o_base = doc.addObject("Part::Feature", "Velora_SlimBase_E14")
-    o_base.Shape = base
 
     o_click = doc.addObject("Mesh::Feature", "Velora_Shade_ClickLock")
     o_click.Mesh = shade_click
-    o_click.Placement = App.Placement(
-        App.Vector(0, 0, PARAMS["DiscHeight"]),
-        App.Rotation(App.Vector(0, 0, 1), -38.0),
-    )
+    o_click.Placement = App.Placement(App.Vector(0, 0, 0), App.Rotation())
 
     o_vase = doc.addObject("Mesh::Feature", "Velora_Shade_SpiralVase")
     o_vase.Mesh = shade_vase
-    o_vase.Placement = App.Placement(App.Vector(220.0, 0, 0), App.Rotation())
-
-    base_mesh = MeshPart.meshFromShape(Shape=base, LinearDeflection=0.06, AngularDeflection=0.14, Relative=False)
-    base_stl = os.path.join(STL_DIR, "Velora_SlimBase_E14.stl")
-    base_mesh.write(base_stl)
-    base.exportStep(os.path.join(STEP_DIR, "Velora_SlimBase_E14.step"))
-    print(f"  STL: Velora_SlimBase_E14.stl (facets={base_mesh.CountFacets}, solid={base_mesh.isSolid()}, {os.path.getsize(base_stl)/1e6:.2f} MB)")
-
-    cov_mesh = MeshPart.meshFromShape(Shape=cover, LinearDeflection=0.06, AngularDeflection=0.14, Relative=False)
-    cov_stl = os.path.join(STL_DIR, "Velora_BottomCover_M3.stl")
-    cov_mesh.write(cov_stl)
-    cover.exportStep(os.path.join(STEP_DIR, "Velora_BottomCover_M3.step"))
-    print(f"  STL: Velora_BottomCover_M3.stl (facets={cov_mesh.CountFacets}, solid={cov_mesh.isSolid()}, {os.path.getsize(cov_stl)/1e6:.2f} MB)")
+    o_vase.Placement = App.Placement(App.Vector(240.0, 0, 0), App.Rotation())
 
     click_stl = os.path.join(STL_DIR, "Velora_Shade_ClickLock.stl")
     shade_click.write(click_stl)
@@ -627,7 +610,7 @@ def main():
     doc.recompute()
     fcstd = os.path.join(CAD_DIR, "velora_slim_lamp.FCStd")
     doc.saveAs(fcstd)
-    print(f"Saved FreeCAD assembly: {fcstd}")
+    print(f"Saved FreeCAD shade document: {fcstd}")
 
     if App.GuiUp:
         import FreeCADGui as Gui
