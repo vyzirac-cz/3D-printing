@@ -4,7 +4,9 @@ Six procedural **FreeCAD** (`Mesh.Mesh`) sculptural table lamp shades upgraded w
 
 ![All 8 Sculptural Lamps Unified on Solis_FlushBase_E14 with Organic Ribs](renders/all_8_flush_collection.png)
 
-*Top row: **[Solis](../Solis_Coil_Lamp/README.md)** (`75` ribs) · **[Velora](../Velora_Slim_Lamp/README.md)** (`54` ribs) · **01 SpiralShade** (`60` ribs) · **02 RibbonWave** (`63` ribs)*
+![All 8 Sculptural Lamps — 2700K Backlit PETG Illumination Simulation](renders/all_8_lit_simulation.png)
+
+*Top row: **[Solis](../Solis_Coil_Lamp/README.md)** (`75` ribs) · **[Velora Opt 2](../Velora_Slim_Lamp/README.md)** (`72` adaptive louver ribs) · **01 SpiralShade** (`60` ribs) · **02 RibbonWave** (`63` ribs)*
 *Bottom row: **03 BrisaWave** (`60` ribs) · **04 LaminaBloom** (`60` ribs) · **05 TorsionTwist** (`66` ribs) · **06 VeloraWave** (`60` ribs)*
 
 ---

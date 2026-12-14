@@ -10,6 +10,12 @@ The shade surface is optically tuned to **eliminate the mid-height bulb hotspot 
 
 ![Velora Wide Anti-Hotspot 72-Rib Assembly on Universal Ø 98 mm Base](renders/velora_assembly.png)
 
+### Physically-Based Backlit PETG Illumination & Anti-Hotspot Study (`0.68 mm` Prusament PETG Signal White)
+
+![Velora Opt 2 — 2200K vs 2700K vs 4000K E14 LED Simulation](renders/velora_kelvin_simulation.png)
+
+![Anti-Hotspot Rib Optimization Study — Before (54 ribs) vs Opt 1 / Opt 2 / Opt 3 (72 adaptive louvers)](renders/velora_antihotspot_compare.png)
+
 ---
 
 ## Universal Base (One Base Fits All 8 Lamps Flush)

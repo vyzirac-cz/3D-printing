@@ -2,6 +2,8 @@
 
 Open, parametric 3D-printable models designed in **FreeCAD** and tested on the **Prusa CORE One**.
 
+![All 8 Sculptural Lamps — 2700K Backlit PETG Illumination Simulation](./Minimalist_Spiral_Lamp/renders/all_8_lit_simulation.png)
+
 ## Projects
 
 - [**Prusa CORE One+ Upgrade (Magnetic Top Cover `#1226383` Compatible)**](./CORE_One_Plus_Upgrade/README.md) — Verified load-and-print **Prusa CORE One** `.3mf` plates, interactive STL previews, and renders combining Prusa's official CORE One+ Community Upgrade (`#1486513`) with `dteng`'s drop-in magnetic-cover automatic vent slide (`#1559172`) — modular PETG `HF0.4` plates (`21.4 g` auto-vent, `23.4 g` TPU side filament sensor, `59.0 g` bayonet spoolholder), one-plate `103.0 g` all-PETG option, and optional `0.6 mm` ObXidian PCCF Nextruder lever.
