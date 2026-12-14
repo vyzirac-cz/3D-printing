@@ -29,11 +29,16 @@ Open any `.3mf` below in **PrusaSlicer** via **File → Open Project (`Ctrl+O`)*
 
 *(Tip: Dry Prusament PETG at `65 °C` for 4–6 h before printing so the 6 separated top petal tips come out completely whisper-free!)*
 
-| Variant | Size (`mm`) & Bulb Clearance | `0.6` ObXidian `.3mf` (`0.68 mm` wall) | `HF0.4` CHT `.3mf` (`0.65 mm` single-wall) |
-| :--- | :---: | :--- | :--- |
-| **Flamingo Bud** *(Sevřený pupen — `1.88×` glow)* | `209.6 × 191.5 × 230.0` · `Ø 142 mm` at bulb | [`Flamingo_Bud_06.3mf`](./Flamingo_Bud_ClickLock_PETG_COREONE_06.3mf) (**8h 17m**, `101.8 g`, `ovh=0`) | [`Flamingo_Bud_04.3mf`](./Flamingo_Bud_ClickLock_PETG_COREONE_04.3mf) (**7h 17m**, `102.5 g`, `ovh=0`, `L300=0`) |
-| **Flamingo Crown** *(Střední rozkvět — `2.13×` glow)* | `215.0 × 194.3 × 232.0` · `Ø 138 mm` at bulb | [`Flamingo_Crown_06.3mf`](./Flamingo_Crown_ClickLock_PETG_COREONE_06.3mf) (**7h 13m**, `99.3 g`, `ovh=0`) | [`Flamingo_Crown_04.3mf`](./Flamingo_Crown_ClickLock_PETG_COREONE_04.3mf) (**6h 03m**, `99.7 g`, `ovh=0`, `L300=0`) |
-| **Flamingo Bloom** *(Rozevřený květ — `2.32×` glow)* | `225.0 × 204.0 × 228.0` · `Ø 129 mm` at bulb | [`Flamingo_Bloom_06.3mf`](./Flamingo_Bloom_ClickLock_PETG_COREONE_06.3mf) (**7h 00m**, `96.8 g`, `ovh=0`) | [`Flamingo_Bloom_04.3mf`](./Flamingo_Bloom_ClickLock_PETG_COREONE_04.3mf) (**5h 54m**, `97.2 g`, `ovh=0`, `L300=0`) |
+| Variant | Size (`mm`) & Bulb Clearance | `0.6` ObXidian `.3mf` (`0.68 mm` wall) | `HF0.4` CHT `.3mf` (`0.65 mm` single-wall) | Ready-to-Print `SpiralHybrid` `.gcode` (`0.6` ObXidian, **0 retractions on cup!**) |
+| :--- | :---: | :--- | :--- | :--- |
+| **Flamingo Bud** *(Sevřený pupen — `1.88×` glow)* | `209.6 × 191.5 × 230.0` · `Ø 142 mm` at bulb | [`Flamingo_Bud_06.3mf`](./Flamingo_Bud_ClickLock_PETG_COREONE_06.3mf) (**8h 17m**, `101.8 g`, `ovh=0`) | [`Flamingo_Bud_04.3mf`](./Flamingo_Bud_ClickLock_PETG_COREONE_04.3mf) (**7h 17m**, `102.5 g`, `ovh=0`, `L300=0`) | [`Flamingo_Bud_SpiralHybrid_06.gcode`](./Flamingo_Bud_ClickLock_SpiralHybrid_PETG_COREONE_06.gcode) (`26.5 MB` · bayonet `0–2.2` → **0-retract spiral `2.2–161.4 mm`** → 6 petals `161.6–230 mm`) |
+| **Flamingo Crown** *(Střední rozkvět — `2.13×` glow)* | `215.0 × 194.3 × 232.0` · `Ø 138 mm` at bulb | [`Flamingo_Crown_06.3mf`](./Flamingo_Crown_ClickLock_PETG_COREONE_06.3mf) (**7h 13m**, `99.3 g`, `ovh=0`) | [`Flamingo_Crown_04.3mf`](./Flamingo_Crown_ClickLock_PETG_COREONE_04.3mf) (**6h 03m**, `99.7 g`, `ovh=0`, `L300=0`) | [`Flamingo_Crown_SpiralHybrid_06.gcode`](./Flamingo_Crown_ClickLock_SpiralHybrid_PETG_COREONE_06.gcode) (`31.6 MB` · bayonet `0–2.2` → **0-retract spiral `2.2–157.4 mm`** → 6 petals `157.6–232 mm`) |
+| **Flamingo Bloom** *(Rozevřený květ — `2.32×` glow)* | `225.0 × 204.0 × 228.0` · `Ø 129 mm` at bulb | [`Flamingo_Bloom_06.3mf`](./Flamingo_Bloom_ClickLock_PETG_COREONE_06.3mf) (**7h 00m**, `96.8 g`, `ovh=0`) | [`Flamingo_Bloom_04.3mf`](./Flamingo_Bloom_ClickLock_PETG_COREONE_04.3mf) (**5h 54m**, `97.2 g`, `ovh=0`, `L300=0`) | [`Flamingo_Bloom_SpiralHybrid_06.gcode`](./Flamingo_Bloom_ClickLock_SpiralHybrid_PETG_COREONE_06.gcode) (`30.9 MB` · bayonet `0–2.2` → **0-retract spiral `2.2–157.4 mm`** → 6 petals `157.6–228 mm`) |
+
+> **3-Stage `SpiralHybrid` G-code Architecture (`0.6 mm` ObXidian, Prusament PETG):**
+> 1. **Stage 1 (`Z = 0.0–2.2 mm`):** Solid 3-lug hidden Click-Lock bayonet flange (`4` perimeters, `100%` rectilinear).
+> 2. **Stage 2 (`Z = 2.2–157.4 / 161.4 mm`):** True **zero-retraction, zero-seam Spiral Vase Mode** (`0` retractions, `0` Z-hops, monotonic `Z`, linear `0→100%` start ramp + `100→0%` flat closing wedge so the top of the cup ends dead-level!).
+> 3. **Stage 3 (`Z = 157.6 / 161.6–232 mm`):** Clean transition (`+0.4 mm` Z-hop, `0` air-wipe) into the **6 freestanding corrugated flower petals** (`20 mm/s`, `wipe = 1`, `0` overhangs).
 
 ---
 
