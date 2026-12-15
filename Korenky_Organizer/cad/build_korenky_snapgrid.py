@@ -378,21 +378,44 @@ def make_half_pocket_cutter(open_top: bool = False, vault_h: float = 4.5, open_t
 
 
 # ---------------------------------------------------------------------------
-# 3. Build Korenky_Organizer_Nested Module with 8 Snap-Grid Pockets
+# 3. Build Korenky_Organizer_Nested Module (4-slot, 2-slot, or 1-slot)
 # ---------------------------------------------------------------------------
-def build_module():
+BAY_SPACING = 52.5
+
+
+def build_module(num_slots: int = 4):
+    assert num_slots in (1, 2, 4), f"Unsupported num_slots={num_slots}"
+    w = num_slots * BAY_SPACING
+    bay_centers = [(i + 0.5) * BAY_SPACING for i in range(num_slots)]
+
+    if num_slots == 4:
+        fb_xs = [52.5, 157.5]
+        win_specs = [
+            (20.25, 40.25, 5.0),
+            (64.75, 92.75, 5.0),
+            (117.25, 145.25, 5.0),
+            (169.75, 189.75, 5.0),
+        ]
+    elif num_slots == 2:
+        # 105.0 mm wide: single centered front & back pocket at X=52.5 aligns with 4-slot grid!
+        fb_xs = [52.5]
+        win_specs = [
+            (20.25, 40.25, 5.0),
+            (64.75, 84.75, 5.0),
+        ]
+    else:
+        # 52.5 mm wide (1-slot): side-only pockets on left & right edges (no front/back pockets!)
+        fb_xs = []
+        win_specs = [
+            (21.25, 31.25, 4.0),  # 10 mm central window -> 3.30 mm solid wall behind both groove crests
+        ]
+
     # Exact side profile (Y, Z) matching original Korenky_Organizer_Nested.FCStd!
     y_stop_top = FRONT_STOP_Y - FRONT_STOP_LEN * RAMP_SIN   # 2.193
     z_stop_top = MIN_T + FRONT_STOP_LEN * RAMP_COS          # 10.793
-    z_front_outer = z_stop_top - y_stop_top * RAMP_TAN      # 10.285 (orig 10.251, exact 90-deg ramp top)
+    z_front_outer = z_stop_top - y_stop_top * RAMP_TAN      # 10.285
 
-    # Rear slant line parallel to front stop from (PITCH_Y + OVERHANG_Y, POCKET_H)
-    # Intersect with raised cap ramp: Z_cap(y) = z_ramp(y) + CAP_RAISE
-    # Line: y = (PITCH_Y + OVERHANG_Y) - t * RAMP_SIN, z = POCKET_H + t * RAMP_COS
     y0_rear = PITCH_Y + OVERHANG_Y
-    # Solve POCKET_H + t * cos = MIN_T + CAP_RAISE + (y0_rear - t*sin - FRONT_STOP_Y) * tan
-    # t * (cos + sin*tan) = (MIN_T + CAP_RAISE - POCKET_H) + (y0_rear - FRONT_STOP_Y) * tan
-    # Note cos + sin*tan = 1/cos
     rhs = (MIN_T + CAP_RAISE - POCKET_H) + (y0_rear - FRONT_STOP_Y) * RAMP_TAN
     t_rear = rhs * RAMP_COS
     y_rear_top = y0_rear - t_rear * RAMP_SIN
@@ -412,44 +435,39 @@ def build_module():
     ]
     vecs = [FreeCAD.Vector(0.0, y, z) for y, z in profile_yz]
     vecs.append(vecs[0])
-    body = Part.Face(Part.makePolygon(vecs)).extrude(FreeCAD.Vector(W, 0.0, 0.0))
+    body = Part.Face(Part.makePolygon(vecs)).extrude(FreeCAD.Vector(w, 0.0, 0.0))
 
-    # Cut 4 inclined cylindrical cap cradles (exact match to original FCStd: Center Y=90.5, Z=45.559)
+    # Cut inclined cylindrical cap cradles
     z_cap_cyl = z_ramp(CAP_START_Y) + CAP_RAISE + (CAP_DIA / 2.0 - CAP_DEPTH)
     axis_dir = FreeCAD.Vector(0.0, RAMP_COS, RAMP_SIN)
-    for xc in BAY_CENTERS_X:
+    for xc in bay_centers:
         p0 = FreeCAD.Vector(xc, CAP_START_Y, z_cap_cyl)
         cyl = Part.makeCylinder(CAP_DIA / 2.0, 35.0, p0, axis_dir)
         body = body.cut(cyl)
 
-    # Cut 4 rounded bottle windows (Y = 21.0 .. 85.0 mm; outer bays keep 3.0 mm wall behind side pockets)
-    win_specs = [
-        (20.25, 40.25),   # Bay 1 (20.0 mm wide, 3.15 mm wall behind X=0..17.1 side pockets)
-        (64.75, 92.75),   # Bay 2 (full 28.0 mm wide)
-        (117.25, 145.25), # Bay 3 (full 28.0 mm wide)
-        (169.75, 189.75), # Bay 4 (20.0 mm wide, 3.15 mm wall behind X=192.9..210 side pockets)
-    ]
-    for x0, x1 in win_specs:
-        win = make_rounded_rect_prism(x0, x1, 21.0, 85.0, 5.0, -1.0, 40.0)
+    # Cut rounded bottle windows (Y = 21.0 .. 85.0 mm)
+    for x0, x1, r in win_specs:
+        win = make_rounded_rect_prism(x0, x1, 21.0, 85.0, r, -1.0, 40.0)
         body = body.cut(win)
 
-    # Cut 8 Snap-Grid Half-Pockets
-    # A. 2 Front pockets (Y = 0 .. 17.1, full open-top -> ZERO front-lip bridge!)
-    c_front = make_half_pocket_cutter(open_top=True, open_top_y_start=FRONT_STOP_Y)
-    for xc in FRONT_BACK_XS:
-        c = c_front.copy()
-        c.translate(FreeCAD.Vector(xc, 0.0, 0.0))
-        body = body.cut(c)
+    # Cut Snap-Grid Half-Pockets
+    # A. Front pockets (full open-top -> ZERO front-lip bridge!)
+    if fb_xs:
+        c_front = make_half_pocket_cutter(open_top=True, open_top_y_start=FRONT_STOP_Y)
+        for xc in fb_xs:
+            c = c_front.copy()
+            c.translate(FreeCAD.Vector(xc, 0.0, 0.0))
+            body = body.cut(c)
 
-    # B. 2 Back pockets (Y = 96.9 .. 114.0, deep 45-deg vaulted roof +11.0 mm -> bridge only 12.2 mm!)
-    c_back = make_half_pocket_cutter(open_top=False, vault_h=11.0)
-    c_back.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 180.0)
-    for xc in FRONT_BACK_XS:
-        c = c_back.copy()
-        c.translate(FreeCAD.Vector(xc, PITCH_Y, 0.0))
-        body = body.cut(c)
+        # B. Back pockets (deep 45-deg vaulted roof +11.0 mm -> bridge only 12.2 mm!)
+        c_back = make_half_pocket_cutter(open_top=False, vault_h=11.0)
+        c_back.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 180.0)
+        for xc in fb_xs:
+            c = c_back.copy()
+            c.translate(FreeCAD.Vector(xc, PITCH_Y, 0.0))
+            body = body.cut(c)
 
-    # C. 2 Left pockets (X = 0 .. 17.1; front-mid vault 6.8 mm -> bridge 20.6 mm < 25 mm!, rear vault 11.0 mm)
+    # C. 2 Left pockets (X = 0 .. 17.1)
     c_left_front = make_half_pocket_cutter(open_top=False, vault_h=6.8)
     c_left_front.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), -90.0)
     c_left_front.translate(FreeCAD.Vector(0.0, SIDE_YS[0], 0.0))
@@ -460,20 +478,20 @@ def build_module():
     c_left_rear.translate(FreeCAD.Vector(0.0, SIDE_YS[1], 0.0))
     body = body.cut(c_left_rear)
 
-    # D. 2 Right pockets (X = 192.9 .. 210.0)
+    # D. 2 Right pockets (X = w-17.1 .. w)
     c_right_front = make_half_pocket_cutter(open_top=False, vault_h=6.8)
     c_right_front.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 90.0)
-    c_right_front.translate(FreeCAD.Vector(W, SIDE_YS[0], 0.0))
+    c_right_front.translate(FreeCAD.Vector(w, SIDE_YS[0], 0.0))
     body = body.cut(c_right_front)
 
     c_right_rear = make_half_pocket_cutter(open_top=False, vault_h=11.0)
     c_right_rear.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 90.0)
-    c_right_rear.translate(FreeCAD.Vector(W, SIDE_YS[1], 0.0))
+    c_right_rear.translate(FreeCAD.Vector(w, SIDE_YS[1], 0.0))
     body = body.cut(c_right_rear)
 
     body = body.removeSplitter()
-    assert body.isValid(), "Module shape invalid!"
-    assert body.isClosed(), "Module shape not closed!"
+    assert body.isValid(), f"{num_slots}-slot module shape invalid!"
+    assert body.isClosed(), f"{num_slots}-slot module shape not closed!"
     return body
 
 
@@ -495,78 +513,90 @@ def build_pepco_bottle(xc: float):
 # 5. Main Build, Verify & Export
 # ---------------------------------------------------------------------------
 def main():
-    print("Building Snap-Grid Square (38x38x2.90 mm PETG)...")
+    print(f"Building Snap-Grid Square ({SQ_SIZE:.0f}x{SQ_SIZE:.0f}x{SQ_H:.2f} mm PETG)...")
     sq = build_snapgrid_square()
     bb_sq = sq.BoundBox
     print(f"  Square BBox: X[{bb_sq.XMin:.2f},{bb_sq.XMax:.2f}] Y[{bb_sq.YMin:.2f},{bb_sq.YMax:.2f}] Z[{bb_sq.ZMin:.2f},{bb_sq.ZMax:.2f}] Vol={sq.Volume:.1f} mm3")
 
-    print("Building Korenky_Organizer_Nested (with 8 Snap-Grid Pockets)...")
-    mod = build_module()
-    bb_m = mod.BoundBox
-    print(f"  Module BBox: X[{bb_m.XMin:.2f},{bb_m.XMax:.2f}] Y[{bb_m.YMin:.2f},{bb_m.YMax:.2f}] Z[{bb_m.ZMin:.2f},{bb_m.ZMax:.2f}] Vol={mod.Volume:.1f} mm3")
+    mod4 = build_module(4)
+    mod2 = build_module(2)
+    mod1 = build_module(1)
+    for label, shp in [("4-Slot", mod4), ("2-Slot", mod2), ("1-Slot", mod1)]:
+        bb = shp.BoundBox
+        print(f"  {label} BBox: X[{bb.XMin:.2f},{bb.XMax:.2f}] Y[{bb.YMin:.2f},{bb.YMax:.2f}] Z[{bb.ZMin:.2f},{bb.ZMax:.2f}] Vol={shp.Volume:.1f} mm3")
 
     # ---- Mandatory Interference Checks ----
-    print("\nRunning Mathematical Interference Checks...")
-    mod_back = mod.copy()
-    mod_front = mod.copy()
-    mod_front.translate(FreeCAD.Vector(0.0, PITCH_Y, 0.0))
-    mod_right = mod.copy()
-    mod_right.translate(FreeCAD.Vector(W, 0.0, 0.0))
+    print("\nRunning Mathematical Interference Checks (4-Slot + 2-Slot + 1-Slot)...")
+    # A. 4-Slot front-back & left-right
+    mod4_front = mod4.copy(); mod4_front.translate(FreeCAD.Vector(0.0, PITCH_Y, 0.0))
+    mod2_right = mod2.copy(); mod2_right.translate(FreeCAD.Vector(W, 0.0, 0.0))
+    mod1_right = mod1.copy(); mod1_right.translate(FreeCAD.Vector(W + 105.0, 0.0, 0.0))
+    mod2_front = mod2.copy(); mod2_front.translate(FreeCAD.Vector(0.0, PITCH_Y, 0.0))
+    mod1_front = mod1.copy(); mod1_front.translate(FreeCAD.Vector(W + 105.0, PITCH_Y, 0.0))
 
-    # 1. Module-to-module nesting check (front-to-back & left-to-right)
-    v_fb = mod_back.common(mod_front).Volume
-    v_lr = mod_back.common(mod_right).Volume
-    print(f"  Module Front-Back overlap:  {v_fb:.4f} mm3")
-    print(f"  Module Left-Right overlap:  {v_lr:.4f} mm3")
-    assert v_fb < 1e-3, f"Front-back module collision: {v_fb}"
-    assert v_lr < 1e-3, f"Left-right module collision: {v_lr}"
+    for desc, a, b in [
+        ("4-Slot FB", mod4, mod4_front),
+        ("4-Slot + 2-Slot LR", mod4, mod2_right),
+        ("2-Slot + 1-Slot LR", mod2_right, mod1_right),
+        ("4-Slot + 2-Slot FB", mod4, mod2_front),
+        ("1-Slot FB nesting", mod1_right, mod1_front),
+    ]:
+        ov = a.common(b).Volume
+        print(f"  {desc}: {ov:.4f} mm3")
+        assert ov < 1e-3, f"Module collision {desc}: {ov}"
 
-    # 2. Seated Snap-Grid Squares vs Modules (all 4 seam joints!)
-    # Note: Intentional 0.05 mm elastic PETG spring preload at the 4 tooth crests produces
-    # ~0.3 mm3 micro-overlap per half (0.07 mm3 per tooth) while keeping rigid frame 100% clear!
-    for xc in FRONT_BACK_XS:
-        sq_fb = sq.copy()
-        sq_fb.translate(FreeCAD.Vector(xc, PITCH_Y, 0.0))
-        v1 = sq_fb.common(mod_back).Volume
-        v2 = sq_fb.common(mod_front).Volume
-        print(f"  Front-Back Square @ X={xc}: vs Back={v1:.4f} mm3, vs Front={v2:.4f} mm3 (0.05 mm tooth spring preload)")
-        assert v1 < 0.6 and v2 < 0.6, f"Unexpected interference on FB @ X={xc}: {v1}, {v2}"
+    # B. Seated Snap-Grid Squares across 4-Slot, 2-Slot, and 1-Slot seams!
+    seam_checks = [
+        ("4+4 FB @ X=52.5", mod4, mod4_front, (52.5, PITCH_Y)),
+        ("4+4 FB @ X=157.5", mod4, mod4_front, (157.5, PITCH_Y)),
+        ("4+2 FB @ X=52.5", mod4, mod2_front, (52.5, PITCH_Y)),
+        ("4+2 LR @ Y=50.0", mod4, mod2_right, (W, SIDE_YS[0])),
+        ("4+2 LR @ Y=92.0", mod4, mod2_right, (W, SIDE_YS[1])),
+        ("2+1 LR @ Y=50.0", mod2_right, mod1_right, (W + 105.0, SIDE_YS[0])),
+        ("2+1 LR @ Y=92.0", mod2_right, mod1_right, (W + 105.0, SIDE_YS[1])),
+    ]
+    for desc, a, b, (sx, sy) in seam_checks:
+        s_t = sq.copy(); s_t.translate(FreeCAD.Vector(sx, sy, 0.0))
+        v1, v2 = s_t.common(a).Volume, s_t.common(b).Volume
+        print(f"  Square {desc}: v1={v1:.4f}, v2={v2:.4f} mm3 (0.05 mm tooth spring preload)")
+        assert v1 < 0.6 and v2 < 0.6, f"Unexpected interference {desc}: {v1}, {v2}"
 
-    for yc in SIDE_YS:
-        sq_lr = sq.copy()
-        sq_lr.translate(FreeCAD.Vector(W, yc, 0.0))
-        v1 = sq_lr.common(mod_back).Volume
-        v2 = sq_lr.common(mod_right).Volume
-        print(f"  Left-Right Square @ Y={yc}: vs Left={v1:.4f} mm3, vs Right={v2:.4f} mm3 (0.05 mm tooth spring preload)")
-        assert v1 < 0.6 and v2 < 0.6, f"Unexpected interference on LR @ Y={yc}: {v1}, {v2}"
+    # C. Pepco bottles on 4-slot, 2-slot, and 1-slot
+    sq_f1 = sq.copy(); sq_f1.translate(FreeCAD.Vector(52.5, 0.0, 0.0))
+    for label, shp, n_bays in [("4-Slot", mod4, 4), ("2-Slot", mod2, 2), ("1-Slot", mod1, 1)]:
+        for i in range(n_bays):
+            xc = (i + 0.5) * BAY_SPACING
+            bot = build_pepco_bottle(xc)
+            vm = bot.common(shp).Volume
+            vs = bot.common(sq_f1).Volume if n_bays >= 2 else 0.0
+            print(f"  Pepco Bottle {label} bay {i+1}: vs Mod={vm:.4f}, vs FrontSq={vs:.4f} mm3")
+            assert vm < 1e-3 and vs < 1e-3, f"Bottle collision {label} bay {i+1}: {vm}, {vs}"
 
-    # 3. Simulated Pepco bottles vs Module & Seated Front Square
-    sq_f1 = sq.copy()
-    sq_f1.translate(FreeCAD.Vector(FRONT_BACK_XS[0], 0.0, 0.0))
-    for xc in BAY_CENTERS_X:
-        bot = build_pepco_bottle(xc)
-        vm = bot.common(mod).Volume
-        vs = bot.common(sq_f1).Volume
-        print(f"  Pepco Bottle @ X={xc}: vs Module={vm:.4f} mm3, vs Seated Front Square={vs:.4f} mm3")
-        assert vm < 1e-3 and vs < 1e-3, f"Bottle collision @ X={xc}: mod={vm}, sq={vs}"
-
-    # 4. Watertight Mesh & STEP export
+    # ---- Export FCStd, STEP, and watertight STLs ----
     print("\nExporting FCStd, STEP, and watertight STL...")
     doc = FreeCAD.newDocument("Korenky_Organizer_SnapGrid")
-    o_mod = doc.addObject("Part::Feature", "Korenky_Organizer_Nested")
-    o_mod.Shape = mod
+    o4 = doc.addObject("Part::Feature", "Korenky_Organizer_Nested")
+    o4.Shape = mod4
+    o2 = doc.addObject("Part::Feature", "Korenky_Organizer_Nested_2Slot")
+    o2.Shape = mod2
+    o2.Placement.Base = FreeCAD.Vector(225.0, 0.0, 0.0)
+    o1 = doc.addObject("Part::Feature", "Korenky_Organizer_Nested_1Slot")
+    o1.Shape = mod1
+    o1.Placement.Base = FreeCAD.Vector(345.0, 0.0, 0.0)
     o_sq = doc.addObject("Part::Feature", "Korenky_SnapGrid_Square")
     o_sq.Shape = sq
     o_sq.Placement.Base = FreeCAD.Vector(-45.0, 57.0, 0.0)
     doc.recompute()
     doc.saveAs(os.path.join(CAD_DIR, "Korenky_Organizer_SnapGrid.FCStd"))
 
-    # Export STEP
-    mod.exportStep(os.path.join(STEP_DIR, "Korenky_Organizer_Nested.step"))
-    sq.exportStep(os.path.join(STEP_DIR, "Korenky_SnapGrid_Square.step"))
-
-    # Export fine watertight STLs (square centered at origin, flat on Z=0)
-    for name, shp in [("Korenky_Organizer_Nested", mod), ("Korenky_SnapGrid_Square", sq)]:
+    exports = [
+        ("Korenky_Organizer_Nested", mod4),
+        ("Korenky_Organizer_Nested_2Slot", mod2),
+        ("Korenky_Organizer_Nested_1Slot", mod1),
+        ("Korenky_SnapGrid_Square", sq),
+    ]
+    for name, shp in exports:
+        shp.exportStep(os.path.join(STEP_DIR, f"{name}.step"))
         mesh = MeshPart.meshFromShape(Shape=shp, LinearDeflection=0.05, AngularDeflection=0.12, Relative=False)
         print(f"  STL {name}: facets={mesh.CountFacets}, solid={mesh.isSolid()}, "
               f"nonManifold={mesh.hasNonManifolds()}, selfIntersect={mesh.hasSelfIntersections()}")

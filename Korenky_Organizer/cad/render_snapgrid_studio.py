@@ -614,15 +614,75 @@ def main():
     )
     thumb.save(os.path.join(RENDER_DIR, "thumbnail_256.png"))
 
-    # Copy the 4 gallery renders into Artifact Directory for inline chat display!
+    # -----------------------------------------------------------------------
+    # RENDER 5: Modular Family — 4-Slot + 2-Slot + 1-Slot (Top Iso + Underside)
+    # -----------------------------------------------------------------------
+    m2_stl_t, m2_stl_n = load_stl(os.path.join(STL_DIR, "Korenky_Organizer_Nested_2Slot.stl"))
+    m1_stl_t, m1_stl_n = load_stl(os.path.join(STL_DIR, "Korenky_Organizer_Nested_1Slot.stl"))
+
+    # Left panel: Top-iso of 4-Slot + 2-Slot + 1-Slot snapped together side-by-side (367.5 mm = 7 jars!)
+    # Add small 12 mm visual gap between 4->2 and 2->1 with orange squares bridging, or snapped flush!
+    # Snapped flush at X=0 (4-slot), X=210 (2-slot), X=315 (1-slot) + 1 exposed orange square on right of 1-slot!
+    top5_scene = [
+        (mod_t, mod_n, COL_SLATE, 1.0),
+        (*transform_mesh(m2_stl_t, m2_stl_n, translate=(210.0, 0.0, 0.0)), COL_BLUE, 1.0),
+        (*transform_mesh(m1_stl_t, m1_stl_n, translate=(315.0, 0.0, 0.0)), COL_TEAL, 1.0),
+    ]
+    for sx, sy in [(210.0, 50.0), (210.0, 92.0), (315.0, 50.0), (315.0, 92.0), (367.5, 50.0), (367.5, 92.0)]:
+        top5_scene.append((*transform_mesh(sq_t, sq_n, translate=(sx, sy, 0.0)), COL_ORANGE, 1.0))
+    # Also show 1 front square seated in 2-slot front pocket at X=210+52.5=262.5
+    top5_scene.append((*transform_mesh(sq_t, sq_n, translate=(262.5, 0.0, 0.0)), COL_ORANGE, 1.0))
+
+    p5_top = rasterize_scene(top5_scene, elev_deg=34, azim_deg=-52, width=1240, height=440, fill_ratio=0.86)
+
+    # Bottom panel: Flipped UPSIDE DOWN (rot_x=180) close-up of 2-Slot (blue) + 1-Slot (teal)
+    u2_t, u2_n = transform_mesh(m2_stl_t, m2_stl_n, translate=(0.0, 0.0, 0.0), rot_x=180)
+    u1_t, u1_n = transform_mesh(m1_stl_t, m1_stl_n, translate=(105.0, 0.0, 0.0), rot_x=180)
+    # 1 square seated at seam (105, 50), 1 exploded above seam (105, 92), 1 exploded above 2-slot front (52.5, 0)
+    usq1_t, usq1_n = transform_mesh(sq_t, sq_n, translate=(105.0, 50.0, 0.0))
+    usq1_t, usq1_n = transform_mesh(usq1_t, usq1_n, rot_x=180)
+    usq2_t, usq2_n = transform_mesh(sq_t, sq_n, translate=(105.0, 92.0, -18.0))
+    usq2_t, usq2_n = transform_mesh(usq2_t, usq2_n, rot_x=180)
+    usq3_t, usq3_n = transform_mesh(sq_t, sq_n, translate=(52.5, 0.0, -18.0))
+    usq3_t, usq3_n = transform_mesh(usq3_t, usq3_n, rot_x=180)
+
+    p5_bot = rasterize_scene(
+        [
+            (u2_t, u2_n, COL_BLUE, 1.0),
+            (u1_t, u1_n, COL_TEAL, 1.0),
+            (usq1_t, usq1_n, COL_ORANGE, 1.0),
+            (usq2_t, usq2_n, COL_ORANGE, 1.0),
+            (usq3_t, usq3_n, COL_ORANGE, 1.0),
+        ],
+        elev_deg=38, azim_deg=-42, width=1240, height=480, fill_ratio=0.82
+    )
+
+    comp5 = Image.new("RGB", (1240, 920), (244, 243, 240))
+    comp5.paste(p5_top, (0, 0))
+    comp5.paste(p5_bot, (0, 440))
+    d5 = ImageDraw.Draw(comp5)
+    d5.line([(20, 440), (1220, 440)], fill=(210, 207, 200), width=2)
+    d5.text((22, 412), "Nahoře: rodina modulů 4-pozice (210 mm) + 2-pozice (105 mm) + 1-pozice (52.5 mm) zacvaknuté k sobě", fill=(60, 66, 76), font=get_font(15, True))
+    d5.text((22, 892), "Dole (pohled zespodu): 2-pozice má kapsy vpředu/vzadu i na bocích (6×) | 1-pozice má kapsy POUZE na bočních krajích (4×)", fill=(60, 66, 76), font=get_font(15, True))
+    r5 = add_header(
+        comp5,
+        "5. Modulární sada: 4-pozice + 2-pozice + 1-pozice (libovolná šířka šuplíku po 52.5 mm)",
+        "2-pozice (105 mm) se středovým zámkem X=52.5 mm sedí na rastr 4-pozice | 1-pozice (52.5 mm) má uchycení pouze na levém/pravém okraji"
+    )
+    p_r5 = os.path.join(RENDER_DIR, "05_modular_family_4_2_1.png")
+    r5.save(p_r5)
+    print("Saved:", p_r5)
+
+    # Copy all gallery renders into Artifact Directory for inline chat display!
     for fname in [
         "01_snapgrid_square_detail.png",
         "02_underside_pockets_and_snap.png",
         "03_cross_section_latch_mechanism.png",
         "04_assembly_2x2_and_bottles.png",
+        "05_modular_family_4_2_1.png",
     ]:
         shutil.copy2(os.path.join(RENDER_DIR, fname), os.path.join(ARTIFACT_DIR, fname))
-    print("Copied all 4 studio renders to artifact directory!")
+    print("Copied all 5 studio renders to artifact directory!")
 
 
 if __name__ == "__main__":

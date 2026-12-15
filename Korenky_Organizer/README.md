@@ -14,6 +14,10 @@ Space-saving modular drawer organizer for **Pepco square glass spice jars (`46 �
 | :---: | :---: |
 | ![45° Z-Lock Cross-Section](./renders/03_cross_section_latch_mechanism.png) | ![2x2 Modular Array](./renders/04_assembly_2x2_and_bottles.png) |
 
+| 5. Modular Width Family (`4-Slot` + `2-Slot` + `1-Slot` Side-Only) |
+| :---: |
+| ![Modular Width Family 4+2+1](./renders/05_modular_family_4_2_1.png) |
+
 ---
 
 ## Why the Snap-Grid Square Lock Replaces the Old `14 mm` T-Slot Clip
@@ -32,19 +36,25 @@ Space-saving modular drawer organizer for **Pepco square glass spice jars (`46 �
 
 | Project File | Nozzle / Profile | Filament | Contents | Verified Time | Filament Weight | Key Embedded Settings |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| [**`Korenky_Organizer_Nested_PETG_COREONE_06.3mf`**](./Korenky_Organizer_Nested_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` (non-HF `F0`) / `0.25mm STRUCTURAL` | `Prusament PETG @COREONE 0.6` | `1×` Nested 4-jar module (`210 × 115 × 29.75 mm`) | `2h 44m` | `113.9 g` | `2` perimeters, `15%` Gyroid, `0` supports, `0.15 mm` elephant-foot comp., `210 °C` brush wipe |
+| [**`Korenky_Organizer_Nested_PETG_COREONE_06.3mf`**](./Korenky_Organizer_Nested_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` (non-HF `F0`) / `0.25mm STRUCTURAL` | `Prusament PETG @COREONE 0.6` | `1×` 4-slot module (`210 × 115 × 29.75 mm`, `8×` pockets) | `2h 44m` | `113.9 g` | `2` perimeters, `15%` Gyroid, `0` supports, `0.15 mm` elephant-foot comp., `210 °C` brush wipe |
+| [**`Korenky_Organizer_Nested_2Slot_PETG_COREONE_06.3mf`**](./Korenky_Organizer_Nested_2Slot_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` (non-HF `F0`) / `0.25mm STRUCTURAL` | `Prusament PETG @COREONE 0.6` | `1×` 2-slot module (`105 × 115 × 29.75 mm`, `6×` pockets: `1` front/back @ `X=52.5`, `2` left/right) | `1h 32m` | `60.1 g` | `2` perimeters, `15%` Gyroid, `0` supports, `0.15 mm` elephant-foot comp., `210 °C` brush wipe |
+| [**`Korenky_Organizer_Nested_1Slot_PETG_COREONE_06.3mf`**](./Korenky_Organizer_Nested_1Slot_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` (non-HF `F0`) / `0.25mm STRUCTURAL` | `Prusament PETG @COREONE 0.6` | `1×` 1-slot module (`52.5 × 115 × 29.75 mm`, **`4×` side-only pockets**: left & right edges only) | `59m` | `35.5 g` | `2` perimeters, `15%` Gyroid, `0` supports, `0.15 mm` elephant-foot comp., `210 °C` brush wipe |
 | [**`Korenky_SnapGrid_Squares_8x_PETG_COREONE_06.3mf`**](./Korenky_SnapGrid_Squares_8x_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` (non-HF `F0`) / `0.25mm STRUCTURAL` | `Prusament PETG @COREONE 0.6` | `8×` Snap-Grid Squares (`34 × 34 × 2.90 mm`) | `42m` | `16.3 g` | `3` perimeters (100% solid springs/ribs), `0` supports, `0.15 mm` elephant-foot comp., `210 °C` brush wipe |
-| [**`Korenky_Combo_1xModule_4xSquares_PETG_COREONE_06.3mf`**](./Korenky_Combo_1xModule_4xSquares_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` (non-HF `F0`) / `0.25mm STRUCTURAL` | `Prusament PETG @COREONE 0.6` | `1×` Module + `4×` Snap-Grid Squares (single plate) | `3h 05m` | `122.0 g` | Per-object guardrails (`2` perims module, `3` perims squares), `0` supports, `210 °C` brush wipe |
+| [**`Korenky_Combo_1xModule_4xSquares_PETG_COREONE_06.3mf`**](./Korenky_Combo_1xModule_4xSquares_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` (non-HF `F0`) / `0.25mm STRUCTURAL` | `Prusament PETG @COREONE 0.6` | `1×` 4-slot Module + `4×` Snap-Grid Squares (single plate) | `3h 05m` | `122.0 g` | Per-object guardrails (`2` perims module, `3` perims squares), `0` supports, `210 °C` brush wipe |
 
 ---
 
 ## Parts & Source Files
 
 - **Watertight STLs (GitHub 3D preview):**
-  - [`stl/Korenky_Organizer_Nested.stl`](./stl/Korenky_Organizer_Nested.stl) — Updated `114 mm` nested 4-jar module with `8×` `34 × 34 mm` Snap-Grid pockets
+  - [`stl/Korenky_Organizer_Nested.stl`](./stl/Korenky_Organizer_Nested.stl) — `4-slot` (`210 mm` wide) nested module with `8×` Snap-Grid pockets
+  - [`stl/Korenky_Organizer_Nested_2Slot.stl`](./stl/Korenky_Organizer_Nested_2Slot.stl) — `2-slot` (`105 mm` wide) nested module with `6×` Snap-Grid pockets (`1` front/back @ `X=52.5` + `2` left/right)
+  - [`stl/Korenky_Organizer_Nested_1Slot.stl`](./stl/Korenky_Organizer_Nested_1Slot.stl) — `1-slot` (`52.5 mm` wide) nested module with `4×` **side-only** Snap-Grid pockets (left & right edges only, intact continuous front/back)
   - [`stl/Korenky_SnapGrid_Square.stl`](./stl/Korenky_SnapGrid_Square.stl) — Universal `34 × 34 × 2.90 mm` PETG Snap-Grid Square connector
 - **Exact NURBS STEP Exports:**
   - [`step/Korenky_Organizer_Nested.step`](./step/Korenky_Organizer_Nested.step)
+  - [`step/Korenky_Organizer_Nested_2Slot.step`](./step/Korenky_Organizer_Nested_2Slot.step)
+  - [`step/Korenky_Organizer_Nested_1Slot.step`](./step/Korenky_Organizer_Nested_1Slot.step)
   - [`step/Korenky_SnapGrid_Square.step`](./step/Korenky_SnapGrid_Square.step)
 - **Parametric FreeCAD CAD & Studio Renderer:**
   - [`cad/build_korenky_snapgrid.py`](./cad/build_korenky_snapgrid.py) — Self-contained parametric FreeCAD build + mathematical zero-interference verification
