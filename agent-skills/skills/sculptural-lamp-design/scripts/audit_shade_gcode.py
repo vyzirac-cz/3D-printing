@@ -112,13 +112,60 @@ def make_panel(layers_raw, title, layer_idx, extr_width, zoom_box=None, prev_lay
     return p
 
 
+def audit_stl_overhangs(stl_path, extr_width=0.68, layer_height=0.20, max_allowed_deg=55.0):
+    """Audit EVERY outer-wall triangle of a shade STL for true outward overhang & bead overlap.
+    Catches 56-62 deg single-wall PETG rippling/pillowing that PrusaSlicer's ~65 deg overhang flag misses!
+    """
+    import trimesh
+    m = trimesh.load(stl_path, force="mesh")
+    v = m.vertices
+    zmax = float(v[:, 2].max())
+    fc = v[m.faces].mean(axis=1)
+    fn = m.face_normals
+    rxy = np.hypot(fc[:, 0], fc[:, 1])
+    radial_dot = fn[:, 0] * (fc[:, 0] / np.maximum(rxy, 1e-6)) + fn[:, 1] * (fc[:, 1] / np.maximum(rxy, 1e-6))
+    mask = (fc[:, 2] > 3.0) & (fc[:, 2] < zmax - 1.0) & (np.abs(fn[:, 2]) < 0.95) & (radial_dot > 0.05)
+
+    n_horiz = np.hypot(fn[mask, 0], fn[mask, 1])
+    nz = fn[mask, 2]
+    z_m = fc[mask, 2]
+    out_mask = nz < 0
+    in_mask = nz > 0
+    out_angs = np.degrees(np.arctan2(-nz[out_mask], np.maximum(n_horiz[out_mask], 1e-6))) if np.any(out_mask) else np.array([0.0])
+    in_angs = np.degrees(np.arctan2(nz[in_mask], np.maximum(n_horiz[in_mask], 1e-6))) if np.any(in_mask) else np.array([0.0])
+
+    max_out = float(out_angs.max())
+    p995_out = float(np.percentile(out_angs, 99.5))
+    worst_z = float(z_m[out_mask][np.argmax(out_angs)]) if np.any(out_mask) else 0.0
+    max_in = float(in_angs.max())
+    step_xy = layer_height * math.tan(math.radians(max_out))
+    overlap_pct = max(0.0, (extr_width - step_xy) / extr_width * 100.0)
+    print(
+        f"STL Overhang Audit ({os.path.basename(stl_path)}): "
+        f"max_out={max_out:.1f} deg (P99.5={p995_out:.1f} deg @ Z={worst_z:.1f}mm) | "
+        f"max_in={max_in:.1f} deg | min_overlap@{extr_width:.2f}mm={overlap_pct:.0f}%"
+    )
+    if max_out > 50.0:
+        print(f"  WARNING: Outward overhang {max_out:.1f} deg > 50 deg target (risk of single-wall PETG rippling near Z={worst_z:.1f}mm)!")
+    assert max_out <= max_allowed_deg, (
+        f"FAIL: Outward overhang {max_out:.1f} deg @ Z={worst_z:.1f}mm exceeds {max_allowed_deg:.1f} deg ceiling "
+        f"(overlap={overlap_pct:.0f}% on {extr_width:.2f}mm bead)!"
+    )
+    return max_out, p995_out, worst_z, overlap_pct
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threemf", required=True)
+    ap.add_argument("--stl", default="", help="Optional shade STL path for full outer-mesh overhang angle audit")
+    ap.add_argument("--max-overhang-deg", type=float, default=55.0)
     ap.add_argument("--extr-width", type=float, default=0.68)
     ap.add_argument("--out-png", required=True)
     ap.add_argument("--copy-png", default="")
     args = ap.parse_args()
+
+    if args.stl:
+        audit_stl_overhangs(args.stl, extr_width=args.extr_width, max_allowed_deg=args.max_overhang_deg)
 
     gc = "/tmp/audit_shade_tmp.gcode"
     r = subprocess.run([PS_BIN, "--no-binary-gcode", "--export-gcode", "-o", gc, args.threemf], capture_output=True, text=True)
@@ -138,7 +185,10 @@ def main():
     assert above_infill == 0, f"Internal infill leaked above Z=2.2mm ({above_infill})!"
     assert bridges == 0, f"Unexpected bridge infill ({bridges})!"
 
-    sample_idxs = [15, int(0.15 * n_layers), int(0.35 * n_layers), int(0.50 * n_layers), int(0.70 * n_layers), int(0.90 * n_layers)]
+    # Dense lower-belly sampling (Z=10..45mm where outward flare peaks!) + mid/upper heights
+    lower_idxs = [k for k in [15, 50, 75, 100, 125, 150, 175, 225] if k + 1 < n_layers]
+    upper_idxs = [int(f * n_layers) for f in (0.35, 0.50, 0.70, 0.90) if int(f * n_layers) + 1 < n_layers]
+    sample_idxs = sorted(set(lower_idxs + upper_idxs))
     min_ov_all = 100.0
     for idx in sample_idxs:
         z0, seg0 = parse_layer_full(layers_raw[idx])

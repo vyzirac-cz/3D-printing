@@ -146,18 +146,23 @@ Use the bundled helper scripts for every new lamp project:
      --repo-dir <repo> --name <Lamp> --base-name <Base> --r-bot 49.0 \
      --thumb-shade /tmp/thumb_<lamp>_shade.png --thumb-base /tmp/thumb_<lamp>_base.png
    ```
-3. **Run full `G2/G3` arc-decoded G-code audit & clipped 4-panel slice inspection image:**
+3. **Run full True-Mesh Overhang + `G2/G3` arc-decoded G-code audit & clipped 4-panel slice inspection image:**
    ```bash
-   ~/.local/bin/uv run --with numpy --with pillow python3 \
+   ~/.local/bin/uv run --with numpy --with trimesh --with pillow python3 \
      ~/.gemini/config/skills/sculptural-lamp-design/scripts/audit_shade_gcode.py \
+     --stl <repo>/stl/<Lamp>_Shade_ClickLock.stl \
      --threemf <repo>/<Lamp>_Shade_ClickLock_PETG_COREONE_06.3mf \
      --out-png <repo>/renders/<lamp>_slice_check.png \
      --copy-png <artifactDir>/<lamp>_slice_check.png
    ```
-   **Mandatory pass criteria before pushing to GitHub:**
+   **Mandatory pass criteria before pushing to GitHub (ZERO exceptions!):**
+   - **True outer-wall mesh overhang (`--stl`):** **`max_outward <= 50°`** (hard ceiling **`<= 55°`**, `P99.5 <= 48°`, bead overlap **`>= 62%`** on `0.68 mm` width at `0.20 mm` LH). **CRITICAL LESSON:** PrusaSlicer's `;TYPE:Overhang perimeter` only triggers around `~65°` on `0.68 mm` extrusion width and will **MISS** `56–62°` outward flares where single-wall PETG ripples/pillows (especially where bottom belly flare stacks with chevron/rib crests at `Z = 15–40 mm`!). Always check the raw mesh normals across `Z = 3..top` AND densify G-code layer-overlap checks across `Z = 10, 15, 20, 25, 30, 35, 45 mm`!
+   - **Zero optical opacity step across height-range or 3-stage SpiralHybrid transitions:**
+     - Never apply an abrupt mid-shade speed drop (e.g., `30 → 20 mm/s` height-range) — on translucent white PETG a `-35%` speed step causes a visible dark horizontal opacity/matte band ("hull line"). Use **one uniform body speed** (`22–24 mm/s`, `|ΔF| <= 1.5 mm/s` across any splice).
+     - On 3-stage scalloped-petal hybrids (`Bayonet → Spiral Cup → Freestanding Petals`), match Stage 2 spiral extrusion width to each variant's exact measured Stage 3 mean Arachne width (`|ΔW| <= 0.025 mm`) AND keep `>= 18%` minimum E-flow at the end of the closing flat turn so melt pressure never starves into a bright pinhole dot.
    - `overhang_segs == 0`, zero `;TYPE:Bridge infill`, zero `;TYPE:Internal infill` above `Z = 2.2 mm`.
    - Clean Layer 1 bayonet flange: `L1 retracts <= 20` (no fragmented concentric dot mess).
-   - `min_overlap >= 55%` on `0.68 mm` width across all audited heights (max horizontal step `<= 0.30 mm`).
+   - `min_overlap >= 55%` on `0.68 mm` width across all audited heights including `Z = 10–45 mm` (max horizontal step `<= 0.30 mm`).
    - Visually inspect BOTH `<lamp>_assembly.png` and `<lamp>_slice_check.png` with `read_file` and embed them inline in the chat reply!
 4. **Optional Zero-Retraction / Zero-Seam Hybrid G-code (`ClickLock` bayonet `0–2.2 mm` + True `SpiralVase` `2.2–top`):**
    ```bash
