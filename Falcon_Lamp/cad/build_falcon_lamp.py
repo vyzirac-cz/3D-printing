@@ -27,23 +27,23 @@ import Part
 # =============================================================================
 # 1. CAD SPEC PARAMETERS (`freecad_specifikace_stinidlo.md`)
 # =============================================================================
-H = 216.0           # Celkova vyska stinidla podel osy Z [mm] (Opt 2 - Wide Anti-Hotspot Falcon, <=48 deg print-safe!)
+H = 216.0           # Celkova vyska stinidla podel osy Z [mm] (Opt 2 - Wide Anti-Hotspot Falcon)
 R_BOT = 49.0        # Polomer kruhove zakladny dole [mm] (Ø98 mm -> 100% FLUSH na jedine univerzalni Nest_FlushBase_E14!)
-R_TOP = 76.0        # Polomer horniho okraje [mm] (Ø152 mm)
-R_BELLY = 15.0      # Plne rozklenuti tela (vnitrni hrdlo Ø101.5 mm, vnejsi max Ø199 mm, max převis <= 47°!)
-BELLY_SHIFT = 0.98  # Plynuly symetricky nabeh rozklenuti bez strmeho previsu dole
+R_TOP = 78.0        # Polomer horniho okraje [mm] (Ø156 mm)
+R_BELLY = 16.0      # Plne rozklenuti tela posunute niz k zarovce (vnitrni hrdlo Ø93 mm, vnejsi max Ø214 mm!)
+BELLY_SHIFT = 0.82  # Posun maxima rozklenuti blize k E14 zarovce (Z~92 mm) -> rovnomernejsi 1/r^2
 N_MACRO = 3         # Pocet velkych laloku (liche cislo pro asymetrickou siluetu)
-A_MACRO = 17.0      # Amplituda vybouleni velkych laloku [mm]
+A_MACRO = 23.0      # Amplituda vybouleni velkych laloku [mm]
 LOBE_ASYMMETRY = 0.72  # Plnejsi vnejsi laloky + nadzvednute vnitrni zlabky dal od zarovky
 N_RIBS = 72         # Hustsi opticke lamelove zebrovani (72 zeber = nulove kolme okno proti zarovce)
 A_RIB_MIN = 1.0     # Minimalni zakladni vyska jednotlivych zeber [mm]
-A_RIB_MAX = 3.1     # Maximalni zakladni vyska jednotlivych zeber [mm]
-TROUGH_BOOST = 0.65 # Adaptivni prohloubeni zeber primo ve zlabcich nejblize zarovce (+65% rozptyl)
-BULB_BAND_BOOST = 0.30 # Dodatecne difuzni zesileni v pasmu zarovky (t ~ 0.38)
+A_RIB_MAX = 3.6     # Maximalni zakladni vyska jednotlivych zeber [mm]
+TROUGH_BOOST = 0.75 # Adaptivni prohloubeni zeber primo ve zlabcich nejblize zarovce (+75% rozptyl)
+BULB_BAND_BOOST = 0.30 # Dodatecne difuzni zesileni v pasmu zarovky (t ~ 0.35)
 RIB_SHARP = 0.85    # Mierne strmejsi boky zeber pro delsi optickou drahu skrz 0.68 mm PETG
-A_ORGANIC = 0.60    # Sila dodatecne vicefrekvencni modulace [mm]
+A_ORGANIC = 0.65    # Sila dodatecne vicefrekvencni modulace [mm]
 RIB_SEED = 42       # Seed pro reprodukovatelne nahodne vysky zeber
-TWIST_DEG = 120.0   # Celkovy uhel spiraloveho zkrouceni odspodu nahoru [deg] (<=47 deg true overhang!)
+TWIST_DEG = 200.0   # Celkovy uhel spiraloveho zkrouceni odspodu nahoru [deg]
 LAYERS = 180        # Rozliseni trojuhelnikove site v ose Z
 SEGMENTS = 576      # Rozliseni po obvodu (8 * 72 = 576, ostre hrebeny, delitelne 3 pro bajonet)
 
@@ -119,9 +119,9 @@ def r_shade_outer(theta, t):
     r_base = (
         R_BOT
         + (R_TOP - R_BOT) * t
-        + R_BELLY * (math.sin(math.pi * t_b) ** 1.05) * smoothstep(0.0, 0.38, t)
+        + R_BELLY * (math.sin(math.pi * t_b) ** 1.05) * smoothstep(0.0, 0.22, t)
     )
-    envelope = (math.sin(math.pi * t) ** 1.15) * smoothstep(0.0, 0.28, t)
+    envelope = math.sin(math.pi * t) ** 0.9
     phi = math.radians(TWIST_DEG) * t
 
     # Relativni uhel po odecteni torze
@@ -132,8 +132,8 @@ def r_shade_outer(theta, t):
     c3_eff = 2.0 * ((0.5 * (1.0 + c3)) ** LOBE_ASYMMETRY) - 1.0
     r_macro = A_MACRO * envelope * c3_eff
 
-    # Adaptivni opticka difuze zeber v pasmu zarovky (t ~ 0.38) a ve zlabcich nejblize zarovce
-    bulb_band = math.exp(-((t - 0.38) / 0.24) ** 2)
+    # Adaptivni opticka difuze zeber v pasmu zarovky (t ~ 0.35) a ve zlabcich nejblize zarovce
+    bulb_band = math.exp(-((t - 0.35) / 0.24) ** 2)
     trough_w = max(0.0, -c3)
     loc_boost = 1.0 + BULB_BAND_BOOST * bulb_band + TROUGH_BOOST * trough_w * (0.35 + 0.65 * bulb_band)
 
@@ -151,8 +151,8 @@ def r_shade_outer(theta, t):
         + 0.15 * math.cos(71.0 * alpha + 2.5)
     )
 
-    # Plynuly nabeh zeber od z=0 (t=0..0.14) -> dokonale kruhovy Ø98 mm lem zaroven se Nest_FlushBase_E14!
-    rib_env = smoothstep(0.0, 0.14, t)
+    # Plynuly nabeh zeber od z=0 (t=0..0.055) -> dokonale kruhovy Ø98 mm lem zaroven se Nest_FlushBase_E14!
+    rib_env = smoothstep(0.0, 0.055, t)
     return r_base + r_macro + rib_env * (r_ribs_var + r_organic)
 
 
