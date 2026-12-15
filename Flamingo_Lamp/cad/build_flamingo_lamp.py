@@ -68,14 +68,19 @@ def eval_flamingo_surface(theta, t, cfg):
 
     c_p = 0.5 * (1.0 + math.cos(phi_p))     # 1 at center, 0 at cleft
 
+    b_s1 = cfg.get("belly_s1", 0.20)
+    b_pow = cfg.get("belly_pow", 0.78)
+    p_s1 = cfg.get("petal_s1", 0.16)
+    w_s1 = cfg.get("wrink_s1", 0.06)
+
     r_base = (
         R_BOT
-        + (R_TOP - R_BOT) * (t ** 1.05) * smoothstep(0.0, 0.16, t)
-        + R_BELLY * (math.sin(math.pi * (t ** 0.78)) ** 1.15) * smoothstep(0.0, 0.20, t)
+        + (R_TOP - R_BOT) * (t ** 1.05) * smoothstep(0.0, p_s1, t)
+        + R_BELLY * (math.sin(math.pi * (t ** b_pow)) ** 1.15) * smoothstep(0.0, b_s1, t)
         + TIP_CURL * (smoothstep(0.55, 1.0, t) ** 1.35)
     )
-    petal_env = smoothstep(0.0, 0.16, t) * (0.40 + 0.60 * (t ** 0.75))
-    wrink_env = smoothstep(0.0, 0.06, t) * (1.0 - 0.75 * smoothstep(0.95, 1.0, t))
+    petal_env = smoothstep(0.0, p_s1, t) * (0.40 + 0.60 * (t ** 0.75))
+    wrink_env = smoothstep(0.0, w_s1, t) * (1.0 - 0.75 * smoothstep(0.95, 1.0, t))
 
     r_petal = A_PETAL * petal_env * ((c_p ** 0.65) * 2.0 - 1.0)
 
@@ -227,8 +232,9 @@ def main():
     doc = App.newDocument("FlamingoLampCollection")
     variants = [
         ("Flamingo_Bud_ClickLock", dict(
-            h_valley=162.0, h_tip=230.0, r_belly=32.0, r_top=76.0, a_petal=13.0,
-            tip_curl=-18.0, tip_pow=1.60, chevron=4.0
+            h_valley=162.0, h_tip=230.0, r_belly=24.0, r_top=76.0, a_petal=11.5,
+            tip_curl=-19.0, tip_pow=1.60, chevron=3.4,
+            belly_s1=0.38, belly_pow=1.10, petal_s1=0.30, wrink_s1=0.20,
         ), 0.0),
         ("Flamingo_Crown_ClickLock", dict(
             h_valley=158.0, h_tip=232.0, r_belly=18.0, r_top=82.0, a_petal=14.5,
