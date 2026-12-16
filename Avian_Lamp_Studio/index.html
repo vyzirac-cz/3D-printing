@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avian Lamp Studio — Parametric Sculptural E14 Lamp Generator</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>Avian Lamp Studio</h1>
+          <span class="subtitle">Parametric Sculptural E14 Generator · Universal Ø98 mm Nest Bayonet</span>
+        </div>
+      </div>
+
+      <div class="view-pills" role="group" aria-label="Viewport lighting mode">
+        <button class="pill active" data-mode="lit2700">2700K Warm</button>
+        <button class="pill" data-mode="lit2200">2200K Amber</button>
+        <button class="pill" data-mode="lit4000">4000K Neutral</button>
+        <button class="pill" data-mode="clay">Studio Clay</button>
+        <button class="pill" data-mode="overhang">Overhang Audit</button>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-cutaway" class="btn-ghost" title="Toggle 50% bulb & bayonet cutaway">
+          <span>Cutaway</span>
+        </button>
+        <button id="btn-spin" class="btn-ghost active" title="Toggle turntable rotation">
+          <span>Turntable</span>
+        </button>
+        <button id="btn-randomize" class="btn-ghost" title="Randomize parameters within safe printable range">
+          <span>Randomize</span>
+        </button>
+        <button id="btn-share" class="btn-ghost" title="Copy shareable design URL">
+          <span>Share Link</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar: Generators, Presets & Sliders -->
+      <aside class="panel panel-left">
+        <section class="panel-section">
+          <div class="section-label">1. Surface Engine</div>
+          <div class="engine-tabs" role="tablist">
+            <button class="engine-tab active" data-engine="spiral">Spiral &amp; Silk</button>
+            <button class="engine-tab" data-engine="louver">Anti-Hotspot</button>
+            <button class="engine-tab" data-engine="flower">Flower Petals</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-label">
+            <span>2. Print-Validated Presets</span>
+            <span class="badge-count" id="preset-count">11 Presets</span>
+          </div>
+          <div class="preset-grid" id="preset-grid"></div>
+        </section>
+
+        <section class="panel-section sliders-section">
+          <div class="section-label">
+            <span>3. Parametric Controls</span>
+            <button id="btn-reset" class="link-btn">Reset Preset</button>
+          </div>
+          <div id="sliders-container" class="sliders-container"></div>
+        </section>
+      </aside>
+
+      <!-- Center 3D Viewport -->
+      <section class="viewport-wrap">
+        <div id="viewport" class="viewport"></div>
+
+        <!-- Bottom-left Legend / Status -->
+        <div class="viewport-overlay-bl">
+          <div id="overhang-legend" class="overhang-legend hidden">
+            <span class="leg-item"><i class="dot dot-ok"></i>&le; 50° Safe</span>
+            <span class="leg-item"><i class="dot dot-warn"></i>50–55° Caution</span>
+            <span class="leg-item"><i class="dot dot-wide"></i>55–62° Use 0.82mm</span>
+            <span class="leg-item"><i class="dot dot-bad"></i>&gt; 62° Steep</span>
+          </div>
+          <div class="hint-pill">Drag to orbit · Scroll to zoom · Exact Ø98 mm flush collar for Nest_FlushBase_E14</div>
+        </div>
+
+        <!-- Toast notification -->
+        <div id="toast" class="toast hidden"></div>
+      </section>
+
+      <!-- Right Sidebar: Live Engineering Audit & Export -->
+      <aside class="panel panel-right">
+        <section class="panel-section">
+          <div class="section-label">Live Printability &amp; Optics Audit</div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Bounding Box</div>
+              <div class="metric-value" id="m-dims">—</div>
+              <div class="metric-sub">Fits Prusa CORE One (250×220×270)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Max Outward Overhang</div>
+              <div class="metric-value" id="m-overhang">—</div>
+              <div class="metric-sub" id="m-overhang-sub">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Inner Bulb Throat</div>
+              <div class="metric-value" id="m-throat">—</div>
+              <div class="metric-sub" id="m-throat-sub">E14 P45 LED is Ø45 mm</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Backlit Uniformity (P99/P50)</div>
+              <div class="metric-value" id="m-glow">—</div>
+              <div class="metric-sub" id="m-glow-sub">Beer-Lambert 0.68 mm PETG</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-label">Slicer Recommendation (0.6 mm PETG)</div>
+          <div class="slicer-box" id="slicer-advice"></div>
+        </section>
+
+        <section class="panel-section gcode-section">
+          <div class="section-label">
+            <span>SpiralHybrid G-code (Prusa CORE One)</span>
+            <span class="badge-live">0-Seam</span>
+          </div>
+          <div class="gcode-controls">
+            <div class="res-row">
+              <label for="gc-nozzle">Nozzle (Prusament PETG · 210°C Brush)</label>
+              <select id="gc-nozzle">
+                <option value="06" selected>0.6 mm ObXidian (Non-HF F0)</option>
+                <option value="04">HF0.4 Brass CHT (High-Flow F1)</option>
+              </select>
+            </div>
+            <div class="res-row">
+              <label for="gc-width">Wall Extrusion Width</label>
+              <select id="gc-width">
+                <option value="auto" selected>Auto (0.68 / 0.82 mm Rescue)</option>
+                <option value="0.68">0.68 mm Standard</option>
+                <option value="0.82">0.82 mm Wide-Bead Overhang Safe</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-export-gcode" class="btn-gcode">
+            Download SpiralHybrid .gcode (CORE One)
+          </button>
+          <div class="gcode-note">
+            Solid 3-lug bayonet (0–2.2 mm) → true 0-retract Spiral Vase (2.2 mm→top) + 210 °C brush wipe. Preview in PrusaSlicer G-code Viewer before first print.
+          </div>
+        </section>
+
+        <section class="panel-section export-section">
+          <div class="section-label">Watertight STL Export (Any Printer)</div>
+          <div class="res-row">
+            <label for="export-res">Export Mesh Resolution</label>
+            <select id="export-res">
+              <option value="standard" selected>High (180 × 480 · ~10 MB)</option>
+              <option value="ultra">Ultra (200 × 576 · ~14 MB)</option>
+              <option value="fast">Fast Draft (120 × 300 · ~4 MB)</option>
+            </select>
+          </div>
+          <button id="btn-export-clicklock" class="btn-primary">
+            Download ClickLock STL (Ø98 mm Bayonet)
+          </button>
+          <button id="btn-export-vase" class="btn-secondary">
+            Download SpiralVase STL (Pure Vase Mode)
+          </button>
+          <div class="base-downloads">
+            <div class="base-title">Universal Base (Print Once, Fits All Shades)</div>
+            <div class="base-links">
+              <a href="https://raw.githubusercontent.com/vyzirac-cz/3D-printing/main/Owl_Lamp/stl/Nest_FlushBase_E14.stl" download="Nest_FlushBase_E14.stl" class="mini-link">Nest_FlushBase_E14.stl</a>
+              <a href="https://raw.githubusercontent.com/vyzirac-cz/3D-printing/main/Owl_Lamp/stl/Nest_BottomCover_M3.stl" download="Nest_BottomCover_M3.stl" class="mini-link">Nest_BottomCover_M3.stl</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-label">Preset Story</div>
+          <p class="preset-note" id="preset-note">—</p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
