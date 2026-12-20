@@ -31,6 +31,7 @@ Ultra-low-profile, 100% support-free recessed drywall (SDK) ceiling enclosure co
   - [`stl/Ceiling_Body.stl`](stl/Ceiling_Body.stl) — `61.60 × 59.60 × 26.00 mm` (`Ø 67.42 mm` max circumscribed, `11.82 cm³`), drops cleanly into **`Ø 70 mm`** SDK cutouts with 2× double-ear steel spring saddles (`21.0 mm` gap, `M3` pivot bore).
   - [`stl/Spring_Bushing_PR7050.stl`](stl/Spring_Bushing_PR7050.stl) — `Ø 9.4 × 20.4 mm` (`1.23 cm³`, print `2×`), centers the `Ø 10 mm` steel spring coil on an `M3 × 30 mm` screw (omit if using narrow `Ø 4–5 mm` salvaged Philips springs).
 - **Exact NURBS STEP:** [`step/Front_Bezel.step`](step/Front_Bezel.step) · [`step/Ceiling_Body.step`](step/Ceiling_Body.step) · [`step/Spring_Bushing_PR7050.step`](step/Spring_Bushing_PR7050.step)
+- **Engineering Assembly & Airflow Drawing (PDF):** [`Assembly_Guide.pdf`](Assembly_Guide.pdf) *(2-page A4 vector cross-section, airflow/thermal separation diagram, and exact mm PCB-to-Bezel sensor alignment map)*
 - **Parametric FreeCAD Source:** [`cad/build_enclosure.py`](cad/build_enclosure.py) · [`cad/ceiling_enclosure.FCStd`](cad/ceiling_enclosure.FCStd)
 
 ---
@@ -39,7 +40,7 @@ Ultra-low-profile, 100% support-free recessed drywall (SDK) ceiling enclosure co
 
 - **Zero-Interference Fitment Verified (`0.0000 mm³` overlap):** mathematically checked in FreeCAD against the exact `Ø 50.0 × 1.6 mm` PCB, `U4` PIR (`EKMC1603111`), `U5` 24 GHz radar (`HLK-LD2410C`), `U6` lux (`VEML7700-TT`), optional `U7`/`U8` (`SCD41`/`SGP41`), and `J1` + removable 2×4 pass-through clamp.
 - **RF-Transparent 24 GHz Radome:** solid `1.25 mm` PETG face over `HLK-LD2410C` (no visible radar cutout).
-- **Precision Optical & Airflow Cutouts:** `Ø 11.6 mm` chamfered PIR dome aperture (dome sits `0.3 mm` proud), `Ø 4.5 mm` VEML7700 lux pinhole, and 3 discreet `1.8 × 18 mm` convection slots directly over `SCD41` CO₂ and `SGP41` VOC sensors.
+- **Precision Optical & Airflow Cutouts:** `Ø 11.6 mm` chamfered PIR dome aperture (dome sits `0.3 mm` proud), `Ø 4.5 mm` VEML7700 lux pinhole, and 3 discreet `1.8 × 24 mm` convection slots centered directly over `SCD41` CO₂ and `SGP41` VOC sensors.
 - **Real Steel LED Downlight Torsion Springs (`Bohemia-Design PR4540` / `PR7050`):** 2× opposing double-ear saddles (`21.0 mm` coil bay, `Ø 3.4 mm` `M3` pivot bore, solid reaction backstop) accept **both** [`PR4540` (45 mm, 24.90 Kč, recommended for `Ø 70 mm` holes)](https://www.bohemia-design.com/p-10298/pruzina-pro-uchyceni-svitidla-do-sadrokartonu-45-mm) and [`PR7050` (70 mm, 29 Kč)](https://www.bohemia-design.com/p-10299/pruzina-pro-uchyceni-svitidla-do-sadrokartonu-70-mm) using the printed `Ø 9.4 mm` PETG center bushings (`M3 × 30 mm` screw + nut). Zero plastic creep, effortless pull-out without damaging drywall!
 
 ---

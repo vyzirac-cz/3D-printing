@@ -166,9 +166,9 @@ def build_front_bezel():
     lux_bevel = Part.makeCone(lux_r + 0.6, lux_r, 0.6, FreeCAD.Vector(LUX_XY[0], LUX_XY[1], 0.0))
     shell = shell.cut(lux_hole).cut(lux_bevel)
 
-    # 3x discreet architectural AQ convection slots over U7 (CO2) & U8 (VOC)
+    # 3x discreet architectural AQ convection slots centered directly over U7 (CO2 +11, +8.5) & U8 (VOC -8, +9)
     for sy in (8.5, 12.0, 15.5):
-        slot = make_pill_prism(1.5, sy, length=18.0, width=1.8, z0=-0.5, h=BEZEL_FACE_T + 1.5)
+        slot = make_pill_prism(1.5, sy, length=24.0, width=1.8, z0=-0.5, h=BEZEL_FACE_T + 1.5)
         shell = shell.cut(slot)
 
     return shell.removeSplitter()
