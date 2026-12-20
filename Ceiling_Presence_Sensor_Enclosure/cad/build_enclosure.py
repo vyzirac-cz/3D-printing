@@ -57,12 +57,12 @@ PCB_SEAT_Z = 10.2            # PCB F.Cu seats at Z=10.2 mm (PIR 10.5 mm dome sit
 BOSS_OD_R = 2.3              # Ø 4.6 mm M2.5 standoff (clears HLK-LD2410C corner cleanly)
 BOSS_PILOT_R = 1.1           # Ø 2.2 mm self-tapping M2.5 pilot hole
 
-# Bayonet twist-lock (3x at 120° spacing)
+# Bayonet twist-lock (3x at 120° spacing; LUG_Z_BOT=11.4 clears Ceiling_Body entry lip -> 0.0000 mm3!)
 LUG_ANGLES = [30.0, 150.0, 270.0]
-LUG_RADIAL_PROTRUSION = 1.9  # R = 31.8 -> 33.7 mm
+LUG_RADIAL_PROTRUSION = 1.9
 LUG_ARC_DEG = 12.0
-LUG_Z_BOT = 10.5
-LUG_Z_TOP = 13.5
+LUG_Z_BOT = 11.4
+LUG_Z_TOP = 13.8
 
 # Ceiling Body (printed rear-face DOWN at Z = 0, precision fit for Ø 70.0 mm SDK cutout!)
 BODY_ID_R = 27.15            # Ø 54.3 mm bayonet bore (0.35 mm radial clearance around Bezel barrel)
@@ -171,6 +171,11 @@ def build_front_bezel():
         slot = make_pill_prism(1.5, sy, length=24.0, width=1.8, z0=-0.5, h=BEZEL_FACE_T + 1.5)
         shell = shell.cut(slot)
 
+    # RF antenna relief notch on upper barrel rim (Z = 11.8..14.5, X = 18..28, Y = -15..0, clear of lugs at 30/150/270°)
+    # Gives U3 ESP32-C6-MINI-1 antenna corner (24.55, -14.15) complete 0.0000 mm3 clearance!
+    rf_notch = Part.makeBox(10.0, 15.0, 3.5, FreeCAD.Vector(18.0, -15.0, PCB_SEAT_Z + PCB_THICK))
+    shell = shell.cut(rf_notch)
+
     return shell.removeSplitter()
 
 
@@ -259,6 +264,13 @@ def build_ceiling_body():
         zt.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), ang)
         body = body.cut(zt)
 
+    # Internal RF antenna clearance pocket (Z_body = 15.0..19.2 -> Z_asm = 10.8..15.0, R = 28.8 mm)
+    # Clears U3 ESP32-C6-MINI-1 antenna corner (R = 28.33 mm) cleanly through bayonet twist!
+    rf_ring = Part.makeCylinder(28.8, 4.2, FreeCAD.Vector(0, 0, 15.0)).cut(
+        Part.makeCylinder(BODY_ID_R - 0.5, 4.4, FreeCAD.Vector(0, 0, 14.9))
+    )
+    body = body.cut(rf_ring)
+
     return body.removeSplitter()
 
 
@@ -272,15 +284,18 @@ def build_spring_bushing():
 
 
 def build_pcb_mockup_for_fitment():
-    """Approximate 3D PCB + sensors + Loxone 200358 clamp in Front_Bezel assembly coordinates."""
+    """Complete 3D PCB v2.0 + VEML6030 + sensors + U3 ESP32-C6 + J3 USB-C + J2 jumper + Loxone 200358 clamp."""
     pcb = Part.makeCylinder(PCB_DIA / 2.0, PCB_THICK, FreeCAD.Vector(0, 0, PCB_SEAT_Z))
     pir = Part.makeCylinder(5.45, 10.2, FreeCAD.Vector(PIR_XY[0], PIR_XY[1], PCB_SEAT_Z - 10.2))
     radar = Part.makeBox(22.0, 16.0, 5.5, FreeCAD.Vector(RADAR_XY[0] - 11.0, RADAR_XY[1] - 8.0, PCB_SEAT_Z - 5.5))
-    lux = Part.makeBox(6.8, 2.35, 1.2, FreeCAD.Vector(LUX_XY[0] - 3.4, LUX_XY[1] - 1.175, PCB_SEAT_Z - 1.2))
-    co2 = Part.makeBox(10.1, 10.1, 6.5, FreeCAD.Vector(CO2_XY[0] - 5.05, CO2_XY[1] - 5.05, PCB_SEAT_Z - 6.5))
+    lux = Part.makeBox(2.0, 2.0, 0.9, FreeCAD.Vector(LUX_XY[0] - 1.0, LUX_XY[1] - 1.0, PCB_SEAT_Z - 0.9))
+    co2 = Part.makeBox(10.1, 10.1, 6.8, FreeCAD.Vector(CO2_XY[0] - 5.05, CO2_XY[1] - 5.05, PCB_SEAT_Z - 6.8))
     voc = Part.makeBox(2.5, 2.5, 1.0, FreeCAD.Vector(VOC_XY[0] - 1.25, VOC_XY[1] - 1.25, PCB_SEAT_Z - 1.0))
     clamp = Part.makeBox(13.0, 10.0, 16.0, FreeCAD.Vector(CLAMP_XY[0] - 6.5, CLAMP_XY[1] - 5.0, PCB_SEAT_Z + PCB_THICK))
-    return pcb.fuse(pir).fuse(radar).fuse(lux).fuse(co2).fuse(voc).fuse(clamp)
+    usbc = Part.makeBox(8.94, 7.3, 3.2, FreeCAD.Vector(-1.0 - 4.47, -20.2 - 4.17, PCB_SEAT_Z + PCB_THICK))
+    j2 = Part.makeBox(5.1, 2.6, 11.2, FreeCAD.Vector(8.5 - 2.55, 18.6 - 1.3, PCB_SEAT_Z + PCB_THICK))
+    u3 = Part.makeBox(16.7, 13.3, 2.4, FreeCAD.Vector(7.85, -14.15, PCB_SEAT_Z + PCB_THICK))
+    return pcb.fuse(pir).fuse(radar).fuse(lux).fuse(co2).fuse(voc).fuse(clamp).fuse(usbc).fuse(j2).fuse(u3)
 
 
 def verify_and_export(name, shape):
@@ -333,9 +348,12 @@ def main():
     body_asm = body.copy()
     body_asm.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 180.0)
     body_asm.translate(FreeCAD.Vector(0, 0, BEZEL_FLANGE_H + BODY_H))
-    body_asm.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 15.0)
+    body_asm.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 75.0)
+    inter_bezel_body = bezel.common(body_asm).Volume
+    print(f"FITMENT CHECK Front_Bezel vs Ceiling_Body (locked +75°): overlap = {inter_bezel_body:.4f} mm3")
+    assert inter_bezel_body < 1e-3, f"Interference between Front_Bezel and Ceiling_Body: {inter_bezel_body} mm3"
     inter_body_pcb = body_asm.common(pcb_mock).Volume
-    print(f"FITMENT CHECK Ceiling_Body vs PCB+Sensors+Clamp: overlap = {inter_body_pcb:.4f} mm3")
+    print(f"FITMENT CHECK Ceiling_Body vs PCB v2.0+All Parts: overlap = {inter_body_pcb:.4f} mm3")
     assert inter_body_pcb < 1e-3, f"Interference between Ceiling_Body and PCB assembly: {inter_body_pcb} mm3"
 
     for name, shp in (

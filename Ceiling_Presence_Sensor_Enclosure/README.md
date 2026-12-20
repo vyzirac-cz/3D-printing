@@ -18,7 +18,7 @@ Ultra-low-profile, 100% support-free recessed drywall (SDK) ceiling enclosure co
 
 | Project File | Nozzle | Filament | Parts Included | Verified Time | Filament Weight | Key Embedded Settings |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| [**Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf**](Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` *(non-HF ObXidian, `M862.1 P0.6 A0 F0`)* | `Prusament PETG @COREONE 0.6` | **Flat `0°`:** `Front_Bezel` + `Ceiling_Body` + `2× Bushings` | **1h 7m 39s** | **36.83 g** | `0.25mm STRUCTURAL`, `3` perimeters, `20%` infill, **`0` supports**, `210 °C` brush wipe |
+| [**Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf**](Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` *(non-HF ObXidian, `M862.1 P0.6 A0 F0`)* | `Prusament PETG @COREONE 0.6` | **Flat `0°`:** `Front_Bezel` + `Ceiling_Body` + `2× Bushings` | **1h 7m 29s** | **35.58 g** | `0.25mm STRUCTURAL`, `3` perimeters, `20%` infill, **`0` supports**, `210 °C` brush wipe |
 | [**Ceiling_Presence_Sensor_Tilt20_PETG_COREONE_06.3mf**](Ceiling_Presence_Sensor_Tilt20_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` *(non-HF ObXidian, `M862.1 P0.6 A0 F0`)* | `Prusament PETG @COREONE 0.6` | **True Snap-Fit `20°` Spherical Eyeball:** `Tilt20_Ring` + `Tilt20_Cradle` + `Ceiling_Body` + `2× Bushings` | **1h 14m 34s** | **39.22 g** | `0.25mm STRUCTURAL`, `3` perimeters, `20%` infill, **`0` supports**, `210 °C` brush wipe |
 
 > **Important:** Open the `.3mf` in PrusaSlicer via **File → Open Project (`Ctrl+O`)** (or choose **Open as project** on drag-and-drop) — never **Import / Add geometry only**.
