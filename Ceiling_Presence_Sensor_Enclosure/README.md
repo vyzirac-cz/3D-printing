@@ -18,7 +18,8 @@ Ultra-low-profile, 100% support-free recessed drywall (SDK) ceiling enclosure co
 
 | Project File | Nozzle | Filament | Parts Included | Verified Time | Filament Weight | Key Embedded Settings |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| [**Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf**](Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` *(non-HF ObXidian, `M862.1 P0.6 A0 F0`)* | `Prusament PETG @COREONE 0.6` | `Front_Bezel` + `Ceiling_Body` + `2× Spring_Bushing_PR7050` | **1h 7m 41s** | **36.88 g** | `0.25mm STRUCTURAL`, `3` perimeters, `20%` infill, **`0` supports**, custom `210 °C` 5-pass brush wipe |
+| [**Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf**](Ceiling_Presence_Sensor_Enclosure_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` *(non-HF ObXidian, `M862.1 P0.6 A0 F0`)* | `Prusament PETG @COREONE 0.6` | **Flat `0°`:** `Front_Bezel` + `Ceiling_Body` + `2× Bushings` | **1h 7m 39s** | **36.83 g** | `0.25mm STRUCTURAL`, `3` perimeters, `20%` infill, **`0` supports**, `210 °C` brush wipe |
+| [**Ceiling_Presence_Sensor_Tilt20_PETG_COREONE_06.3mf**](Ceiling_Presence_Sensor_Tilt20_PETG_COREONE_06.3mf) | `Prusa CORE One 0.6 nozzle` *(non-HF ObXidian, `M862.1 P0.6 A0 F0`)* | `Prusament PETG @COREONE 0.6` | **Corner `20°` Eyeball:** `Tilt20_Ring` + `Tilt20_Cradle` + `Ceiling_Body` + `2× Bushings` | **1h 19m 01s** | **42.81 g** | `0.25mm STRUCTURAL`, `3` perimeters, `20%` infill, **`0` supports**, `210 °C` brush wipe |
 
 > **Important:** Open the `.3mf` in PrusaSlicer via **File → Open Project (`Ctrl+O`)** (or choose **Open as project** on drag-and-drop) — never **Import / Add geometry only**.
 
@@ -30,7 +31,8 @@ Ultra-low-profile, 100% support-free recessed drywall (SDK) ceiling enclosure co
   - [`stl/Front_Bezel.stl`](stl/Front_Bezel.stl) — `90.00 × 90.00 × 14.50 mm` (`22.14 cm³`), exact `Ø 90 mm` match to Philips downlights, printed room-face down at `Z = 0`.
   - [`stl/Ceiling_Body.stl`](stl/Ceiling_Body.stl) — `61.60 × 59.60 × 26.00 mm` (`Ø 67.42 mm` max circumscribed, `11.82 cm³`), drops cleanly into **`Ø 70 mm`** SDK cutouts with 2× double-ear steel spring saddles (`21.0 mm` gap, `M3` pivot bore).
   - [`stl/Spring_Bushing_PR7050.stl`](stl/Spring_Bushing_PR7050.stl) — `Ø 9.4 × 20.4 mm` (`1.23 cm³`, print `2×`), centers the `Ø 10 mm` steel spring coil on an `M3 × 30 mm` screw (omit if using narrow `Ø 4–5 mm` salvaged Philips springs).
-- **Exact NURBS STEP:** [`step/Front_Bezel.step`](step/Front_Bezel.step) · [`step/Ceiling_Body.step`](step/Ceiling_Body.step) · [`step/Spring_Bushing_PR7050.step`](step/Spring_Bushing_PR7050.step)
+  - [`stl/Front_Bezel_Tilt20_Ring.stl`](stl/Front_Bezel_Tilt20_Ring.stl) + [`stl/Tilt20_PCB_Cradle.stl`](stl/Tilt20_PCB_Cradle.stl) — **`20°` Tilted Eyeball Variant** for corner-by-door rooms (`Pokoj 104/105`, `3.47 × 4.01 m`, `H = 2.50 m`), both printed flat on `Z = 0` with `0` supports; drops into the exact same `Ceiling_Body`!
+- **Exact NURBS STEP:** [`step/Front_Bezel.step`](step/Front_Bezel.step) · [`step/Ceiling_Body.step`](step/Ceiling_Body.step) · [`step/Spring_Bushing_PR7050.step`](step/Spring_Bushing_PR7050.step) · [`step/Front_Bezel_Tilt20_Ring.step`](step/Front_Bezel_Tilt20_Ring.step) · [`step/Tilt20_PCB_Cradle.step`](step/Tilt20_PCB_Cradle.step)
 - **Engineering Assembly & Airflow Drawing (PDF):** [`Assembly_Guide.pdf`](Assembly_Guide.pdf) *(2-page A4 vector cross-section, airflow/thermal separation diagram, and exact mm PCB-to-Bezel sensor alignment map)*
 - **Parametric FreeCAD Source:** [`cad/build_enclosure.py`](cad/build_enclosure.py) · [`cad/ceiling_enclosure.FCStd`](cad/ceiling_enclosure.FCStd)
 
