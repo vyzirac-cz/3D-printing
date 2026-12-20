@@ -253,35 +253,44 @@ def build_ceiling_body():
 
 
 def build_sdk_spring_clip():
-    """Build Part 3: SDK_Spring_Clip (printed FLAT at Z=0, print 2x!).
+    """Build Part 3: SDK_Spring_Clip — Bidirectional 35° Cam-Ski Bow Spring (printed FLAT at Z=0, print 2x!).
 
-    Continuous XY-plane PETG perimeters along the hairpin leaf spring ->
-    folds inside Ø 78 mm for Ø 80 mm cutout insertion, springs open to Ø 106 mm (+13 mm per side)
-    behind 9–18 mm SDK drywall just like Philips LED downlight springs!
+    Zero fishhooks! Smooth 30° upper entry ramp + rounded Ø 89 mm detent crest + 35° lower release ramp:
+    - Push UP into Ø 80 mm SDK hole -> upper 30° ramp compresses bow smoothly inside Ø 79 mm, then snaps open.
+    - Pull DOWN to remove -> lower 35° ramp cams bow smoothly inward and glides out without damaging drywall!
+    - Printed FLAT on Z=0 so continuous XY PETG perimeters run along the entire flexing bow (zero Z-snap).
     """
+    # Coordinate mapping in Ceiling_Body (0° socket, BODY_OD_R=38.8, pocket inner wall X=0 -> R=35.2 mm):
+    #   clip X -> radial outward (X=3.6 is barrel outer surface R=38.8 mm; X=9.3 -> R=44.5 mm -> Ø 89 mm span!)
+    #   clip Y -> Ceiling_Body Z axis (Y=0 sits at Z_body=2.2 mm [ceiling cavity side],
+    #             Y=+21 sits at Z_body=23.2 mm [drywall / bezel side]; 12.5 mm SDK back sits around Y=11..13)
+    #   clip Z -> tangential width (foot Z=0..8.2 locks in 8.8 mm T-slot; ski bow Z=0..4.8 passes through 5.2 mm slit)
     foot = Part.makeBox(2.5, 13.5, 8.2, FreeCAD.Vector(0.0, 0.0, 0.0))
+
     arm_h = 4.8
-    # X=0 sits at R = BODY_OD_R - 3.6 = 35.2 mm -> outer tip X=18.5 reaches R = 53.7 mm (Ø 107.4 mm span!)
-    outer_pts = [
-        FreeCAD.Vector(2.2, 2.0, 0.0),
-        FreeCAD.Vector(4.5, 2.0, 0.0),
-        FreeCAD.Vector(6.0, -7.5, 0.0),
-        FreeCAD.Vector(9.5, -11.5, 0.0),
-        FreeCAD.Vector(14.5, -9.5, 0.0),
-        FreeCAD.Vector(18.5, 3.0, 0.0),
-        FreeCAD.Vector(18.0, 12.0, 0.0),
-        FreeCAD.Vector(14.5, 16.0, 0.0),
-        FreeCAD.Vector(12.8, 14.8, 0.0),
-        FreeCAD.Vector(15.8, 11.2, 0.0),
-        FreeCAD.Vector(16.2, 3.2, 0.0),
-        FreeCAD.Vector(12.8, -7.8, 0.0),
-        FreeCAD.Vector(9.6, -9.2, 0.0),
-        FreeCAD.Vector(7.8, -6.5, 0.0),
-        FreeCAD.Vector(6.5, 4.2, 0.0),
-        FreeCAD.Vector(2.2, 4.2, 0.0),
-        FreeCAD.Vector(2.2, 2.0, 0.0),
+    # Smooth bidirectional bow-spring ("lyžina"):
+    # Anchored at top of foot (Y=1.5..4.0), sweeps outward along 30° entry ramp to crest (X=9.3, Y=11.0),
+    # then tapers back INWARD along 35° release ramp to free sliding tip (X=3.6, Y=21.0) flush with barrel!
+    # Because the free tip sits inside the barrel radius (X=3.6 -> R=38.8 mm < 40 mm hole),
+    # pulling down ALWAYS hits the smooth 35° ramp first and NEVER catches drywall!
+    bow_pts = [
+        FreeCAD.Vector(2.2, 1.5, 0.0),
+        FreeCAD.Vector(4.4, 1.5, 0.0),    # Neck exiting barrel (R=39.6)
+        FreeCAD.Vector(9.6, 7.8, 0.0),    # 33° upper entry ramp
+        FreeCAD.Vector(11.2, 10.2, 0.0),  # Smooth rounded detent crest (R=46.4 -> Ø 92.8 mm span!)
+        FreeCAD.Vector(11.2, 12.2, 0.0),  # Broad gentle contact flat behind 12.5 mm SDK
+        FreeCAD.Vector(9.4, 15.2, 0.0),   # 35° lower release ramp (cams inward on pull-down!)
+        FreeCAD.Vector(4.2, 21.0, 0.0),   # Smoothly tucked release ski-tip (R=39.4 < Ø 80 mm hole!)
+        FreeCAD.Vector(2.7, 20.0, 0.0),   # Inner edge of 1.9 mm flexing PETG leaf
+        FreeCAD.Vector(7.6, 14.4, 0.0),
+        FreeCAD.Vector(9.2, 11.9, 0.0),
+        FreeCAD.Vector(9.2, 10.5, 0.0),
+        FreeCAD.Vector(7.8, 8.4, 0.0),
+        FreeCAD.Vector(3.8, 3.8, 0.0),
+        FreeCAD.Vector(2.2, 3.8, 0.0),
+        FreeCAD.Vector(2.2, 1.5, 0.0),
     ]
-    arm = Part.Face(Part.makePolygon(outer_pts)).extrude(FreeCAD.Vector(0, 0, arm_h))
+    arm = Part.Face(Part.makePolygon(bow_pts)).extrude(FreeCAD.Vector(0, 0, arm_h))
     return foot.fuse(arm).removeSplitter()
 
 
