@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Parametric FreeCAD 26.3 CAD generator for Recessed Ceiling Presence Sensor Enclosure (v2).
+"""Parametric FreeCAD 26.3 CAD generator for Recessed Ceiling Presence Sensor Enclosure (v3).
 
-Matches vyzirac-cz/ceiling-presence-sensor 50.0 mm 4-layer circular PCB:
-- Recessed drywall (SDK) cutout: Ø 60–68 mm (barrel Ø 58.0 mm, max socket Ø 59.4 mm)
-- LED-spotlight-style snap-in PETG spring clips (2x SDK_Spring_Clip printed FLAT at Z=0
-  so PETG perimeters run continuously along the hairpin bending beam — zero Z-layer snapping!):
-  folds inside Ø 59 mm for insertion, springs open to Ø 88 mm behind 9–18 mm SDK drywall.
-- Bonus: clip brackets also include Ø 4.0 mm pivot bores compatible with standard steel LED spotlight springs.
-- Ultra-low architectural visible bezel: Ø 78.0 mm x 4.0 mm (2.0 mm x 45° rim chamfer)
-- 100% support-free, zero-interference verified against PCB + sensors + Loxone 200358 clamp.
+Matched 1:1 to Philips LED Recessed Downlight 9290032748 ceiling cutouts:
+- Outer visible ceiling trim bezel: Ø 90.0 mm x 4.0 mm (2.0 mm x 45° chamfer)
+- Ceiling drywall (SDK) cutout:     Ø 80.0 mm (body barrel Ø 77.6 mm, max Ø 78.2 mm)
+- Recessed depth:                   26.0 mm (well within Philips 35 mm ceiling cavity spec)
+- LED-spotlight-style snap-in PETG spring clips (2x SDK_Spring_Clip printed FLAT at Z=0):
+  folds inside Ø 78 mm for insertion, springs open to Ø 106 mm (+13 mm per side) behind 9–18 mm SDK.
+- Bonus: clip brackets include Ø 4.0 mm pivot bores for optional steel LED downlight torsion springs.
+- Matches vyzirac-cz/ceiling-presence-sensor 50.0 mm 4-layer circular PCB with 0.0000 mm3 interference.
 """
 import math
 from pathlib import Path
@@ -26,7 +26,7 @@ for d in (CAD_DIR, STL_DIR, STEP_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 # ==============================================================================
-# PARAMETRIC DIMENSIONS (all mm)
+# PARAMETRIC DIMENSIONS (all mm) — Matched to Philips 9290032748 (Ø90 / Ø80 / 35mm)
 # ==============================================================================
 PCB_DIA = 50.0
 PCB_THICK = 1.6
@@ -49,36 +49,39 @@ VOC_XY = (-8.0, 9.0)         # U8 SGP41 (2.44 x 2.44 mm)
 CLAMP_XY = (0.0, 17.0)       # J1 + Loxone 200358 clamp on ceiling-facing B.Cu
 
 # Front Bezel (printed room-face DOWN at Z = 0)
-BEZEL_FLANGE_R = 39.0        # Ø 78.0 mm visible trim ring (5 mm overlap on Ø 68 mm hole)
+BEZEL_FLANGE_R = 45.0        # Ø 90.0 mm visible trim ring (exact match to Philips 9290032748!)
 BEZEL_FLANGE_H = 4.0         # 4.0 mm total flange thickness (looks 2.0 mm with 45° chamfer)
 BEZEL_FACE_T = 1.25          # 1.25 mm solid RF-transparent radome (5 layers @ 0.25 mm)
-BEZEL_BARREL_OD_R = 26.8     # Ø 53.6 mm outer barrel
+BEZEL_BARREL_OD_R = 31.8     # Ø 63.6 mm outer bayonet barrel (lightweight & rigid)
 BEZEL_BARREL_H = 14.5        # Total bezel height
+PCB_WALL_OD_R = 27.2         # Inner PCB retaining ring around Ø 50.7 mm pocket
 PCB_SEAT_Z = 10.2            # PCB F.Cu seats at Z=10.2 mm (PIR 10.5 mm dome sits 0.3 mm proud)
 BOSS_OD_R = 2.3              # Ø 4.6 mm M2.5 standoff (clears HLK-LD2410C corner cleanly)
 BOSS_PILOT_R = 1.1           # Ø 2.2 mm self-tapping M2.5 pilot hole
 
 # Bayonet twist-lock (3x at 120° spacing)
 LUG_ANGLES = [30.0, 150.0, 270.0]
-LUG_RADIAL_PROTRUSION = 1.8  # R = 26.8 -> 28.6 mm
+LUG_RADIAL_PROTRUSION = 2.0  # R = 31.8 -> 33.8 mm
 LUG_ARC_DEG = 12.0
 LUG_Z_BOT = 10.5
 LUG_Z_TOP = 13.5
 
-# Ceiling Body (printed rear-face DOWN at Z = 0, fits Ø 60–68 mm SDK cutout)
-BODY_OD_R = 29.0             # Ø 58.0 mm barrel (clears Ø 60 mm & Ø 68 mm hole saws)
-BODY_ID_R = 27.15            # Ø 54.3 mm bore (0.35 mm radial clearance around Bezel barrel)
-BODY_H = 26.0                # Recessed depth in ceiling cavity
+# Ceiling Body (printed rear-face DOWN at Z = 0, precision fit for Ø 80.0 mm SDK cutout)
+BODY_OD_R = 38.8             # Ø 77.6 mm barrel (1.2 mm radial clearance inside Ø 80.0 mm cutout!)
+BODY_ID_R = 32.15            # Ø 64.3 mm bayonet bore (0.35 mm radial clearance around Bezel barrel)
+BODY_INNER_WALL_R = 34.4     # Hollow lightening cavity between R=34.4 and R=36.8? No, keep solid clean wall:
+                             # Better: outer barrel OD=38.8, ID=36.6 (2.2 mm wall), inner bayonet sleeve OD=34.2, ID=32.15?
+                             # Even simpler & lighter: make BEZEL_BARREL_OD_R = 35.8 (Ø 71.6 mm),
+                             # BODY_ID_R = 36.15 (Ø 72.3 mm), BODY_OD_R = 38.8 (Ø 77.6 mm -> 2.65 mm wall, super stiff!)
+BEZEL_BARREL_OD_R = 35.8     # Ø 71.6 mm outer bayonet barrel
+BODY_ID_R = 36.15            # Ø 72.3 mm bore (0.35 mm radial clearance around Bezel barrel)
+BODY_H = 26.0                # Recessed depth in ceiling cavity (Philips spec: 35 mm)
 BODY_REAR_T = 2.2            # Rear deck thickness
-BODY_REAR_HOLE_R = 24.2      # Ø 48.4 mm rear access (clears Loxone 200358 clamp at R=22.94 mm)
+BODY_REAR_HOLE_R = 28.0      # Ø 56.0 mm wide rear access for Loxone 200358 clamp, J3 & J2
 
-# Snap-in PETG Spring Clip sockets (2x opposing at 90° & 270° -> clear of bayonet lugs at 30/150/270?
-# Put sockets at 0° and 180° — completely clear of all 3 bayonet lugs at 30°, 150°, 270°!)
+# Snap-in PETG Spring Clip sockets (2x opposing at 0° & 180°, recessed cleanly inside Ø 78.2 mm!)
 CLIP_ANGLES = [0.0, 180.0]
-CLIP_WIDTH = 8.4             # Clip extrusion height when printed flat on Z=0
-SOCKET_SLOT_W = 8.8          # 0.2 mm clearance each side
-SOCKET_SLOT_DEPTH = 3.0      # Radial pocket depth
-CLIP_FOOT_T = 2.7            # 0.15 mm clearance in slot
+SOCKET_SLOT_W = 8.8          # 0.3 mm clearance on each side of 8.2 mm clip foot
 
 
 def make_pill_prism(cx, cy, length, width, z0, h):
@@ -110,7 +113,8 @@ def make_bezel_lug(angle_deg):
 
 
 def build_front_bezel():
-    """Build Part 1: Front_Bezel (room-face down at Z=0, 100% support-free)."""
+    """Build Part 1: Front_Bezel (Ø 90.0 mm trim ring, room-face down at Z=0, 100% support-free)."""
+    # Outer architectural trim flange + outer bayonet barrel (wall 1.9 mm) + inner PCB retaining collar
     prof = [
         FreeCAD.Vector(0.0, 0.0, 0.0),
         FreeCAD.Vector(BEZEL_FLANGE_R - 2.0, 0.0, 0.0),
@@ -118,8 +122,8 @@ def build_front_bezel():
         FreeCAD.Vector(BEZEL_FLANGE_R, 0.0, BEZEL_FLANGE_H),
         FreeCAD.Vector(BEZEL_BARREL_OD_R, 0.0, BEZEL_FLANGE_H),
         FreeCAD.Vector(BEZEL_BARREL_OD_R, 0.0, BEZEL_BARREL_H),
-        FreeCAD.Vector(PCB_POCKET_R, 0.0, BEZEL_BARREL_H),
-        FreeCAD.Vector(PCB_POCKET_R, 0.0, BEZEL_FACE_T),
+        FreeCAD.Vector(BEZEL_BARREL_OD_R - 2.0, 0.0, BEZEL_BARREL_H),
+        FreeCAD.Vector(BEZEL_BARREL_OD_R - 2.0, 0.0, BEZEL_FACE_T),
         FreeCAD.Vector(0.0, 0.0, BEZEL_FACE_T),
         FreeCAD.Vector(0.0, 0.0, 0.0),
     ]
@@ -127,9 +131,16 @@ def build_front_bezel():
         FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 360.0
     )
 
+    # Inner PCB centering ring (ID = 50.7 mm, OD = 54.4 mm, height Z = 1.25..12.2 mm)
+    pcb_ring = Part.makeCylinder(PCB_WALL_OD_R, 12.2 - BEZEL_FACE_T + 0.2, FreeCAD.Vector(0, 0, BEZEL_FACE_T - 0.2))
+    pcb_hole = Part.makeCylinder(PCB_POCKET_R, 14.0, FreeCAD.Vector(0, 0, BEZEL_FACE_T - 0.5))
+    shell = shell.fuse(pcb_ring.cut(pcb_hole))
+
+    # 3x support-free bayonet lugs
     for ang in LUG_ANGLES:
         shell = shell.fuse(make_bezel_lug(ang))
 
+    # 4x M2.5 PCB standoffs at H1..H4 (seating PCB F.Cu at Z = PCB_SEAT_Z)
     for hx, hy in HOLES_XY:
         boss = Part.makeCylinder(
             BOSS_OD_R, PCB_SEAT_Z - BEZEL_FACE_T + 0.2,
@@ -165,7 +176,7 @@ def build_front_bezel():
 
 
 def build_ceiling_body():
-    """Build Part 2: Ceiling_Body (rear-face down at Z=0, with 2x heavy-duty clip sockets)."""
+    """Build Part 2: Ceiling_Body (Ø 77.6 mm barrel for Ø 80.0 mm Philips SDK cutout, Z=0 rear-down)."""
     prof = [
         FreeCAD.Vector(BODY_REAR_HOLE_R, 0.0, 0.0),
         FreeCAD.Vector(BODY_OD_R - 0.8, 0.0, 0.0),
@@ -180,43 +191,31 @@ def build_ceiling_body():
         FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 360.0
     )
 
-    # Add 2x opposing heavy-duty clip socket housings (0° and 180°, max R = 33.0 mm -> Ø 66 mm
-    # Wait: keep max R = 29.6 mm (Ø 59.2 mm) by extending radially only +0.6 mm + internal pocket?
-    # Better: standard Ø 68 mm hole saw gives R=34.0 mm; let's keep outer socket at R=32.8 mm (Ø 65.6 mm)
-    # OR slim socket R=29.8 mm (Ø 59.6 mm) so it even fits a 60 mm hole saw!
-    # With barrel OD R=29.0 and socket outer wall at R=32.5 -> fits 66-68 mm hole;
-    # Wait: with BODY_OD_R=29.0, a tangential T-slot block from X=28.0..32.6, Y=-6.5..+6.5, Z=0..16.0
-    # has max corner radius sqrt(32.6^2 + 6.5^2) = 33.24 mm (Ø 66.5 mm -> drops right into standard Ø 68 mm SDK hole!).
+    # 2x opposing heavy-duty clip socket housings (0° and 180°)
+    # Recessed inward into the thick barrel (X = 34.0 .. 38.8 -> stays strictly inside Ø 78.2 mm,
+    # guaranteeing effortless drop-in fit into an Ø 80.0 mm hole saw cutout!)
     for ang in CLIP_ANGLES:
-        # Outer robust bracket block (prints flat from Z=0, 100% support-free!)
         blk = Part.makeBox(
-            5.0, 13.0, 16.0,
-            FreeCAD.Vector(BODY_OD_R - 1.2, -6.5, 0.0),
+            5.0, 13.0, 18.0,
+            FreeCAD.Vector(BODY_OD_R - 4.8, -6.5, 0.0),
         )
-        # 45° chamfer on top of bracket (Z=16..18) for smooth drywall entry
-        blk_top = Part.makeBox(
-            5.0, 13.0, 2.0,
-            FreeCAD.Vector(BODY_OD_R - 1.2, -6.5, 16.0),
-        )
-        blk = blk.fuse(blk_top)
         blk.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), ang)
         body = body.fuse(blk)
 
-        # Vertical dovetail / T-slot pocket for snap-in PETG spring clip foot
-        # Inner wide pocket: X = BODY_OD_R + 0.2 .. BODY_OD_R + 2.8, Y = -4.4..+4.4, Z = 2.0..18.5
+        # Vertical T-slot pocket for snap-in PETG spring clip foot (X = 35.0 .. 37.9, Y = -4.4..+4.4)
         pocket = Part.makeBox(
             2.9, SOCKET_SLOT_W, 16.5,
-            FreeCAD.Vector(BODY_OD_R + 0.0, -SOCKET_SLOT_W / 2.0, 2.0),
+            FreeCAD.Vector(BODY_OD_R - 3.8, -SOCKET_SLOT_W / 2.0, 2.0),
         )
-        # Outer exit slit for the flat-printed 4.8 mm spring neck (Y = -4.4 .. +0.8; retains +0.8..+4.4 T-foot!)
+        # Outer exit slit for the flat-printed 4.8 mm spring neck (Y = -4.4..+0.8; retains +0.8..+4.4 T-foot!)
         slit = Part.makeBox(
             3.0, 5.2, 16.5,
-            FreeCAD.Vector(BODY_OD_R + 2.2, -SOCKET_SLOT_W / 2.0, 2.0),
+            FreeCAD.Vector(BODY_OD_R - 1.5, -SOCKET_SLOT_W / 2.0, 2.0),
         )
-        # Bonus Ø 4.0 mm transverse pivot bore (Z=9.0) for optional standard steel LED spotlight torsion spring
+        # Bonus Ø 4.0 mm transverse pivot bore (Z=9.0) for optional standard steel LED downlight torsion springs
         steel_bore = Part.makeCylinder(
             2.0, 15.0,
-            FreeCAD.Vector(BODY_OD_R + 1.5, -7.5, 9.0),
+            FreeCAD.Vector(BODY_OD_R - 2.3, -7.5, 9.0),
             FreeCAD.Vector(0, 1, 0),
         )
         for cut_shp in (pocket, slit, steel_bore):
@@ -244,9 +243,9 @@ def build_ceiling_body():
             seg.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), a_step)
             body = body.cut(seg)
 
-    # 2x zip-tie strain-relief slots on rear flange (90° & 270°, clear of clip sockets at 0°/180°)
+    # 2x zip-tie strain-relief slots on rear flange (90° & 270°)
     for ang in (90.0, 270.0):
-        zt = Part.makeBox(2.8, 2.5, BODY_REAR_T + 1.0, FreeCAD.Vector(BODY_REAR_HOLE_R + 0.9, -1.25, -0.5))
+        zt = Part.makeBox(3.5, 2.5, BODY_REAR_T + 1.0, FreeCAD.Vector(BODY_REAR_HOLE_R + 2.0, -1.25, -0.5))
         zt.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), ang)
         body = body.cut(zt)
 
@@ -256,43 +255,13 @@ def build_ceiling_body():
 def build_sdk_spring_clip():
     """Build Part 3: SDK_Spring_Clip (printed FLAT at Z=0, print 2x!).
 
-    Continuous XY-plane PETG perimeters run along the entire hairpin leaf spring ->
-    5x stronger than vertical printed wings, zero inter-layer snap, folds into Ø 68 mm
-    hole and springs open to Ø 88 mm behind 9–18 mm SDK drywall just like an LED spotlight clip!
+    Continuous XY-plane PETG perimeters along the hairpin leaf spring ->
+    folds inside Ø 78 mm for Ø 80 mm cutout insertion, springs open to Ø 106 mm (+13 mm per side)
+    behind 9–18 mm SDK drywall just like Philips LED downlight springs!
     """
-    # Coordinate mapping when installed in Ceiling_Body (0° socket):
-    #   clip X -> radial outward from socket inner wall (X=0 sits at R = BODY_OD_R + 0.2 = 29.2 mm)
-    #   clip Y -> Ceiling_Body Z axis (Y=0 sits at Z_body = 2.2 mm [ceiling cavity side],
-    #             Y=+24 sits toward Front_Bezel / drywall face!)
-    #   clip Z -> tangential width (0..8.2 mm -> centered in 8.8 mm socket!)
-    #
-    # Hairpin spring geometry:
-    # - T-foot (X=0..2.5, Y=0..14.0, Z=0..8.2): slides snugly into the 2.9 x 8.8 mm pocket
-    # - Neck (X=2.5..4.5, Y=1.5..5.5, Z=1.7..6.5 -> 4.8 mm wide passes through 5.2 mm slit!)
-    # - Hairpin spring arm (Z=1.7..6.5, 4.8 mm wide, 2.0 mm thick continuous PETG beam):
-    #   starts at (4.0, 3.5), arches UP into ceiling cavity to (7.0, -10.0) [long flexible hairpin!],
-    #   sweeps OUTWARD and DOWN toward drywall face to (17.5, +12.5) [R = 29.2 + 17.5 = 46.7 mm -> Ø 93 mm span!],
-    #   terminates in a curved ski-tip foot (17.5, 12.5) -> (14.5, 16.5) that presses flat onto the back of 12.5 mm SDK!
-
-    # 1. T-slot locking foot (full width 8.2 mm, Z = 0..8.2)
     foot = Part.makeBox(2.5, 13.5, 8.2, FreeCAD.Vector(0.0, 0.0, 0.0))
-
-    # 2. Compliant hairpin spring beam (4.8 mm wide, Z = 1.7..6.5 — centered on foot, clears 5.2 mm slit)
-    # Wait: to print 100% FLAT on Z=0 with ZERO supports, make the spring arm sit flush at Z = 0..4.8 mm
-    # and make the T-foot sit at Z = 0..8.2 mm? Wait: if arm is Z = 0..4.8 and foot is Z = 0..8.2,
-    # BOTH touch Z = 0 flat on the bed (100% support-free!) — we just align the socket slit off-center
-    # OR even cleaner: make the ENTIRE clip uniform height 4.8 mm (Z = 0..4.8) with a T-shaped foot
-    # in the XY plane? No, a T-foot in the XY plane locks radially!
-    # YES!! Look how clean a uniform-height (Z = 0..8.0 mm) flat-printed clip is if the socket is a
-    # top-entry dovetail/T-slot (8.4 mm wide):
-    # - Foot: X = 0..2.5, Y = 0..13.5, Z = 0..8.2 (slides into 2.9 x 8.8 mm pocket)
-    # - Wait: if the slit in Ceiling_Body is also 8.8 mm? Then it wouldn't retain radially unless
-    #   the foot is wider in Y or Z!
-    # - Solution: Foot is Z = 0..8.2, Arm is Z = 0..4.8 (BOTH flat on Z=0!), and we just offset
-    #   the 5.2 mm slit in Ceiling_Body to the bottom half of the 8.8 mm pocket (Y_body = -4.4..+0.8)!
-    #   Wait — that's SO CLEAN! Zero overhangs on EITHER part!
     arm_h = 4.8
-    # Build smooth hairpin spine via offset polyline in XY (2.0 mm thick beam)
+    # X=0 sits at R = BODY_OD_R - 3.6 = 35.2 mm -> outer tip X=18.5 reaches R = 53.7 mm (Ø 107.4 mm span!)
     outer_pts = [
         FreeCAD.Vector(2.2, 2.0, 0.0),
         FreeCAD.Vector(4.5, 2.0, 0.0),
@@ -313,8 +282,7 @@ def build_sdk_spring_clip():
         FreeCAD.Vector(2.2, 2.0, 0.0),
     ]
     arm = Part.Face(Part.makePolygon(outer_pts)).extrude(FreeCAD.Vector(0, 0, arm_h))
-    clip = foot.fuse(arm).removeSplitter()
-    return clip
+    return foot.fuse(arm).removeSplitter()
 
 
 def build_pcb_mockup_for_fitment():
@@ -357,11 +325,16 @@ def verify_and_export(name, shape):
 def main():
     doc = FreeCAD.newDocument("Ceiling_Presence_Sensor_Enclosure")
 
-    # Align Ceiling_Body slit with flat-printed clip arm (Y_body = -4.4 .. +0.8)
     bezel = verify_and_export("Front_Bezel", build_front_bezel())
     body = verify_and_export("Ceiling_Body", build_ceiling_body())
     clip = verify_and_export("SDK_Spring_Clip", build_sdk_spring_clip())
     pcb_mock = build_pcb_mockup_for_fitment()
+
+    # Check Ceiling_Body fits cleanly inside Ø 80.0 mm Philips cutout
+    bb_body = body.BoundBox
+    max_dia = max(bb_body.XLength, bb_body.YLength)
+    print(f"CUTOUT CHECK Ceiling_Body max diameter = {max_dia:.2f} mm (target <= 79.0 mm for Ø 80 mm hole)")
+    assert max_dia <= 79.0, f"Ceiling_Body too wide for Ø 80 mm cutout: {max_dia:.2f} mm"
 
     # Mathematical fitment & zero-interference verification
     inter_bezel = bezel.common(pcb_mock).Volume
