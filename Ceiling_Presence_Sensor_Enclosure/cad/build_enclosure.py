@@ -39,9 +39,9 @@ HOLES_XY = [
     for a in H_ANGLES_DEG
 ]
 
-PIR_XY = (-15.5, -6.5)       # U4 EKMC1603111 (Ø11.0 mm, height 10.5 mm above PCB)
+PIR_XY = (-15.5, -6.5)       # U4 EKMC1601111 (Ø11.0 mm base x 1.4 mm + Ø9.5 mm dome x 13.0 mm)
 RADAR_XY = (1.0, -7.5)       # U5 HLK-LD2410C (22 x 16 x 5.5 mm, behind 1.25 mm RF radome)
-LUX_XY = (-1.5, -21.8)       # U6 VEML7700-TT (6.8 x 2.35 mm)
+LUX_XY = (-1.5, -21.8)       # U6 VEML6030 Top-View (2.0 x 2.0 x 0.87 mm)
 CO2_XY = (11.0, 8.5)         # U7 SCD41 (10.1 x 10.1 x 6.5 mm)
 VOC_XY = (-8.0, 9.0)         # U8 SGP41 (2.44 x 2.44 mm)
 CLAMP_XY = (0.0, 17.0)       # J1 + Loxone 200358 clamp on ceiling-facing B.Cu

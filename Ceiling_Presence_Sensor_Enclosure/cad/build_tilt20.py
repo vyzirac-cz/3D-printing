@@ -53,7 +53,7 @@ R_BALL = 25.25               # Convex spherical eyeball radius (0.20 mm uniform 
 # PCB local coordinates (matching build_pcb.py px - 100, py - 100)
 H_ANGLES_DEG = [-115.0, -52.0, 152.0, 22.0]
 HOLES_XY = [(22.0 * math.cos(math.radians(a)), 22.0 * math.sin(math.radians(a))) for a in H_ANGLES_DEG]
-PIR_XY = (-15.5, -6.5)       # U4 EKMC1603111 (Ø11.0 mm, height 10.2 mm)
+PIR_XY = (-15.5, -6.5)       # U4 EKMC1601111 (Ø11.0 mm base x 1.4 mm + Ø9.5 mm dome x 13.0 mm)
 RADAR_XY = (1.0, -7.5)       # U5 HLK-LD2410C (22 x 16 x 5.5 mm)
 LUX_XY = (-1.5, -21.8)       # U6 VEML6030 Top-View (2.0 x 2.0 x 0.87 mm!)
 CO2_XY = (11.0, 8.5)         # U7 SCD41 (10.1 x 10.1 x 6.8 mm)
@@ -186,7 +186,7 @@ def build_tilt20_cradle():
         pilot = Part.makeCylinder(BOSS_PILOT_R, PCB_SEAT_Z - 2.2 + 0.5, FreeCAD.Vector(hx, hy, 2.2))
         cradle = cradle.cut(pilot)
 
-    # PIR aperture (U4 EKMC1603111, Ø 11.6 mm + 0.7 mm x 45° bevel)
+    # PIR aperture (U4 EKMC1601111, Ø 11.6 mm + 0.7 mm x 45° bevel)
     pir_r = 5.8
     cradle = cradle.cut(Part.makeCylinder(pir_r, CRADLE_FACE_T + 2.0, FreeCAD.Vector(PIR_XY[0], PIR_XY[1], -0.5)))
     cradle = cradle.cut(Part.makeCone(pir_r + 0.7, pir_r, 0.7, FreeCAD.Vector(PIR_XY[0], PIR_XY[1], 0.0)))
