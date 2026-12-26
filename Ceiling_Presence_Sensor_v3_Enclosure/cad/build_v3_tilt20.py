@@ -68,7 +68,7 @@ BAYONET_LOCK_DEG = 17.5              # PR4540 springs sit at 17.5° and 197.5° 
 
 # Spherical Ball-and-Socket Eyeball ('20° Balón')
 TILT_DEG = 20.0
-CLOCK_Z_DEG = 107.5                  # Perpendicular to 17.5° / 197.5° steel springs (max RF dist!)
+CLOCK_Z_DEG = 0.0                    # Strictly perpendicular to +90.0° PR4540 steel U-bridge!
 R_SOCKET = 25.75                     # 1.35 mm barrel wall at equator
 R_BALL = 25.55                       # 0.20 mm uniform radial ball-socket clearance
 Z_LOCAL_SPHERE = 10.60               # Overhang at Z=0: arcsin(10.60/25.55) = 24.5° << 45°
@@ -325,24 +325,28 @@ def main():
         FreeCAD.Vector(RADAR_X0, RADAR_Y0, RADAR_Z0),
     )
 
+    # Assembled Ceiling_Body_v3 (bayonet-rim DOWN -> translate Z+4.0 & rotate Z+17.5°)
     body = Part.read(str(BODY_STEP_PATH))
     body_asm = body.copy()
-    body_asm.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 180.0)
-    body_asm.translate(FreeCAD.Vector(0.0, 0.0, 32.0))
+    body_asm.translate(FreeCAD.Vector(0.0, 0.0, BEZEL_FLANGE_H))
     body_asm.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), BAYONET_LOCK_DEG)
 
-    # PR4540 (45 mm, Bohemia-Design p-10298) steel torsion spring coils + M3×30 pivot bolts
-    springs = []
-    for ang in (0.0, 180.0):
-        coil = Part.makeCylinder(6.25, 20.0, FreeCAD.Vector(28.0, -10.0, 7.5), FreeCAD.Vector(0, 1, 0))
-        bolt = Part.makeCylinder(2.8, 30.0, FreeCAD.Vector(28.0, -15.0, 7.5), FreeCAD.Vector(0, 1, 0))
-        s = coil.fuse(bolt)
-        s.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), ang)
-        s.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 180.0)
-        s.translate(FreeCAD.Vector(0.0, 0.0, 32.0))
-        s.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), BAYONET_LOCK_DEG)
-        springs.append(s)
-    spring_solid = springs[0].fuse(springs[1])
+    # Real 1× one-piece Bohemia-Design PR4540 (45×24×19 mm, p-10298, Ø 10 mm hole) at world angle +90.0°
+    z_deck = 42.0 + BEZEL_FLANGE_H  # 46.0 mm
+    t, w_x, w_y, leg_h = 1.2, 45.0, 24.0, 19.0
+    top_plate = Part.makeBox(w_x, w_y, t, FreeCAD.Vector(-w_x / 2.0, -w_y / 2.0, z_deck)).cut(
+        Part.makeCylinder(5.0, t + 1.0, FreeCAD.Vector(0, 0, z_deck - 0.5))
+    )
+    leg_l = Part.makeBox(t, w_y, leg_h, FreeCAD.Vector(-w_x / 2.0, -w_y / 2.0, z_deck + t - leg_h))
+    leg_r = Part.makeBox(t, w_y, leg_h, FreeCAD.Vector(w_x / 2.0 - t, -w_y / 2.0, z_deck + t - leg_h))
+    coil_l = Part.makeCylinder(4.5, 20.0, FreeCAD.Vector(-(w_x / 2.0 + 4.5), -10.0, z_deck + t - leg_h + 4.5),
+                               FreeCAD.Vector(0, 1, 0))
+    coil_r = Part.makeCylinder(4.5, 20.0, FreeCAD.Vector(+(w_x / 2.0 + 4.5), -10.0, z_deck + t - leg_h + 4.5),
+                               FreeCAD.Vector(0, 1, 0))
+    washer = Part.makeCylinder(7.5, 1.2, FreeCAD.Vector(0, 0, z_deck + t))
+    screw_hd = Part.makeCylinder(4.75, 2.8, FreeCAD.Vector(0, 0, z_deck + t + 1.2))
+    spring_solid = top_plate.fuse(leg_l).fuse(leg_r).fuse(coil_l).fuse(coil_r).fuse(washer).fuse(screw_hd)
+    spring_solid.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 90.0)
 
     # Ø 70 mm SDK drywall sheet (12.5 mm thick, Z = 4.0..16.5 mm)
     sdk_sheet = Part.makeCylinder(60.0, 12.5, FreeCAD.Vector(0, 0, 4.0)).cut(
