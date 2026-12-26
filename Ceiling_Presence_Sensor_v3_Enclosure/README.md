@@ -10,11 +10,12 @@ Parametric FreeCAD enclosure matched 1:1 to `vyzirac-cz/ceiling-presence-sensor`
 ![PR4540 Studio Manual](renders/v3_studio_pr4540_manual.png)
 `Ceiling_Body_v3` accepts the **real, unmodified one-piece galvanized steel U-bridge** [**Bohemia-Design `PR4540` (`45 × 24 × 19 mm`, `p-10298`, `24.90 Kč`)**](https://www.bohemia-design.com/p-10298/pruzina-pro-uchyceni-svitidla-do-sadrokartonu-45-mm) — **no spring disassembly and no extra PETG bushings required!**
 - **Single-screw mounting:** `Ø 9.5 × 0.9 mm` centering boss drops into `PR4540`'s `Ø 10.0 mm` center hole; clamped rock-solid by **`1× M5 × 12 mm` screw + `M5 DIN 9021 Ø 15 mm` wide fender washer** into a recessed `M5` hex nut pocket (with `0.25 mm` sacrificial bridge film).
-- **Cutout fit:** `45 mm` bracket + integrated side coils ≈ **`60 mm` < `Ø 70 mm` SDK cutout** (`5 mm`/side clearance). *(Note: `PR7050` 70 mm is `~84 mm` wide and does NOT fit a `Ø 70 mm` hole.)*
-- **Clamp & depth:** `~27 mm` arm overlap per side on `12.5 mm` SDK; **`47.2 mm` resting depth** (`~68 mm` insertion clearance); effortless straight-down service pull-out.
-- **Zero-Interference & RF Verified (FreeCAD OCCT, real 85-solid `board.step`):**
-  - **`0°` flat:** `GRAND TOTAL CLASH = 0.000000 mm³`, `U3` Wi-Fi antenna → `PR4540` steel = **`21.50 mm`** (`≥ 15.0 mm`).
-  - **`20° Tilt20`:** `GRAND TOTAL CLASH = 0.000000 mm³` (all 11 checks), `U3` Wi-Fi antenna → `PR4540` steel = **`18.07 mm`** (`≥ 15.0 mm`), `0.00%` PIR / `0.00%` Radar / `0.01%` Lux shadowing.
+- **Offset bridge clears `TFMC 1,5/4-ST-3,5` plug:** Bridge runs East–West (`0.0°`) offset **`-3.2 mm` South**, leaving 100% open sky above `J1` + full `15.4 × 15.7 × 26 mm` mating plug (`0.000000 mm³` clash on BOTH `0°` and `20° Tilt20`!).
+- **Cutout fit & depth:** `PR4540` coils fit inside **`Ø 68.3 mm < Ø 70 mm` SDK cutout**; `~27 mm` arm overlap per side on `12.5 mm` SDK; **`55.2 mm` resting depth** (`~76 mm` insertion clearance); effortless straight-down service pull-out.
+- **Zero-Interference & RF Verified (FreeCAD OCCT, real 85-solid `board.step` + `TFMC 1,5` + `3× M2.5` screws):**
+  - **`0°` flat:** `GRAND TOTAL CLASH = 0.000000 mm³` (10/10 checks), `U3` Wi-Fi antenna → `PR4540` steel = **`22.40 mm`** (`≥ 15.0 mm`).
+  - **`20° Tilt20`:** `GRAND TOTAL CLASH = 0.000000 mm³` (16/16 checks), `U3` Wi-Fi antenna → `PR4540` steel = **`15.28 mm`** (`≥ 15.0 mm`), `0.00%` PIR / `0.00%` Radar / `0.01%` Lux shadowing.
+- **Zero-Wobble Mechanical `20°` Snap-Lock ("CVAK!"):** `1×` rigid `180°` (`-X`) catch ledge physically blocks the eyeball from tilting back toward `0°` (mathematically verified: `0.25 mm³ @ 15°`, **`4.64 mm³ @ 10° / 5° / 0°`**), while `2×` `±90°` **slotted cantilevered PETG snap-hooks** (`9 mm` flexing tongues) lock the `+X` rim down from above!
 
 ## 20° Spherical Eyeball Variant (`Tilt20`, "20° Balón")
 Drop-in angled eyeball replacing `Front_Bezel_v3` while reusing the exact same **`Ceiling_Body_v3`**. Ideal for corner-mounted rooms (Hrabová `Pokoj 104/105`, `3.47 × 4.01 m`, `H = 2.50 m`): boosts `1.0 m` coverage from **`60.6%` Radar / `25.1%` PIR (`0°`)** to **`100.0%` Radar / `61.8%` PIR (`20°`)**.
@@ -34,8 +35,8 @@ Open in PrusaSlicer via **File → Open Project (`Ctrl+O`)**:
 
 | File | Printer / Nozzle | Material | Time | Weight | Notes |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| [Ceiling_Presence_Sensor_v3_PETG_COREONE_06.3mf](Ceiling_Presence_Sensor_v3_PETG_COREONE_06.3mf) | Prusa CORE One `0.6 mm` ObXidian | `Prusament PETG @COREONE 0.6` | `1h 19m 38s` | `37.98 g` | `0°` flat: 2 parts (`Front_Bezel_v3` + `Ceiling_Body_v3`), 0 supports, `210 °C` brush wipe |
-| [Ceiling_Presence_Sensor_v3_Tilt20_PETG_COREONE_06.3mf](Ceiling_Presence_Sensor_v3_Tilt20_PETG_COREONE_06.3mf) | Prusa CORE One `0.6 mm` ObXidian | `Prusament PETG @COREONE 0.6` | `1h 23m 20s` | `39.58 g` | `20°` Tilt20: 3 parts (`Front_Bezel_v3_Tilt20_Ring` + `Tilt20_PCB_Cradle_v3` + `Ceiling_Body_v3`), 0 supports, `210 °C` brush wipe |
+| [Ceiling_Presence_Sensor_v3_PETG_COREONE_06.3mf](Ceiling_Presence_Sensor_v3_PETG_COREONE_06.3mf) | Prusa CORE One `0.6 mm` ObXidian | `Prusament PETG @COREONE 0.6` | `1h 26m 6s` | `38.78 g` | `0°` flat: 2 parts (`Front_Bezel_v3` + `Ceiling_Body_v3`), 0 supports, `210 °C` brush wipe |
+| [Ceiling_Presence_Sensor_v3_Tilt20_PETG_COREONE_06.3mf](Ceiling_Presence_Sensor_v3_Tilt20_PETG_COREONE_06.3mf) | Prusa CORE One `0.6 mm` ObXidian | `Prusament PETG @COREONE 0.6` | `1h 30m 39s` | `40.31 g` | `20°` Tilt20: 3 parts (`Front_Bezel_v3_Tilt20_Ring` + `Tilt20_PCB_Cradle_v3` + `Ceiling_Body_v3`), 0 supports, `210 °C` brush wipe |
 
 ## Parts & Files
 - **Assembly PDF:** [Assembly_Guide_v3.pdf](Assembly_Guide_v3.pdf)

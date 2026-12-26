@@ -75,8 +75,9 @@ BODY_ID_R = 27.45                    # 0.35 mm radial clearance around Bezel bar
 BODY_OD_R = 29.8
 BODY_CYL_H = 13.0                    # Bayonet cylinder Z_print = [0.0..13.0] -> Z_world = [4.0..17.0] (> 16.5 bezel!)
 BAYONET_LOCK_DEG = 17.5              # Positive Z twist locks lugs cleanly into tracks
-BRIDGE_BODY_DEG = 72.5               # World angle = 72.5 + 17.5 = +90.0° (strictly perpendicular to U3!)
-BRIDGE_Z_TOP = 42.0                  # Z_world = 46.0 mm (PR4540 legs end at Z_print=24.2 / Z_world=28.2 mm!)
+BRIDGE_BODY_DEG = -17.5              # World angle = -17.5 + 17.5 = 0.0° (East-West, perpendicular to J1 at +Y!)
+BRIDGE_OFF_Y = -3.2                  # Shift bridge -3.2 mm South -> 100% open sky above J1 + TFMC 1,5/4-ST-3,5 plug!
+BRIDGE_Z_TOP = 50.0                  # Z_world = 54.0 mm (PR4540 legs end at 36.2 mm -> U3 RF >= 15.0 mm on 20°!)
 
 
 def make_pill_prism(cx, cy, length, width, z0, h):
@@ -106,36 +107,35 @@ def make_bezel_lug(angle_deg):
     return solid
 
 
-def make_real_pr4540_solid(world_angle_deg=None):
+def make_real_pr4540_solid(world_angle_deg=None, off_y=None):
     """Exact 3D envelope of 1× Bohemia-Design PR4540 (45 × 24 × 19 mm, p-10298, Ø 10 mm hole).
 
-    Seated on top of Ceiling_Body_v3 bridge deck (Z_world = 41.5 mm).
+    Seated on top of Ceiling_Body_v3 offset bridge deck (Z_world = 54.0 mm, Y_offset = -3.2 mm).
     """
     if world_angle_deg is None:
-        world_angle_deg = BRIDGE_BODY_DEG + BAYONET_LOCK_DEG  # -45.0°
-    z_deck = BRIDGE_Z_TOP + BEZEL_FLANGE_H  # 41.5 mm
+        world_angle_deg = BRIDGE_BODY_DEG + BAYONET_LOCK_DEG  # 0.0°
+    if off_y is None:
+        off_y = BRIDGE_OFF_Y
+    z_deck = BRIDGE_Z_TOP + BEZEL_FLANGE_H  # 54.0 mm
     t = 1.2
     w_x = 45.0
     w_y = 24.0
     leg_h = 19.0
 
-    # Galvanized U-bracket: top plate (with Ø 10 mm center hole) + two vertical 19 mm legs
     top_plate = Part.makeBox(w_x, w_y, t, FreeCAD.Vector(-w_x / 2.0, -w_y / 2.0, z_deck)).cut(
         Part.makeCylinder(5.0, t + 1.0, FreeCAD.Vector(0, 0, z_deck - 0.5))
     )
     leg_l = Part.makeBox(t, w_y, leg_h, FreeCAD.Vector(-w_x / 2.0, -w_y / 2.0, z_deck + t - leg_h))
     leg_r = Part.makeBox(t, w_y, leg_h, FreeCAD.Vector(w_x / 2.0 - t, -w_y / 2.0, z_deck + t - leg_h))
-
-    # Integrated side torsion coils (Ø 9.0 × 20.0 mm just outside the 45 mm legs -> total width ~62 mm < Ø 70 mm!)
     coil_l = Part.makeCylinder(4.5, 20.0, FreeCAD.Vector(-(w_x / 2.0 + 4.5), -10.0, z_deck + t - leg_h + 4.5),
                                FreeCAD.Vector(0, 1, 0))
     coil_r = Part.makeCylinder(4.5, 20.0, FreeCAD.Vector(+(w_x / 2.0 + 4.5), -10.0, z_deck + t - leg_h + 4.5),
                                FreeCAD.Vector(0, 1, 0))
-    # M5 × 12 mm button-head screw + Ø 15 mm DIN 9021 fender washer on top of PR4540
     washer = Part.makeCylinder(7.5, 1.2, FreeCAD.Vector(0, 0, z_deck + t))
     screw_hd = Part.makeCylinder(4.75, 2.8, FreeCAD.Vector(0, 0, z_deck + t + 1.2))
 
     pr = top_plate.fuse(leg_l).fuse(leg_r).fuse(coil_l).fuse(coil_r).fuse(washer).fuse(screw_hd)
+    pr.translate(FreeCAD.Vector(0.0, off_y, 0.0))
     pr.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), world_angle_deg)
     return pr
 
@@ -284,45 +284,49 @@ def build_ceiling_body_v3():
         track.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), lug_ang + half_e - sweep_deg)
         body = body.cut(track)
 
-    # 2. Zero-support 45° arch: wall >= 2.5 mm everywhere, inner X=±23.0 clears J1 Y=21.3 by 1.7 mm,
-    # outer X=±20.7 at Z_print=24.0 sits strictly below PR4540 19 mm leg tips (Z_print=24.2 mm)!
+    # 2. Zero-support 45° arch offset -3.2 mm South (Y=[-15.2, +8.8]) along East-West (0.0° locked world angle)
+    # -> Leaves 100% open sky above J1 + full 15.4×15.7×26 mm TFMC 1,5/4-ST-3,5 plug at Y=[+9.85, +25.55]!
     arch_pts = [
-        FreeCAD.Vector(-27.2, 0.0, 12.6),
-        FreeCAD.Vector(-27.2, 0.0, 17.5),
-        FreeCAD.Vector(-20.7, 0.0, 24.0),
+        FreeCAD.Vector(-25.5, 0.0, 12.6),
+        FreeCAD.Vector(-25.5, 0.0, 17.8),
+        FreeCAD.Vector(-20.7, 0.0, 22.6),
         FreeCAD.Vector(-20.7, 0.0, BRIDGE_Z_TOP),
         FreeCAD.Vector(+20.7, 0.0, BRIDGE_Z_TOP),
-        FreeCAD.Vector(+20.7, 0.0, 24.0),
-        FreeCAD.Vector(+27.2, 0.0, 17.5),
-        FreeCAD.Vector(+27.2, 0.0, 12.6),
-        FreeCAD.Vector(+23.0, 0.0, 12.6),
-        FreeCAD.Vector(+23.0, 0.0, 19.2),
-        FreeCAD.Vector(+17.0, 0.0, 25.2),
-        FreeCAD.Vector(+7.0,  0.0, 35.2),   # Exact 45° vaulted inner gusset (0 supports!)
-        FreeCAD.Vector(-7.0,  0.0, 35.2),   # Short 14.0 mm flat center ceiling
-        FreeCAD.Vector(-17.0, 0.0, 25.2),
-        FreeCAD.Vector(-23.0, 0.0, 19.2),
-        FreeCAD.Vector(-23.0, 0.0, 12.6),
-        FreeCAD.Vector(-27.2, 0.0, 12.6),
+        FreeCAD.Vector(+20.7, 0.0, 22.6),
+        FreeCAD.Vector(+25.5, 0.0, 17.8),
+        FreeCAD.Vector(+25.5, 0.0, 12.6),
+        FreeCAD.Vector(+23.4, 0.0, 12.6),
+        FreeCAD.Vector(+23.4, 0.0, 17.8),
+        FreeCAD.Vector(+17.0, 0.0, 24.2),
+        FreeCAD.Vector(+17.0, 0.0, 33.2),
+        FreeCAD.Vector(+7.0,  0.0, 43.2),   # Exact 45° vaulted inner gusset (0 supports!)
+        FreeCAD.Vector(-7.0,  0.0, 43.2),   # Short 14.0 mm flat center ceiling
+        FreeCAD.Vector(-17.0, 0.0, 33.2),
+        FreeCAD.Vector(-17.0, 0.0, 24.2),
+        FreeCAD.Vector(-23.4, 0.0, 17.8),
+        FreeCAD.Vector(-23.4, 0.0, 12.6),
+        FreeCAD.Vector(-25.5, 0.0, 12.6),
     ]
     arch = Part.Face(Part.makePolygon(arch_pts)).translated(FreeCAD.Vector(0.0, -12.0, 0.0)).extrude(
         FreeCAD.Vector(0.0, 24.0, 0.0)
     )
     # Trim cylinder inner overhang so nothing protrudes inside BODY_ID_R=27.45 below Z_print=13.0
+    # Wait: at Y=-15.2, cylinder wall spans X=[22.86..25.63]; fuse a solid base collar ring on Z=[12.6..13.6]!
+    arch.translate(FreeCAD.Vector(0.0, BRIDGE_OFF_Y, 0.0))
     arch = arch.cut(Part.makeCylinder(BODY_ID_R, 12.95, FreeCAD.Vector(0, 0, 0.0)))
 
-    # Anti-rotation guide lips fused solid into the top bridge deck (stepped underside -> 0 floating parts!)
-    # Above Z=42.0 the inner face sits at Y=±12.2 mm (0.2 mm play/side around 24.0 mm wide PR4540 strip).
+    # Anti-rotation guide lips fused solid into top deck (local +Y edge kept <= 12.9 -> world Y <= +9.7 < 9.85 TFMC!)
     for sgn in (-1.0, 1.0):
+        outer_y = 12.9 if sgn > 0 else 13.4
         pts_lip = [
-            FreeCAD.Vector(-12.0, sgn * 11.4, BRIDGE_Z_TOP - 2.2),
-            FreeCAD.Vector(-12.0, sgn * 12.0, BRIDGE_Z_TOP - 2.2),
-            FreeCAD.Vector(-12.0, sgn * 13.8, BRIDGE_Z_TOP - 0.4),
-            FreeCAD.Vector(-12.0, sgn * 13.8, BRIDGE_Z_TOP + 1.2),
-            FreeCAD.Vector(-12.0, sgn * 12.2, BRIDGE_Z_TOP + 1.2),
-            FreeCAD.Vector(-12.0, sgn * 12.2, BRIDGE_Z_TOP),
-            FreeCAD.Vector(-12.0, sgn * 11.4, BRIDGE_Z_TOP),
-            FreeCAD.Vector(-12.0, sgn * 11.4, BRIDGE_Z_TOP - 2.2),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * 11.4, BRIDGE_Z_TOP - 2.2),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * 12.0, BRIDGE_Z_TOP - 2.2),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * outer_y, BRIDGE_Z_TOP - 0.8),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * outer_y, BRIDGE_Z_TOP + 1.2),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * 12.2, BRIDGE_Z_TOP + 1.2),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * 12.2, BRIDGE_Z_TOP),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * 11.4, BRIDGE_Z_TOP),
+            FreeCAD.Vector(-12.0, BRIDGE_OFF_Y + sgn * 11.4, BRIDGE_Z_TOP - 2.2),
         ]
         if sgn < 0:
             pts_lip = list(reversed(pts_lip))
@@ -330,23 +334,24 @@ def build_ceiling_body_v3():
         arch = arch.fuse(lip)
 
     # Centering boss (Ø 9.5 mm × 0.9 mm — strictly < 1.2 mm steel plate so M5 washer clamps STEEL, not plastic!)
-    boss = Part.makeCylinder(4.75, 0.9, FreeCAD.Vector(0.0, 0.0, BRIDGE_Z_TOP))
+    boss = Part.makeCylinder(4.75, 0.9, FreeCAD.Vector(0.0, BRIDGE_OFF_Y, BRIDGE_Z_TOP))
     arch = arch.fuse(boss)
 
-    # Central M5 clearance bore (Ø 5.4 mm) + recessed M5 hex nut pocket (8.4 mm AF, Z=35.0..39.4 -> 2.6 mm clamp roof!)
-    # Includes 0.25 mm sacrificial bridge film at Z=39.40..39.65 (no floating bridge anchor in PrusaSlicer; pop out with M5!).
-    m5_bore_bot = Part.makeCylinder(2.70, 5.4, FreeCAD.Vector(0.0, 0.0, 34.0))
-    m5_bore_top = Part.makeCylinder(2.70, 5.0, FreeCAD.Vector(0.0, 0.0, 39.65))
+    # Central M5 clearance bore (Ø 5.4 mm) + recessed M5 hex nut pocket (8.4 mm AF, Z=43.0..47.4 -> 2.6 mm clamp roof!)
+    # Includes 0.25 mm sacrificial bridge film at Z=47.40..47.65 (pop out cleanly with M5 screw).
+    m5_bore_bot = Part.makeCylinder(2.70, 5.4, FreeCAD.Vector(0.0, BRIDGE_OFF_Y, 42.0))
+    m5_bore_top = Part.makeCylinder(2.70, 5.0, FreeCAD.Vector(0.0, BRIDGE_OFF_Y, 47.65))
     r_hex = 8.4 / math.sqrt(3.0)
     hex_pts = [
-        FreeCAD.Vector(r_hex * math.cos(math.radians(60 * k)), r_hex * math.sin(math.radians(60 * k)), 35.0)
+        FreeCAD.Vector(r_hex * math.cos(math.radians(60 * k)),
+                       BRIDGE_OFF_Y + r_hex * math.sin(math.radians(60 * k)), 43.0)
         for k in range(6)
     ]
     hex_pts.append(hex_pts[0])
     nut_pocket = Part.Face(Part.makePolygon(hex_pts)).extrude(FreeCAD.Vector(0.0, 0.0, 4.4))
     arch = arch.cut(m5_bore_bot).cut(m5_bore_top).cut(nut_pocket)
 
-    # Rotate arch to BRIDGE_BODY_DEG (72.5°) so locked world angle = +90.0°
+    # Rotate arch to BRIDGE_BODY_DEG (-17.5°) so locked world angle = 0.0° (East-West, clear of J1!)
     arch.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), BRIDGE_BODY_DEG)
     body = body.fuse(arch)
 
@@ -405,8 +410,11 @@ def main():
     body_asm.translate(FreeCAD.Vector(0.0, 0.0, BEZEL_FLANGE_H))
     body_asm.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), BAYONET_LOCK_DEG)
 
-    # Real 1× PR4540 steel U-bridge seated on bridge deck (Z_world = 41.5 mm, world angle = -45.0°)
+    # Real 1× PR4540 steel U-bridge seated on offset bridge deck (Z_world = 54.0 mm, Y_off = -3.2 mm, world angle = 0.0°)
     pr4540 = make_real_pr4540_solid()
+    # Full TFMC 1,5/4-ST-3,5 mating plug + cable exit envelope above J1 (+2.9, +17.7, header top Z=23.04; check from Z=17.2 upward!)
+    tfmc_plug = Part.makeBox(15.4, 15.7, 26.0, FreeCAD.Vector(2.9 - 7.7, 17.7 - 7.85, 17.2))
+    screws = Part.makeCompound([Part.makeCylinder(2.25, 2.0, FreeCAD.Vector(mx, my, 13.85)) for mx, my in (MH1_XY, MH2_XY, MH3_XY)])
     sdk_sheet = Part.makeCylinder(60.0, 12.5, FreeCAD.Vector(0, 0, 4.0)).cut(
         Part.makeCylinder(35.0, 14.0, FreeCAD.Vector(0, 0, 3.5))
     )
@@ -430,6 +438,9 @@ def main():
     c_pr_body = body_asm.common(pr4540).Volume
     c_pr_b = sum_clash(board_placed.Solids, pr4540, "Board-PR4540")
     c_pr_sdk = pr4540.common(sdk_sheet).Volume
+    c_tfmc_body = body_asm.common(tfmc_plug).Volume
+    c_tfmc_pr = pr4540.common(tfmc_plug).Volume
+    c_scr_body = body_asm.common(screws).Volume
 
     checks = [
         (f"board.step ({n_sol}) vs Front_Bezel_v3", c_bb),
@@ -439,6 +450,9 @@ def main():
         ("PR4540 (1× U-bridge) vs Ceiling_Body_v3", c_pr_body),
         (f"board.step ({n_sol}) vs PR4540", c_pr_b),
         ("PR4540 vs Ø70mm SDK (12.5 mm)", c_pr_sdk),
+        ("TFMC 1,5 plug+wires vs Ceiling_Body_v3", c_tfmc_body),
+        ("TFMC 1,5 plug+wires vs PR4540", c_tfmc_pr),
+        ("3× M2.5 screw heads vs Ceiling_Body_v3", c_scr_body),
     ]
     grand = 0.0
     for lbl, v in checks:

@@ -134,32 +134,48 @@ def build_tilt20_ring():
     for ang in LUG_ANGLES:
         ring = ring.fuse(make_bezel_lug(ang))
 
-    # 2× positive snap-fit retention detents inside rear bore (positioned away from J1/J3 in rotated frame)
-    # In eyeball local coords, ±Y_pcb sits at CLOCK_Z_DEG ± 90°; offset slightly to CLOCK_Z_DEG + 115° and -105°
-    # to stay clear of J1 (+2.9, +17.7) and J3 (0.0, -21.05).
-    for det_ang in (CLOCK_Z_DEG - 105.0, CLOCK_Z_DEG + 125.0):
-        det_w = 4.6
+    # 1. RIGID 20° anti-flop catch ledge at 180° (-X cold side, Z_world = 4.35..6.80 mm):
+    #    Slide tilted -X rim UNDER this fixed ledge FIRST — physically impossible to tilt back toward 0°!
+    ledge_pts = [
+        FreeCAD.Vector(-(R_SOCKET + 0.35), -3.2, 4.35),
+        FreeCAD.Vector(-(R_SOCKET - 1.15), -3.2, 4.35),
+        FreeCAD.Vector(-(R_SOCKET - 1.15), -3.2, 5.45),
+        FreeCAD.Vector(-(R_SOCKET + 0.35), -3.2, 6.95),
+        FreeCAD.Vector(-(R_SOCKET + 0.35), -3.2, 4.35),
+    ]
+    ledge = Part.Face(Part.makePolygon(ledge_pts)).extrude(FreeCAD.Vector(0, 6.4, 0))
+    ring = ring.fuse(ledge)
+
+    # 2. 2× REAL SLOTTED CANTILEVERED PETG SNAP-HOOKS at ±90° (long 9 mm flexing tongues from Z=4.0..16.5 mm!)
+    #    Click "CVAK!" behind the ±Y PCB top rim (Z_world = 12.6 mm) with zero wobble!
+    for det_ang in (90.0, -90.0):
+        # Cut flanking 1.0 mm flex relief slots through the barrel wall (Z = 4.2..16.6 mm)
+        for sy in (-3.6, +2.6):
+            slot = Part.makeBox(4.0, 1.0, 12.6, FreeCAD.Vector(R_SOCKET - 0.5, sy, 4.2))
+            slot.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), det_ang)
+            ring = ring.cut(slot)
+        # Inward 45° lead-in snap barb at Z_world = 13.0..15.2 mm on the 5.2 mm flexing tongue
+        det_w = 5.0
         pts = [
-            FreeCAD.Vector(R_SOCKET + 0.30, -det_w / 2.0, 14.40),
-            FreeCAD.Vector(R_SOCKET - 0.35, -det_w / 2.0, 14.95),
-            FreeCAD.Vector(R_SOCKET - 0.35, -det_w / 2.0, 15.65),
-            FreeCAD.Vector(R_SOCKET + 0.30, -det_w / 2.0, 16.20),
-            FreeCAD.Vector(R_SOCKET + 0.30, -det_w / 2.0, 14.40),
+            FreeCAD.Vector(R_SOCKET + 0.35, -det_w / 2.0, 13.05),
+            FreeCAD.Vector(R_SOCKET - 0.75, -det_w / 2.0, 13.05),
+            FreeCAD.Vector(R_SOCKET - 0.75, -det_w / 2.0, 13.85),
+            FreeCAD.Vector(R_SOCKET + 0.35, -det_w / 2.0, 14.95),
+            FreeCAD.Vector(R_SOCKET + 0.35, -det_w / 2.0, 13.05),
         ]
         det = Part.Face(Part.makePolygon(pts)).extrude(FreeCAD.Vector(0, det_w, 0))
         det.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), det_ang)
         ring = ring.fuse(det)
 
-    # Anti-rotation key tab on the -X_pcb (low/cold side) rear rim at CLOCK_Z_DEG + 180°
+    # Anti-rotation key tab on the +X (hot/high) rear rim at 0° (opposite 180° catch ledge)
     key_pts = [
-        FreeCAD.Vector(-(R_SOCKET + 0.30), -1.4, 14.60),
-        FreeCAD.Vector(-(R_SOCKET - 0.45), -1.4, 15.20),
-        FreeCAD.Vector(-(R_SOCKET - 0.45), -1.4, RING_H),
-        FreeCAD.Vector(-(R_SOCKET + 0.30), -1.4, RING_H),
-        FreeCAD.Vector(-(R_SOCKET + 0.30), -1.4, 14.60),
+        FreeCAD.Vector(R_SOCKET - 0.45, -1.4, 14.80),
+        FreeCAD.Vector(R_SOCKET + 0.35, -1.4, 14.20),
+        FreeCAD.Vector(R_SOCKET + 0.35, -1.4, RING_H),
+        FreeCAD.Vector(R_SOCKET - 0.45, -1.4, RING_H),
+        FreeCAD.Vector(R_SOCKET - 0.45, -1.4, 14.80),
     ]
     key_tab = Part.Face(Part.makePolygon(key_pts)).extrude(FreeCAD.Vector(0, 2.8, 0))
-    key_tab.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), CLOCK_Z_DEG)
     ring = ring.fuse(key_tab)
 
     return ring
@@ -289,6 +305,7 @@ def export_part(doc, name, shape):
     assert m.isSolid(), f"{name}: STL not solid!"
     assert not m.hasNonManifolds(), f"{name}: STL has non-manifolds!"
     assert not m.hasSelfIntersections(), f"{name}: STL has self-intersections!"
+    assert m.countComponents() == 1, f"{name}: STL has {m.countComponents()} disconnected components!"
     m.write(str(stl_path))
     print(
         f"OK {name}: bbox=({bb.XLength:.2f}×{bb.YLength:.2f}×{bb.ZLength:.2f} mm), "
@@ -331,8 +348,8 @@ def main():
     body_asm.translate(FreeCAD.Vector(0.0, 0.0, BEZEL_FLANGE_H))
     body_asm.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), BAYONET_LOCK_DEG)
 
-    # Real 1× one-piece Bohemia-Design PR4540 (45×24×19 mm, p-10298, Ø 10 mm hole) at world angle +90.0°
-    z_deck = 42.0 + BEZEL_FLANGE_H  # 46.0 mm
+    # Real 1× one-piece Bohemia-Design PR4540 (45×24×19 mm, p-10298, Ø 10 mm hole) at world angle 0.0°, Y_off = -3.2 mm
+    z_deck = 50.0 + BEZEL_FLANGE_H  # 54.0 mm
     t, w_x, w_y, leg_h = 1.2, 45.0, 24.0, 19.0
     top_plate = Part.makeBox(w_x, w_y, t, FreeCAD.Vector(-w_x / 2.0, -w_y / 2.0, z_deck)).cut(
         Part.makeCylinder(5.0, t + 1.0, FreeCAD.Vector(0, 0, z_deck - 0.5))
@@ -346,7 +363,13 @@ def main():
     washer = Part.makeCylinder(7.5, 1.2, FreeCAD.Vector(0, 0, z_deck + t))
     screw_hd = Part.makeCylinder(4.75, 2.8, FreeCAD.Vector(0, 0, z_deck + t + 1.2))
     spring_solid = top_plate.fuse(leg_l).fuse(leg_r).fuse(coil_l).fuse(coil_r).fuse(washer).fuse(screw_hd)
-    spring_solid.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 90.0)
+    spring_solid.translate(FreeCAD.Vector(0.0, -3.2, 0.0))
+
+    # Full TFMC 1,5/4-ST-3,5 plug + cable exit envelope on J1 (+2.9, +17.7, header top Z_local=24.2; check from Z_local=18.4 upward!)
+    tfmc_local = Part.makeBox(15.4, 15.7, 26.0, FreeCAD.Vector(2.9 - 7.7, 17.7 - 7.85, 18.4))
+    tfmc_asm = transform_eyeball_to_world(tfmc_local)
+    screws_local = Part.makeCompound([Part.makeCylinder(2.25, 2.0, FreeCAD.Vector(mx, my, 13.85)) for mx, my in (MH1_XY, MH2_XY, MH3_XY)])
+    screws_asm = transform_eyeball_to_world(screws_local)
 
     # Ø 70 mm SDK drywall sheet (12.5 mm thick, Z = 4.0..16.5 mm)
     sdk_sheet = Part.makeCylinder(60.0, 12.5, FreeCAD.Vector(0, 0, 4.0)).cut(
@@ -403,11 +426,34 @@ def main():
         (f"20° board.step ({n_sol})+Radar vs Ceiling_Body_v3", c_eboard_body + c_eradar_body),
         (f"20° board.step ({n_sol})+Radar vs PR4540 Springs", c_eboard_spring + c_eradar_spring),
         (f"20° board.step ({n_sol})+Radar vs Ø70mm SDK", c_eboard_sdk + c_eradar_sdk),
+        ("20° TFMC 1,5 plug+wires vs Ceiling_Body_v3", tfmc_asm.common(body_asm).Volume),
+        ("20° TFMC 1,5 plug+wires vs PR4540", tfmc_asm.common(spring_solid).Volume),
+        ("20° 3× M2.5 screw heads vs Ring", screws_asm.common(ring).Volume),
+        ("20° 3× M2.5 screw heads vs Ceiling_Body_v3", screws_asm.common(body_asm).Volume),
+        ("1× PR4540 vs Ø70mm SDK", spring_solid.common(sdk_sheet).Volume),
     ]
     grand = 0.0
     for label, vol in checks:
         grand += vol
         print(f"  FITMENT {label:50s}: {vol:.6f} mm³")
+    # Mathematical proof that the rigid 180° ledge BLOCKS tilting back toward 0°!
+    for test_deg in (15.0, 10.0, 5.0, 0.0):
+        b_t = board_local.copy()
+        b_t.translate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE - Z_LOCAL_SPHERE))
+        b_t.rotate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE), FreeCAD.Vector(0, 1, 0), -test_deg)
+        c_t = cradle.copy()
+        c_t.translate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE - Z_LOCAL_SPHERE))
+        c_t.rotate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE), FreeCAD.Vector(0, 1, 0), -test_deg)
+        v_block = ring.common(c_t).Volume + sum(ring.common(s).Volume for s in b_t.Solids)
+        print(f"  ANTI-FLOP CHECK @ tilt={test_deg:4.1f}° (blocked by 180° ledge) : {v_block:.2f} mm³")
+    b_12 = board_local.copy()
+    b_12.translate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE - Z_LOCAL_SPHERE))
+    b_12.rotate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE), FreeCAD.Vector(0, 1, 0), -12.0)
+    c_12 = cradle.copy()
+    c_12.translate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE - Z_LOCAL_SPHERE))
+    c_12.rotate(FreeCAD.Vector(0, 0, Z_WORLD_SPHERE), FreeCAD.Vector(0, 1, 0), -12.0)
+    antiflop_vol = ring.common(c_12).Volume + sum(ring.common(s).Volume for s in b_12.Solids)
+    assert antiflop_vol > 1.0, f"FAIL: 180° anti-flop ledge does not block return toward 0°! ({antiflop_vol:.2f} mm³)"
     print(f"  HLK-LD2410C-P min_gap to Z-rest pads              : {radar_gap:.3f} mm")
     print(f"  GRAND TOTAL CLASH                                 : {grand:.6f} mm³")
 
