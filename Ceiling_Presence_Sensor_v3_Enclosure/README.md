@@ -4,7 +4,7 @@ Parametric FreeCAD enclosure matched 1:1 to `vyzirac-cz/ceiling-presence-sensor`
 
 ![PR4540 Mounting Guide](renders/v3_pr4540_mounting_guide.png)
 
-> **PDF Montážní návod (2× A4):** [Assembly_Guide_v3.pdf](Assembly_Guide_v3.pdf)
+> **PDF Montážní návod (3× A4):** [Assembly_Guide_v3.pdf](Assembly_Guide_v3.pdf) *(Str. 1: `1× PR4540` · Str. 2: `20° Tilt20` náklon · Str. 3: tepelné dělení & pokrytí)*
 
 ## Real One-Piece `1× PR4540` Ceiling Mount (`Ø 70 mm` SDK)
 `Ceiling_Body_v3` accepts the **real, unmodified one-piece galvanized steel U-bridge** [**Bohemia-Design `PR4540` (`45 × 24 × 19 mm`, `p-10298`, `24.90 Kč`)**](https://www.bohemia-design.com/p-10298/pruzina-pro-uchyceni-svitidla-do-sadrokartonu-45-mm) — **no spring disassembly and no extra PETG bushings required!**
@@ -18,6 +18,7 @@ Parametric FreeCAD enclosure matched 1:1 to `vyzirac-cz/ceiling-presence-sensor`
 ## 20° Spherical Eyeball Variant (`Tilt20`, "20° Balón")
 Drop-in angled eyeball replacing `Front_Bezel_v3` while reusing the exact same **`Ceiling_Body_v3`**. Ideal for corner-mounted rooms (Hrabová `Pokoj 104/105`, `3.47 × 4.01 m`, `H = 2.50 m`): boosts `1.0 m` coverage from **`60.6%` Radar / `25.1%` PIR (`0°`)** to **`100.0%` Radar / `61.8%` PIR (`20°`)**.
 
+![v3.2 Tilt20 Assembly & Aiming Guide](renders/v3_tilt20_assembly_guide.png)
 ![v3.2 Tilt20 Preview](renders/v3_tilt20_preview.png)
 ![v3.2 Tilt20 Cross-Section & Room Coverage](renders/v3_tilt20_cross_section.png)
 
