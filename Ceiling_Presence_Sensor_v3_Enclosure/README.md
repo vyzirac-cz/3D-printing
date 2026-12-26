@@ -2,11 +2,12 @@
 
 Parametric FreeCAD enclosure matched 1:1 to `vyzirac-cz/ceiling-presence-sensor` branch **`feat/v3-llmcad-redesign` (`v3.2`, Ø 49.8 mm single-sided Economic PCBA)**.
 
-![PR4540 Mounting Guide](renders/v3_pr4540_mounting_guide.png)
+![0° vs 20° Variants](renders/v3_studio_variants_0_vs_20.png)
 
-> **PDF Montážní návod (3× A4):** [Assembly_Guide_v3.pdf](Assembly_Guide_v3.pdf) *(Str. 1: `1× PR4540` · Str. 2: `20° Tilt20` náklon · Str. 3: tepelné dělení & pokrytí)*
+> **PDF Montážní návod (4× A4, studiové 50% řezy & šroubky):** [Assembly_Guide_v3.pdf](Assembly_Guide_v3.pdf) *(Str. 1: `0°` vs `20°` & BOM · Str. 2: `20° Tilt20` & `3× M2.5×6` · Str. 3: `1× PR4540` & `M5` · Str. 4: tepelné dělení & pokrytí)*
 
 ## Real One-Piece `1× PR4540` Ceiling Mount (`Ø 70 mm` SDK)
+![PR4540 Studio Manual](renders/v3_studio_pr4540_manual.png)
 `Ceiling_Body_v3` accepts the **real, unmodified one-piece galvanized steel U-bridge** [**Bohemia-Design `PR4540` (`45 × 24 × 19 mm`, `p-10298`, `24.90 Kč`)**](https://www.bohemia-design.com/p-10298/pruzina-pro-uchyceni-svitidla-do-sadrokartonu-45-mm) — **no spring disassembly and no extra PETG bushings required!**
 - **Single-screw mounting:** `Ø 9.5 × 0.9 mm` centering boss drops into `PR4540`'s `Ø 10.0 mm` center hole; clamped rock-solid by **`1× M5 × 12 mm` screw + `M5 DIN 9021 Ø 15 mm` wide fender washer** into a recessed `M5` hex nut pocket (with `0.25 mm` sacrificial bridge film).
 - **Cutout fit:** `45 mm` bracket + integrated side coils ≈ **`60 mm` < `Ø 70 mm` SDK cutout** (`5 mm`/side clearance). *(Note: `PR7050` 70 mm is `~84 mm` wide and does NOT fit a `Ø 70 mm` hole.)*
@@ -18,8 +19,7 @@ Parametric FreeCAD enclosure matched 1:1 to `vyzirac-cz/ceiling-presence-sensor`
 ## 20° Spherical Eyeball Variant (`Tilt20`, "20° Balón")
 Drop-in angled eyeball replacing `Front_Bezel_v3` while reusing the exact same **`Ceiling_Body_v3`**. Ideal for corner-mounted rooms (Hrabová `Pokoj 104/105`, `3.47 × 4.01 m`, `H = 2.50 m`): boosts `1.0 m` coverage from **`60.6%` Radar / `25.1%` PIR (`0°`)** to **`100.0%` Radar / `61.8%` PIR (`20°`)**.
 
-![v3.2 Tilt20 Assembly & Aiming Guide](renders/v3_tilt20_assembly_guide.png)
-![v3.2 Tilt20 Preview](renders/v3_tilt20_preview.png)
+![v3.2 Tilt20 Studio Manual](renders/v3_studio_tilt20_manual.png)
 ![v3.2 Tilt20 Cross-Section & Room Coverage](renders/v3_tilt20_cross_section.png)
 
 ## Key Features (Shared `0°` & `20°`)
