@@ -309,10 +309,31 @@ def export_part(doc, name, shape):
     return shape
 
 
+def build_spring_bushing_v3():
+    """Spring_Bushing_v3 (print 2x): Ø 9.4 x 20.4 mm PETG sleeve centering PR4540/PR7050 Ø 10 mm coil on M3x30 bolt."""
+    bushing_od_r = 4.70   # Ø 9.4 mm (fits Ø 10 mm steel spring center bore with 0.3 mm radial clearance)
+    bushing_id_r = 1.70   # Ø 3.4 mm (M3 bolt clearance)
+    bushing_len = 20.4    # Fits 21.0 mm double-ear saddle gap (0.6 mm axial play)
+    ch = 0.40
+    prof = [
+        FreeCAD.Vector(bushing_id_r, 0.0, 0.0),
+        FreeCAD.Vector(bushing_od_r - ch, 0.0, 0.0),
+        FreeCAD.Vector(bushing_od_r, 0.0, ch),
+        FreeCAD.Vector(bushing_od_r, 0.0, bushing_len - ch),
+        FreeCAD.Vector(bushing_od_r - ch, 0.0, bushing_len),
+        FreeCAD.Vector(bushing_id_r, 0.0, bushing_len),
+        FreeCAD.Vector(bushing_id_r, 0.0, 0.0),
+    ]
+    return Part.Face(Part.makePolygon(prof)).revolve(
+        FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), 360.0
+    )
+
+
 def main():
     doc = FreeCAD.newDocument("Ceiling_Enclosure_v3")
-    bezel = export_part(doc, "Front_Bezel_v3", build_front_bezel_v3())
-    body  = export_part(doc, "Ceiling_Body_v3", build_ceiling_body_v3())
+    bezel   = export_part(doc, "Front_Bezel_v3", build_front_bezel_v3())
+    body    = export_part(doc, "Ceiling_Body_v3", build_ceiling_body_v3())
+    bushing = export_part(doc, "Spring_Bushing_v3", build_spring_bushing_v3())
     doc.recompute()
     fcstd_path = CAD_DIR / "ceiling_enclosure_v3.FCStd"
     doc.saveAs(str(fcstd_path))
