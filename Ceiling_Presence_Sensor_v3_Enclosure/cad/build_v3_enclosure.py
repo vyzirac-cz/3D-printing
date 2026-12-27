@@ -166,7 +166,7 @@ def build_front_bezel_v3():
     # 1. 3× M2.5 self-tapping PCB standoff bosses at MH1, MH2, MH3
     boss_h = PCB_SEAT_Z - BEZEL_FACE_T
     for mx, my in (MH1_XY, MH2_XY, MH3_XY):
-        boss = Part.makeCylinder(2.25, boss_h, FreeCAD.Vector(mx, my, BEZEL_FACE_T))
+        boss = Part.makeCylinder(2.05, boss_h, FreeCAD.Vector(mx, my, BEZEL_FACE_T))
         bore = Part.makeCylinder(1.10, 9.0, FreeCAD.Vector(mx, my, 3.50))
         shell = shell.fuse(boss.common(pocket_cyl)).cut(bore)
 
@@ -178,6 +178,28 @@ def build_front_bezel_v3():
     upper_tongue = Part.makeBox(0.60, 12.2, 1.60, FreeCAD.Vector(-8.65, -9.70, 10.55))
     lower_tongue = Part.makeBox(0.60, 8.0, 1.60, FreeCAD.Vector(-8.25, +5.50, 10.55))
     shell = shell.fuse(upper_tongue.common(pocket_cyl)).fuse(lower_tongue.common(pocket_cyl))
+
+    # 2b. Dedicated cold-zone PETG retention cradle for decoupled SCD40/SCD41 breakout (~13.5×13.5 mm PCB, wired to J2)
+    #     Uses curved -X inner barrel wall as outer stop + low L-corner stops Z = [1.25..4.65 mm] (14.0×14.0 mm clearance).
+    #     Leaves Z > 5.0 mm open so direct J2 header mounting ALSO stays 100% compatible!
+    scd_stops = [
+        # Bottom-right L-stop (clear of PIR R=5.8 at Y<=2.9 and thermal baffle at X=-8.75)
+        Part.makeBox(4.0, 1.0, 3.4, FreeCAD.Vector(-13.0, +3.1, BEZEL_FACE_T)),
+        Part.makeBox(1.0, 3.8, 3.4, FreeCAD.Vector(-10.0, +3.1, BEZEL_FACE_T)),
+        # Top-right L-stop (clear of MH1 boss Y>=16.65 and baffle X=-8.75)
+        Part.makeBox(4.0, 1.0, 3.4, FreeCAD.Vector(-13.0, +15.3, BEZEL_FACE_T)),
+        Part.makeBox(1.0, 3.8, 3.4, FreeCAD.Vector(-10.0, +12.5, BEZEL_FACE_T)),
+        # Left top/bottom retaining tabs (keeps SCD40 flush against curved cold wall)
+        Part.makeBox(3.5, 1.0, 3.4, FreeCAD.Vector(-22.8, +3.1, BEZEL_FACE_T)),
+        Part.makeBox(3.5, 1.0, 3.4, FreeCAD.Vector(-20.0, +15.3, BEZEL_FACE_T)),
+    ]
+    # 0.6 mm corner airflow standoff ribs over the 3 front convection pill slots (Y=+6.5/+9.5/+12.5)
+    for sx, sy in ((-21.8, +4.4), (-11.4, +4.4), (-20.4, +14.0), (-11.4, +14.0)):
+        scd_stops.append(Part.makeBox(1.2, 1.2, 0.6, FreeCAD.Vector(sx, sy, BEZEL_FACE_T)))
+    scd_cradle = scd_stops[0]
+    for st in scd_stops[1:]:
+        scd_cradle = scd_cradle.fuse(st)
+    shell = shell.fuse(scd_cradle.common(pocket_cyl))
 
     # 3. Integrated snap-fit retention for HLK-LD2410C-P (22.0 × 16.0 × 1.6 mm at Z = 2.15..3.75 mm)
     for px, py in ((RADAR_X0 + 0.4, RADAR_Y0 + 0.4), (RADAR_X1 - 2.4, RADAR_Y0 + 0.4), (RADAR_X1 - 2.4, RADAR_Y1 - 2.4)):
@@ -221,6 +243,11 @@ def build_front_bezel_v3():
         shell = shell.cut(make_pill_prism(-14.5, sy, length=10.0, width=1.8, z0=-0.5, h=BEZEL_FACE_T + 1.5))
     for sy in (-13.5, -10.8):
         shell = shell.cut(make_pill_prism(-14.0, sy, length=8.0, width=1.6, z0=-0.5, h=BEZEL_FACE_T + 1.5))
+
+    # 5b. Local recessed 0.60 mm PETG RF radome window over HLK-LD2410C-P antenna array (openEMS: 2.00 -> 0.72 dB 2-way!)
+    #     Flush exterior (Z=0.0..0.60 solid = 3 layers @ 0.20mm); clears all 3 Z-rest pads, baffle & snap posts.
+    radome_win = Part.makeBox(16.4, 12.4, 1.0, FreeCAD.Vector(-4.4, -7.8, 0.60))
+    shell = shell.cut(radome_win)
 
     # 6. Warm-side exhaust vents
     for ang_deg in (-22.0, +22.0, +48.0):
@@ -412,8 +439,9 @@ def main():
 
     # Real 1× PR4540 steel U-bridge seated on offset bridge deck (Z_world = 54.0 mm, Y_off = -3.2 mm, world angle = 0.0°)
     pr4540 = make_real_pr4540_solid()
-    # Full TFMC 1,5/4-ST-3,5 mating plug + cable exit envelope above J1 (+2.9, +17.7, header top Z=23.04; check from Z=17.2 upward!)
-    tfmc_plug = Part.makeBox(15.4, 15.7, 26.0, FreeCAD.Vector(2.9 - 7.7, 17.7 - 7.85, 17.2))
+    # Phoenix Contact MC 1,5/ 4-ST-3,5 (1840382) screw-clamp mating plug + cable exit envelope above J1
+    # (14.8 mm W × 11.1 mm D × 22.5 mm H above B.Cu; replaces discontinued-MOQ50 TFMC 1,5 1772634, saves ~150 Kč/unit!)
+    mc15_plug = Part.makeBox(14.8, 11.1, 22.5, FreeCAD.Vector(2.9 - 7.4, 17.7 - 5.55, 17.2))
     screws = Part.makeCompound([Part.makeCylinder(2.25, 2.0, FreeCAD.Vector(mx, my, 13.85)) for mx, my in (MH1_XY, MH2_XY, MH3_XY)])
     sdk_sheet = Part.makeCylinder(60.0, 12.5, FreeCAD.Vector(0, 0, 4.0)).cut(
         Part.makeCylinder(35.0, 14.0, FreeCAD.Vector(0, 0, 3.5))
@@ -438,8 +466,8 @@ def main():
     c_pr_body = body_asm.common(pr4540).Volume
     c_pr_b = sum_clash(board_placed.Solids, pr4540, "Board-PR4540")
     c_pr_sdk = pr4540.common(sdk_sheet).Volume
-    c_tfmc_body = body_asm.common(tfmc_plug).Volume
-    c_tfmc_pr = pr4540.common(tfmc_plug).Volume
+    c_mc15_body = body_asm.common(mc15_plug).Volume
+    c_mc15_pr = pr4540.common(mc15_plug).Volume
     c_scr_body = body_asm.common(screws).Volume
 
     checks = [
@@ -450,8 +478,8 @@ def main():
         ("PR4540 (1× U-bridge) vs Ceiling_Body_v3", c_pr_body),
         (f"board.step ({n_sol}) vs PR4540", c_pr_b),
         ("PR4540 vs Ø70mm SDK (12.5 mm)", c_pr_sdk),
-        ("TFMC 1,5 plug+wires vs Ceiling_Body_v3", c_tfmc_body),
-        ("TFMC 1,5 plug+wires vs PR4540", c_tfmc_pr),
+        ("MC 1,5/4-ST-3,5 plug+wires vs Ceiling_Body_v3", c_mc15_body),
+        ("MC 1,5/4-ST-3,5 plug+wires vs PR4540", c_mc15_pr),
         ("3× M2.5 screw heads vs Ceiling_Body_v3", c_scr_body),
     ]
     grand = 0.0

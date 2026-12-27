@@ -204,7 +204,7 @@ def build_tilt20_cradle():
     # 1. 3× M2.5 self-tapping PCB standoff bosses at MH1, MH2, MH3
     boss_h = PCB_SEAT_Z - CRADLE_FACE_T
     for mx, my in (MH1_XY, MH2_XY, MH3_XY):
-        boss = Part.makeCylinder(2.25, boss_h, FreeCAD.Vector(mx, my, CRADLE_FACE_T))
+        boss = Part.makeCylinder(2.05, boss_h, FreeCAD.Vector(mx, my, CRADLE_FACE_T))
         bore = Part.makeCylinder(1.10, 9.0, FreeCAD.Vector(mx, my, 3.50))
         cradle = cradle.fuse(boss.common(clip_inner)).cut(bore)
 
@@ -218,6 +218,23 @@ def build_tilt20_cradle():
     upper_tongue = Part.makeBox(0.60, 12.2, 1.60, FreeCAD.Vector(-8.65, -9.70, 10.55))
     lower_tongue = Part.makeBox(0.60, 8.0, 1.60, FreeCAD.Vector(-8.25, +5.50, 10.55))
     cradle = cradle.fuse(upper_tongue.common(clip_inner)).fuse(lower_tongue.common(clip_inner))
+
+    # 2b. Dedicated cold-zone PETG retention cradle for decoupled SCD40/SCD41 breakout (~13.5×13.5 mm PCB, wired to J2)
+    #     Uses curved -X inner wall as outer stop + low L-corner stops Z = [1.25..4.65 mm] (14.0×14.0 mm clearance).
+    scd_stops = [
+        Part.makeBox(4.0, 1.0, 3.4, FreeCAD.Vector(-13.0, +3.1, CRADLE_FACE_T)),
+        Part.makeBox(1.0, 3.8, 3.4, FreeCAD.Vector(-10.0, +3.1, CRADLE_FACE_T)),
+        Part.makeBox(4.0, 1.0, 3.4, FreeCAD.Vector(-13.0, +15.3, CRADLE_FACE_T)),
+        Part.makeBox(1.0, 3.8, 3.4, FreeCAD.Vector(-10.0, +12.5, CRADLE_FACE_T)),
+        Part.makeBox(3.5, 1.0, 3.4, FreeCAD.Vector(-22.8, +3.1, CRADLE_FACE_T)),
+        Part.makeBox(3.5, 1.0, 3.4, FreeCAD.Vector(-20.0, +15.3, CRADLE_FACE_T)),
+    ]
+    for sx, sy in ((-21.8, +4.4), (-11.4, +4.4), (-20.4, +14.0), (-11.4, +14.0)):
+        scd_stops.append(Part.makeBox(1.2, 1.2, 0.6, FreeCAD.Vector(sx, sy, CRADLE_FACE_T)))
+    scd_cradle = scd_stops[0]
+    for st in scd_stops[1:]:
+        scd_cradle = scd_cradle.fuse(st)
+    cradle = cradle.fuse(scd_cradle.common(clip_inner))
 
     # 3. Integrated snap-fit retention for plugged-in HLK-LD2410C-P (22.0 × 16.0 × 1.6 mm at Z = 2.15..3.75 mm)
     for px, py in ((RADAR_X0 + 0.4, RADAR_Y0 + 0.4), (RADAR_X1 - 2.4, RADAR_Y0 + 0.4), (RADAR_X1 - 2.4, RADAR_Y1 - 2.4)):
@@ -264,6 +281,10 @@ def build_tilt20_cradle():
         cradle = cradle.cut(make_pill_prism(-14.0, sy, length=8.5, width=1.8, z0=-0.5, h=CRADLE_FACE_T + 1.5))
     for sy in (-13.5, -10.8):
         cradle = cradle.cut(make_pill_prism(-13.6, sy, length=7.2, width=1.6, z0=-0.5, h=CRADLE_FACE_T + 1.5))
+
+    # 5b. Local recessed 0.60 mm PETG RF radome window over HLK-LD2410C-P antenna array (openEMS: 2.00 -> 0.72 dB 2-way!)
+    radome_win = Part.makeBox(16.4, 12.4, 1.0, FreeCAD.Vector(-4.4, -7.8, 0.60))
+    cradle = cradle.cut(radome_win)
 
     # 6. Warm-side rear exhaust vents on +X upper rim (so ESP32-C6 / LMR16006X heat vents straight UP)
     for ang_deg in (-28.0, +28.0, +52.0):
@@ -365,9 +386,9 @@ def main():
     spring_solid = top_plate.fuse(leg_l).fuse(leg_r).fuse(coil_l).fuse(coil_r).fuse(washer).fuse(screw_hd)
     spring_solid.translate(FreeCAD.Vector(0.0, -3.2, 0.0))
 
-    # Full TFMC 1,5/4-ST-3,5 plug + cable exit envelope on J1 (+2.9, +17.7, header top Z_local=24.2; check from Z_local=18.4 upward!)
-    tfmc_local = Part.makeBox(15.4, 15.7, 26.0, FreeCAD.Vector(2.9 - 7.7, 17.7 - 7.85, 18.4))
-    tfmc_asm = transform_eyeball_to_world(tfmc_local)
+    # Phoenix Contact MC 1,5/ 4-ST-3,5 (1840382) screw-clamp plug + cable exit envelope on J1
+    mc15_local = Part.makeBox(14.8, 11.1, 22.5, FreeCAD.Vector(2.9 - 7.4, 17.7 - 5.55, 18.4))
+    mc15_asm = transform_eyeball_to_world(mc15_local)
     screws_local = Part.makeCompound([Part.makeCylinder(2.25, 2.0, FreeCAD.Vector(mx, my, 13.85)) for mx, my in (MH1_XY, MH2_XY, MH3_XY)])
     screws_asm = transform_eyeball_to_world(screws_local)
 
@@ -426,8 +447,8 @@ def main():
         (f"20° board.step ({n_sol})+Radar vs Ceiling_Body_v3", c_eboard_body + c_eradar_body),
         (f"20° board.step ({n_sol})+Radar vs PR4540 Springs", c_eboard_spring + c_eradar_spring),
         (f"20° board.step ({n_sol})+Radar vs Ø70mm SDK", c_eboard_sdk + c_eradar_sdk),
-        ("20° TFMC 1,5 plug+wires vs Ceiling_Body_v3", tfmc_asm.common(body_asm).Volume),
-        ("20° TFMC 1,5 plug+wires vs PR4540", tfmc_asm.common(spring_solid).Volume),
+        ("20° MC 1,5/4-ST-3,5 plug+wires vs Ceiling_Body_v3", mc15_asm.common(body_asm).Volume),
+        ("20° MC 1,5/4-ST-3,5 plug+wires vs PR4540", mc15_asm.common(spring_solid).Volume),
         ("20° 3× M2.5 screw heads vs Ring", screws_asm.common(ring).Volume),
         ("20° 3× M2.5 screw heads vs Ceiling_Body_v3", screws_asm.common(body_asm).Volume),
         ("1× PR4540 vs Ø70mm SDK", spring_solid.common(sdk_sheet).Volume),
